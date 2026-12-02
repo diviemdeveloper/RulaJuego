@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rula_dorado">#E8B84B</color>
+    <color name="rula_fondo_claro">#FAF7F2</color>
+    <color name="rula_fondo_oscuro">#1A1412</color>
+    <color name="rula_gris_mando">#EAECEF</color>
+    <color name="rula_marron_oscuro">#3B1A13</color>
+    <color name="rula_naranja">#D96828</color>
+    <color name="rula_superficie_oscuro">#29201D</color>
+    <color name="rula_turquesa">#169E9A</color>
+    <color name="rula_turquesa_oscuro">#0D6462</color>
+    <string name="app_name">RulaJuego</string>
+    <string name="guest_continue"><u>Seguir explorando como invitado</u></string>
+    <style name="Base.Theme.RulaJuego" parent="Theme.Material3.DayNight.NoActionBar">
+        
+        
+    </style>
+    <style name="Theme.RulaJuego" parent="Base.Theme.RulaJuego"/>
+</resources>
