@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rj_bg">#1A1412</color>
+    <color name="rj_surface">#29201D</color>
+    <color name="rj_input">#362A26</color>
+    <color name="rj_text">#FAF7F2</color>
+    <color name="rj_text_muted">#C7BBB2</color>
+    <color name="rj_teal">#169E9A</color>
+    <color name="rj_teal_dark">#0D6462</color>
+    <color name="rj_gold">#E8B84B</color>
+    <color name="rj_orange">#D96828</color>
+    <color name="rj_green">#6EE7B7</color>
+    <color name="rj_border">#29E8B84B</color>
+</resources>
