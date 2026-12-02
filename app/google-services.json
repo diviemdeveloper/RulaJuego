@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "676491634069",
+    "project_id": "rulajuego",
+    "storage_bucket": "rulajuego.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:676491634069:android:3e339860b2095893e0829c",
+        "android_client_info": {
+          "package_name": "com.example.rulajuego"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDdvRA5CM_dT9oy4XhgKvNprxNCXCKV-Ak"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
