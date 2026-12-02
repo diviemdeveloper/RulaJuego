@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.RulaJuego.Cacao" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/rula_turquesa</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/rula_naranja</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorTertiary">@color/rula_dorado</item>
+        <item name="android:colorBackground">@color/rula_fondo_oscuro</item>
+        <item name="colorOnBackground">@color/rula_fondo_claro</item>
+        <item name="colorSurface">@color/rula_superficie_oscuro</item>
+        <item name="colorOnSurface">@color/rula_fondo_claro</item>
+        <item name="colorOnSurfaceVariant">@color/rula_texto_sec_oscuro</item>
+        <item name="colorOutline">@color/rula_borde_oscuro</item>
+    </style>
+
+</resources>
