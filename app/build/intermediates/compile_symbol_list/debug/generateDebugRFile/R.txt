@@ -9,6 +9,7 @@ int color rula_turquesa 0x0
 int color rula_turquesa_oscuro 0x0
 int drawable borde_redondo_oscuro 0x0
 int drawable borde_redondo_turquesa 0x0
+int drawable call 0x0
 int drawable circulo_oscuro 0x0
 int drawable circulo_turquesa 0x0
 int drawable etiqueta_naranja 0x0

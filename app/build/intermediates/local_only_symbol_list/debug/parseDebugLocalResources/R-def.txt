@@ -11,6 +11,7 @@ color rula_turquesa
 color rula_turquesa_oscuro
 drawable borde_redondo_oscuro
 drawable borde_redondo_turquesa
+drawable call
 drawable circulo_oscuro
 drawable circulo_turquesa
 drawable etiqueta_naranja

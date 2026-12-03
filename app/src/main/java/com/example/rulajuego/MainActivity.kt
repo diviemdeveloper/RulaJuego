@@ -121,29 +121,21 @@ class MainActivity : AppCompatActivity() {
         // 4. TARJETAS DE LOS JUEGOS
         // Detecta cuando el usuario toca cualquiera de las 3 tarjetas de juegos
         findViewById<LinearLayout>(R.id.cardGame1).setOnClickListener {
-            Toast.makeText(this, "Ficha: God of War Ragnarök", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Ficha: Call of Duty: Modern Warfare 4", Toast.LENGTH_SHORT).show()
         }
         findViewById<LinearLayout>(R.id.cardGame2).setOnClickListener {
-            Toast.makeText(this, "Ficha: The Legend of Zelda: Tears of the Kingdom", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Ficha: Mario Kart 8 Deluxe", Toast.LENGTH_SHORT).show()
         }
         findViewById<LinearLayout>(R.id.cardGame3).setOnClickListener {
             Toast.makeText(this, "Ficha: Halo Infinite", Toast.LENGTH_SHORT).show()
         }
 
         // 5. BARRA DE NAVEGACIÓN INFERIOR
-        // Botones del menú de abajo para moverse entre pantallas
-        findViewById<TextView>(R.id.navExplore).setOnClickListener {
-            Toast.makeText(this, "Ya estás en Explorar", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<TextView>(R.id.navPublish).setOnClickListener {
-            Toast.makeText(this, "Ir a Publicar", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<TextView>(R.id.navShipments).setOnClickListener {
-            Toast.makeText(this, "Ir a Envíos", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<TextView>(R.id.navProfile).setOnClickListener {
-            Toast.makeText(this, "Ir a Perfil", Toast.LENGTH_SHORT).show()
-        }
+        // De momento no abren ninguna ventana hasta que las enlacemos más adelante
+        findViewById<ImageButton>(R.id.navExplore).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navPublish).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
     }
 
     // Se ejecuta cada vez que la pantalla aparece o vuelves a ella desde otra pantalla (como el Registro)
@@ -185,17 +177,17 @@ class MainActivity : AppCompatActivity() {
 
     // Comprueba qué tarjetas cumplen con la categoría, la consola seleccionada y lo escrito en el buscador
     private fun filtrarJuegos() {
-        // Tarjeta 1: God of War (es de tipo ALQUILER y de PLAYSTATION)
+        // Tarjeta 1: Call of Duty (es de tipo ALQUILER y de PLAYSTATION)
         val mostrarJuego1 = (categoriaActual == "TODOS" || categoriaActual == "ALQUILER") &&
                 (consolaActual == "TODAS" || consolaActual == "PLAYSTATION") &&
-                "god of war ragnarök".contains(textoBusqueda)
+                "call of duty: modern warfare 4".contains(textoBusqueda)
         // Si cumple las tres condiciones se muestra (VISIBLE), si no se oculta (GONE)
         findViewById<LinearLayout>(R.id.cardGame1).visibility = if (mostrarJuego1) View.VISIBLE else View.GONE
 
-        // Tarjeta 2: Zelda (es de tipo INTERCAMBIO y de NINTENDO)
+        // Tarjeta 2: Mario Kart (es de tipo INTERCAMBIO y de NINTENDO)
         val mostrarJuego2 = (categoriaActual == "TODOS" || categoriaActual == "INTERCAMBIO") &&
                 (consolaActual == "TODAS" || consolaActual == "NINTENDO") &&
-                "the legend of zelda: tears of the kingdom".contains(textoBusqueda)
+                "mario kart 8 deluxe".contains(textoBusqueda)
         findViewById<LinearLayout>(R.id.cardGame2).visibility = if (mostrarJuego2) View.VISIBLE else View.GONE
 
         // Tarjeta 3: Halo Infinite (es de tipo PRESTAMO y de XBOX)

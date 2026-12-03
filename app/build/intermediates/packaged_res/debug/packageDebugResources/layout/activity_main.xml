@@ -207,7 +207,7 @@
 
     </LinearLayout>
 
-    <!-- 4. LISTA DE JUEGOS (TODO EN UNO CON SCROLLVIEW) -->
+    <!--lista de juegos-->
     <ScrollView
         android:id="@+id/scrollGames"
         android:layout_width="0dp"
@@ -237,22 +237,25 @@
                 android:orientation="horizontal"
                 android:padding="12dp">
 
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="78dp"
                     android:layout_height="96dp"
-                    android:background="@drawable/etiqueta_turquesa_oscura"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                    android:background="@drawable/tarjeta_redonda"
+                    android:clipToOutline="true">
 
+                    <!-- Imagen de portada del juego -->
                     <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@android:drawable/ic_menu_compass" />
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/call" />
 
+                    <!-- etiqueta ps5 abajo -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_gravity="bottom|center_horizontal"
+                        android:layout_marginBottom="6dp"
                         android:background="@drawable/borde_redondo_oscuro"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
@@ -260,7 +263,7 @@
                         android:textColor="@color/rula_fondo_claro"
                         android:textSize="10sp"
                         android:textStyle="bold" />
-                </LinearLayout>
+                </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -306,7 +309,7 @@
                         android:layout_marginTop="6dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="God of War Ragnarök"
+                        android:text="Call of Duty: Modern Warfare 4"
                         android:textColor="@color/rula_fondo_claro"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -361,22 +364,25 @@
                 android:orientation="horizontal"
                 android:padding="12dp">
 
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="78dp"
                     android:layout_height="96dp"
-                    android:background="@drawable/etiqueta_naranja"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                    android:background="@drawable/tarjeta_redonda"
+                    android:clipToOutline="true">
 
+                    <!-- Imagen de portada del juego -->
                     <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@android:drawable/btn_star_big_on" />
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/call" />
 
+                    <!-- etiqueta intercambio abajo de la foto -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_gravity="bottom|center_horizontal"
+                        android:layout_marginBottom="6dp"
                         android:background="@drawable/borde_redondo_oscuro"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
@@ -384,7 +390,7 @@
                         android:textColor="@color/rula_fondo_claro"
                         android:textSize="10sp"
                         android:textStyle="bold" />
-                </LinearLayout>
+                </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
