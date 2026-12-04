@@ -1,5 +1,6 @@
 package com.example.rulajuego
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -23,23 +24,24 @@ class MainActivity : AppCompatActivity() {
     private var consolaActual = "TODAS"
     private var textoBusqueda = ""
 
-    // Se ejecuta una sola vez al abrir esta pantalla por primera vez
+    // se ejecuta una sola vez solo al abrir la pantallla
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Conecta este archivo Kotlin con tu diseño visual (activity_main.xml)
+        // conecta el kt con el activity main
         setContentView(R.layout.activity_main)
 
-        // 1. FILTROS DE CATEGORÍA
-        // Solo 'Todos' está activo en esta pantalla; el resto de pestañas las gestiona otro compañero
+        // filtros de categorias
+        // solo todos de momento esta abierto porque las demas las ha hecho mis compañeros
         findViewById<TextView>(R.id.tabAll).setOnClickListener { cambiarCategoria("TODOS", R.id.tabAll) }
         cambiarCategoria("TODOS", R.id.tabAll)
 
-        // Al pulsar Intercambio, Alquiler o Préstamo no lleva a ningún sitio ni cambia la vista actual
+        // Al pulsar Intercambio, Alquiler o Préstamo no lleva a ningún sitio ni cambia la vista actual ya que
+        // lo conectaremos con las de mi compañero
         findViewById<TextView>(R.id.tabSwap).setOnClickListener { }
         findViewById<TextView>(R.id.tabRent).setOnClickListener { }
         findViewById<TextView>(R.id.tabLoan).setOnClickListener { }
 
-        // 2. BUSCADOR EN TIEMPO REAL
+        // 2. Buscador en tiempo real
         // Detecta cada letra que escribes o borras en la barra de búsqueda
         findViewById<EditText>(R.id.etSearch).addTextChangedListener { texto ->
             // Guarda lo escrito en minúsculas y sin espacios sobrantes a los lados
@@ -48,13 +50,19 @@ class MainActivity : AppCompatActivity() {
             filtrarJuegos()
         }
 
-        // 3. BOTONES SUPERIORES (Chat, Ajustes y Desplegable de Consolas)
-        // Muestra un mensaje flotante abajo (Toast) al pulsar Chat o Ajustes
+        // Botones superiores
+        // Muestra un mensaje flotante abajo al pulsar Chat o Ajustes
         findViewById<ImageButton>(R.id.btnChat).setOnClickListener {
             Toast.makeText(this, "Abriendo Chat...", Toast.LENGTH_SHORT).show()
         }
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             Toast.makeText(this, "Abriendo Ajustes...", Toast.LENGTH_SHORT).show()
+        }
+
+        // Botón Invitado: redirige a la pantalla de Login
+        findViewById<TextView>(R.id.btnGuest).setOnClickListener {
+            //val intent = Intent(this, LoginActivity::class.java)
+            //startActivity(intent)
         }
 
         // Referencia al botón desplegable de consolas
@@ -67,7 +75,7 @@ class MainActivity : AppCompatActivity() {
             // Crea la ventana desplegable anclada justo debajo del botón
             val popupConsolas = ListPopupWindow(this)
             popupConsolas.anchorView = vista
-            popupConsolas.width = 420 // Ancho cómodo en píxeles para que quepa bien "PlayStation"
+            popupConsolas.width = 420 // Ancho cómodo en píxeles para que quepa bien la palabra PlayStation
             popupConsolas.verticalOffset = 12 // Pequeña separación respecto al botón
 
             // Pinta el fondo del desplegable con el color oscuro oficial y esquinas redondeadas
@@ -118,7 +126,7 @@ class MainActivity : AppCompatActivity() {
             popupConsolas.show()
         }
 
-        // 4. TARJETAS DE LOS JUEGOS
+        // 4. Tarjeta de los Juegos
         // Detecta cuando el usuario toca cualquiera de las 3 tarjetas de juegos
         findViewById<LinearLayout>(R.id.cardGame1).setOnClickListener {
             Toast.makeText(this, "Ficha: Call of Duty: Modern Warfare 4", Toast.LENGTH_SHORT).show()
@@ -130,7 +138,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Ficha: Halo Infinite", Toast.LENGTH_SHORT).show()
         }
 
-        // 5. BARRA DE NAVEGACIÓN INFERIOR
+        // 5. Barra de Navegacion inferior
         // De momento no abren ninguna ventana hasta que las enlacemos más adelante
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener { }
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener { }
@@ -138,17 +146,27 @@ class MainActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
     }
 
-    // Se ejecuta cada vez que la pantalla aparece o vuelves a ella desde otra pantalla (como el Registro)
+    // Se ejecuta cada vez que la pantalla aparece o vuelves a ella desde otra pantalla
     override fun onResume() {
         super.onResume()
-        // Abre la memoria compartida 'RulaJuegoPrefs' donde el registro guarda el nombre
+        // Abre la memoria compartida donde el registro guarda el nombre
         val preferencias = getSharedPreferences("RulaJuegoPrefs", MODE_PRIVATE)
-        // Lee el nombre guardado; si todavía no existe, devuelve vacío ("")
+        // Lee el nombre guardado; si todavía no existe lo devuelve vacio
         val nombreUsuario = preferencias.getString("NOMBRE_USUARIO", "") ?: ""
 
-        // Si hay un nombre guardado, coge su primera letra en mayúscula; si no, pone una "S"
-        findViewById<TextView>(R.id.tvUserAvatar).text =
-            if (nombreUsuario.isNotEmpty()) nombreUsuario.first().uppercase() else "S"
+        val btnGuest = findViewById<TextView>(R.id.btnGuest)
+        val tvUserAvatar = findViewById<TextView>(R.id.tvUserAvatar)
+
+        if (nombreUsuario.isNotEmpty()) {
+            // Si ya se ha registrado/logueado, quita el botón dorado y muestra su avatar con la inicial
+            btnGuest.visibility = View.GONE
+            tvUserAvatar.visibility = View.VISIBLE
+            tvUserAvatar.text = nombreUsuario.first().uppercase()
+        } else {
+            // Si aún no ha iniciado sesión, muestra el botón de Invitado y oculta el avatar
+            btnGuest.visibility = View.VISIBLE
+            tvUserAvatar.visibility = View.GONE
+        }
     }
 
     // Cambia el color de las pestañas manteniendo sus bordes redondeados XML
@@ -177,20 +195,20 @@ class MainActivity : AppCompatActivity() {
 
     // Comprueba qué tarjetas cumplen con la categoría, la consola seleccionada y lo escrito en el buscador
     private fun filtrarJuegos() {
-        // Tarjeta 1: Call of Duty (es de tipo ALQUILER y de PLAYSTATION)
+        // Tarjeta 1: Call of Duty es de tipo play y alquiler
         val mostrarJuego1 = (categoriaActual == "TODOS" || categoriaActual == "ALQUILER") &&
                 (consolaActual == "TODAS" || consolaActual == "PLAYSTATION") &&
                 "call of duty: modern warfare 4".contains(textoBusqueda)
         // Si cumple las tres condiciones se muestra (VISIBLE), si no se oculta (GONE)
         findViewById<LinearLayout>(R.id.cardGame1).visibility = if (mostrarJuego1) View.VISIBLE else View.GONE
 
-        // Tarjeta 2: Mario Kart (es de tipo INTERCAMBIO y de NINTENDO)
+        // Tarjeta 2: Mario Kart es de tipo intercambio y nintendo
         val mostrarJuego2 = (categoriaActual == "TODOS" || categoriaActual == "INTERCAMBIO") &&
                 (consolaActual == "TODAS" || consolaActual == "NINTENDO") &&
                 "mario kart 8 deluxe".contains(textoBusqueda)
         findViewById<LinearLayout>(R.id.cardGame2).visibility = if (mostrarJuego2) View.VISIBLE else View.GONE
 
-        // Tarjeta 3: Halo Infinite (es de tipo PRESTAMO y de XBOX)
+        // Tarjeta 3: Halo Infinite es de tipo prestamo y de XBOX
         val mostrarJuego3 = (categoriaActual == "TODOS" || categoriaActual == "PRESTAMO") &&
                 (consolaActual == "TODAS" || consolaActual == "XBOX") &&
                 "halo infinite".contains(textoBusqueda)

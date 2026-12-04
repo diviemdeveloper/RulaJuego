@@ -32,8 +32,28 @@
         "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\etiqueta_turquesa.xml"
     },
     {
+        "merged": "com.example.rulajuego.app-debug-39:/drawable_boton_dorado.xml.flat",
+        "source": "com.example.rulajuego.app-main-41:/drawable/boton_dorado.xml"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_estrella.png.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\estrella.png"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_kart.jpg.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\kart.jpg"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_halo.jpg.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\halo.jpg"
+    },
+    {
         "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_etiqueta_turquesa_oscura.xml.flat",
         "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\etiqueta_turquesa_oscura.xml"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_publica.png.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\publica.png"
     },
     {
         "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\mipmap-xxhdpi_ic_launcher.webp.flat",
@@ -50,6 +70,10 @@
     {
         "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\xml_backup_rules.xml.flat",
         "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\xml\\backup_rules.xml"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_usuario.png.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\usuario.png"
     },
     {
         "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_etiqueta_naranja.xml.flat",
@@ -76,12 +100,20 @@
         "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\mipmap-xhdpi\\ic_launcher_round.webp"
     },
     {
-        "merged": "com.example.rulajuego.app-debug-39:/drawable_call.jpg.flat",
-        "source": "com.example.rulajuego.app-main-41:/drawable/call.jpg"
-    },
-    {
         "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\mipmap-hdpi_ic_launcher_round.webp.flat",
         "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\mipmap-hdpi\\ic_launcher_round.webp"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_boton_dorado.xml.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\boton_dorado.xml"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_envios.png.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\envios.png"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_call.jpg.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\call.jpg"
     },
     {
         "merged": "com.example.rulajuego.app-debug-39:/layout_activity_main.xml.flat",
@@ -94,6 +126,14 @@
     {
         "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\mipmap-xxxhdpi_ic_launcher.webp.flat",
         "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\mipmap-xxxhdpi\\ic_launcher.webp"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_img.png.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\img.png"
+    },
+    {
+        "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_home.png.flat",
+        "source": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-main-41:\\drawable\\home.png"
     },
     {
         "merged": "C:\\Users\\DAM\\.gradle\\daemon\\9.6.0\\com.example.rulajuego.app-debug-39:\\drawable_logo_mensa.png.flat",

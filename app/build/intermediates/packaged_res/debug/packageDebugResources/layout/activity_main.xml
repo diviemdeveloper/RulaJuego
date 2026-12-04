@@ -54,10 +54,10 @@
         <!-- boton de chat -->
         <ImageButton
             android:id="@+id/btnChat"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="10dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/circulo_oscuro"
             android:padding="7dp"
             android:scaleType="centerInside"
@@ -67,17 +67,29 @@
         <!-- boton de ajustes -->
         <ImageButton
             android:id="@+id/btnSettings"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="10dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/circulo_oscuro"
             android:padding="7dp"
             android:scaleType="centerInside"
             android:src="@drawable/logo_confi"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- avatar de la persona -->
+        <!-- boton dorao de invitado se oculta cuando el usuario inicia sesion-->
+        <TextView
+            android:id="@+id/btnGuest"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/boton_dorado"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="Invitado"
+            android:textColor="@color/rula_dorado"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- avatar de la persona oculto mientras sea invitado -->
         <TextView
             android:id="@+id/tvUserAvatar"
             android:layout_width="36dp"
@@ -87,7 +99,8 @@
             android:text="S"
             android:textColor="@color/rula_fondo_claro"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
 
@@ -226,7 +239,7 @@
             android:orientation="vertical"
             android:paddingBottom="16dp">
 
-            <!-- TARJETA 1: GOD OF WAR -->
+            <!-- TARJETA 1: CALL OF DUTY -->
             <LinearLayout
                 android:id="@+id/cardGame1"
                 android:layout_width="match_parent"
@@ -329,10 +342,18 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <!-- estrella pequeña -->
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginEnd="4dp"
+                            android:src="@drawable/estrella" />
+
+                        <!-- numero 4.9 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="⭐ 4.9"
+                            android:text="4.9"
                             android:textColor="@color/rula_dorado"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -353,7 +374,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- TARJETA 2: ZELDA -->
+            <!-- TARJETA 2: MARIO KART -->
             <LinearLayout
                 android:id="@+id/cardGame2"
                 android:layout_width="match_parent"
@@ -375,9 +396,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:scaleType="centerCrop"
-                        android:src="@drawable/call" />
+                        android:src="@drawable/kart" />
 
-                    <!-- etiqueta intercambio abajo de la foto -->
+                    <!-- etiqueta switch abajo de la foto -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -436,7 +457,7 @@
                         android:layout_marginTop="6dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="The Legend of Zelda: Tears of the Kingdom"
+                        android:text="Mario Kart 8 Deluxe"
                         android:textColor="@color/rula_fondo_claro"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -456,10 +477,18 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <!-- estrella pequeña -->
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginEnd="4dp"
+                            android:src="@drawable/estrella" />
+
+                        <!-- numero 5 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="⭐ 5"
+                            android:text="5"
                             android:textColor="@color/rula_dorado"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -490,22 +519,25 @@
                 android:orientation="horizontal"
                 android:padding="12dp">
 
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="78dp"
                     android:layout_height="96dp"
-                    android:background="@drawable/etiqueta_turquesa"
-                    android:gravity="center"
-                    android:orientation="vertical">
+                    android:background="@drawable/tarjeta_redonda"
+                    android:clipToOutline="true">
 
+                    <!-- Imagen de portada del juego -->
                     <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:src="@android:drawable/ic_menu_send" />
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/halo" />
 
+                    <!-- etiqueta xbox -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_gravity="bottom|center_horizontal"
+                        android:layout_marginBottom="6dp"
                         android:background="@drawable/borde_redondo_oscuro"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
@@ -513,7 +545,7 @@
                         android:textColor="@color/rula_fondo_claro"
                         android:textSize="10sp"
                         android:textStyle="bold" />
-                </LinearLayout>
+                </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -579,10 +611,18 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <!-- estrella pequeña -->
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginEnd="4dp"
+                            android:src="@drawable/estrella" />
+
+                        <!-- numero 4.8 -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="⭐ 4.8"
+                            android:text="4.8"
                             android:textColor="@color/rula_dorado"
                             android:textSize="13sp"
                             android:textStyle="bold" />
@@ -606,7 +646,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 5. BARRA INFERIOR -->
+    <!-- 5. BARRA INFERIOR (SOLO ICONOS PULSABLES) -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -618,46 +658,53 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <TextView
+        <ImageButton
             android:id="@+id/navExplore"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
-            android:text="🧭\nExplorar"
-            android:textColor="@color/rula_turquesa"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Explorar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/home"
+            app:tint="@color/rula_turquesa" />
 
-        <TextView
+        <ImageButton
             android:id="@+id/navPublish"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
-            android:text="➕\nPublicar"
-            android:textColor="@color/rula_gris_mando"
-            android:textSize="12sp" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Publicar"
+            android:scaleType="centerInside"
+            android:padding="16dp"
+            android:src="@drawable/publica"
+            app:tint="@color/rula_gris_mando" />
 
-        <TextView
+        <ImageButton
             android:id="@+id/navShipments"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
-            android:text="📦\nEnvíos"
-            android:textColor="@color/rula_gris_mando"
-            android:textSize="12sp" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Envíos"
+            android:scaleType="centerInside"
+            android:padding="16dp"
+            android:src="@drawable/envios"
+            app:tint="@color/rula_gris_mando" />
 
-        <TextView
+        <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
-            android:text="👤\nPerfil"
-            android:textColor="@color/rula_gris_mando"
-            android:textSize="12sp" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Perfil"
+            android:scaleType="centerInside"
+            android:padding="16dp"
+            android:src="@drawable/usuario"
+            app:tint="@color/rula_gris_mando" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
