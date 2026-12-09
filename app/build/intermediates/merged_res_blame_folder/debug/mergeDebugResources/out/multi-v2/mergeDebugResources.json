@@ -2042,14 +2042,14 @@
             "outputFile": "com.example.rulajuego.app-debug-48:/values-night-v8_values-night-v8.arsc.flat",
             "map": [
                 {
-                    "source": "C:\\Users\\DAM\\AndroidStudioProjects\\RulaJuego\\app\\src\\main\\res\\values-night\\themes.xml",
+                    "source": "C:\\Users\\DAM\\Desktop\\RulaJuego\\app\\src\\main\\res\\values-night\\themes.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
-                        "startOffsets": "100",
+                        "startOffsets": "102",
                         "endLines": "5",
                         "endColumns": "12",
-                        "endOffsets": "316"
+                        "endOffsets": "321"
                     },
                     "to": {
                         "startLines": "2",
@@ -6937,23 +6937,6 @@
             "outputFile": "com.example.rulajuego.app-debug-48:/values_values.arsc.flat",
             "map": [
                 {
-                    "source": "C:\\Users\\DAM\\AndroidStudioProjects\\RulaJuego\\app\\src\\main\\res\\values\\colors.xml",
-                    "from": {
-                        "startLines": "5,7,9,8,6,4,10,2,3",
-                        "startColumns": "4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "210,311,414,363,257,162,467,57,106",
-                        "endColumns": "45,50,51,49,52,46,56,47,54",
-                        "endOffsets": "251,357,461,408,305,204,519,100,156"
-                    },
-                    "to": {
-                        "startLines": "1213,1214,1215,1216,1217,1218,1219,1220,1221",
-                        "startColumns": "4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "72500,72546,72597,72649,72699,72752,72799,72856,72904",
-                        "endColumns": "45,50,51,49,52,46,56,47,54",
-                        "endOffsets": "72541,72592,72644,72694,72747,72794,72851,72899,72954"
-                    }
-                },
-                {
                     "source": "C:\\Users\\DAM\\.gradle\\caches\\9.6.0\\transforms\\8e2a3026bfce9835a942db3d2958f5e3\\transformed\\coordinatorlayout-1.1.0\\res\\values\\values.xml",
                     "from": {
                         "startLines": "2,3,6,16",
@@ -7026,25 +7009,6 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\DAM\\AndroidStudioProjects\\RulaJuego\\app\\src\\main\\res\\values\\themes.xml",
-                    "from": {
-                        "startLines": "2,7",
-                        "startColumns": "4,4",
-                        "startOffsets": "100,324",
-                        "endLines": "5,7",
-                        "endColumns": "12,66",
-                        "endOffsets": "318,386"
-                    },
-                    "to": {
-                        "startLines": "3502,9747",
-                        "startColumns": "4,4",
-                        "startOffsets": "252024,718901",
-                        "endLines": "3505,9747",
-                        "endColumns": "12,65",
-                        "endOffsets": "252136,718962"
-                    }
-                },
-                {
                     "source": "C:\\Users\\DAM\\.gradle\\caches\\9.6.0\\transforms\\73ae56913ca19df041a0dfc31bbd4f06\\transformed\\cardview-1.0.0\\res\\values\\values.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,35,36,37,38,45,47,50,7",
@@ -7061,6 +7025,23 @@
                         "endLines": "35,759,760,761,762,1316,1317,1318,2851,6889,6892,6895,14578",
                         "endColumns": "51,60,61,61,63,58,56,53,12,12,12,12,24",
                         "endOffsets": "1687,40783,40845,40907,40971,79373,79430,79484,207579,500189,500315,500443,1018749"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\DAM\\Desktop\\RulaJuego\\app\\src\\main\\res\\values\\strings.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "4",
+                        "startOffsets": "17",
+                        "endColumns": "46",
+                        "endOffsets": "59"
+                    },
+                    "to": {
+                        "startLines": "2586",
+                        "startColumns": "4",
+                        "startOffsets": "175748",
+                        "endColumns": "46",
+                        "endOffsets": "175790"
                     }
                 },
                 {
@@ -7246,20 +7227,37 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\DAM\\AndroidStudioProjects\\RulaJuego\\app\\src\\main\\res\\values\\strings.xml",
+                    "source": "C:\\Users\\DAM\\Desktop\\RulaJuego\\app\\build\\generated\\res\\processDebugGoogleServices\\values\\values.xml",
                     "from": {
-                        "startLines": "1",
-                        "startColumns": "4",
-                        "startOffsets": "17",
-                        "endColumns": "46",
-                        "endOffsets": "59"
+                        "startLines": "2,3,4,5,6,7",
+                        "startColumns": "4,4,4,4,4,4",
+                        "startOffsets": "55,137,241,350,470,571",
+                        "endColumns": "81,103,108,119,100,69",
+                        "endOffsets": "132,236,345,465,566,636"
                     },
                     "to": {
-                        "startLines": "2586",
-                        "startColumns": "4",
-                        "startOffsets": "175748",
-                        "endColumns": "46",
-                        "endOffsets": "175790"
+                        "startLines": "2639,2640,2641,2642,2643,2788",
+                        "startColumns": "4,4,4,4,4,4",
+                        "startOffsets": "182155,182237,182341,182450,182570,202808",
+                        "endColumns": "81,103,108,119,100,69",
+                        "endOffsets": "182232,182336,182445,182565,182666,202873"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\DAM\\Desktop\\RulaJuego\\app\\src\\main\\res\\values\\colors.xml",
+                    "from": {
+                        "startLines": "5,7,9,8,6,4,10,2,3",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "210,311,414,363,257,162,467,57,106",
+                        "endColumns": "45,50,51,49,52,46,56,47,54",
+                        "endOffsets": "251,357,461,408,305,204,519,100,156"
+                    },
+                    "to": {
+                        "startLines": "1213,1214,1215,1216,1217,1218,1219,1220,1221",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "72500,72546,72597,72649,72699,72752,72799,72856,72904",
+                        "endColumns": "45,50,51,49,52,46,56,47,54",
+                        "endOffsets": "72541,72592,72644,72694,72747,72794,72851,72899,72954"
                     }
                 },
                 {
@@ -7277,6 +7275,25 @@
                         "startOffsets": "165667,168108",
                         "endColumns": "41,59",
                         "endOffsets": "165704,168163"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\DAM\\Desktop\\RulaJuego\\app\\src\\main\\res\\values\\themes.xml",
+                    "from": {
+                        "startLines": "2,7",
+                        "startColumns": "4,4",
+                        "startOffsets": "102,331",
+                        "endLines": "5,7",
+                        "endColumns": "12,66",
+                        "endOffsets": "323,393"
+                    },
+                    "to": {
+                        "startLines": "3502,9747",
+                        "startColumns": "4,4",
+                        "startOffsets": "252024,718901",
+                        "endLines": "3505,9747",
+                        "endColumns": "12,65",
+                        "endOffsets": "252136,718962"
                     }
                 },
                 {
@@ -7423,23 +7440,6 @@
                         "endLines": "13679,13685,13695,17681,17685",
                         "endColumns": "24,24,24,24,24",
                         "endOffsets": "987770,987948,988232,1134033,1134160"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\DAM\\AndroidStudioProjects\\RulaJuego\\app\\build\\generated\\res\\processDebugGoogleServices\\values\\values.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7",
-                        "startColumns": "4,4,4,4,4,4",
-                        "startOffsets": "55,137,241,350,470,571",
-                        "endColumns": "81,103,108,119,100,69",
-                        "endOffsets": "132,236,345,465,566,636"
-                    },
-                    "to": {
-                        "startLines": "2639,2640,2641,2642,2643,2788",
-                        "startColumns": "4,4,4,4,4,4",
-                        "startOffsets": "182155,182237,182341,182450,182570,202808",
-                        "endColumns": "81,103,108,119,100,69",
-                        "endOffsets": "182232,182336,182445,182565,182666,202873"
                     }
                 },
                 {

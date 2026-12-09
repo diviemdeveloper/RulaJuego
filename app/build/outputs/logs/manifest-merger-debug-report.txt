@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
-INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
-INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
-INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
+ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
+INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
+INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
+INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:2:1-26:12
 MERGED from [com.google.android.material:material:1.14.0] C:\Users\DAM\.gradle\caches\9.6.0\transforms\df37166333fc955e2e9e5f09fa2cd46a\transformed\material-1.14.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.2] C:\Users\DAM\.gradle\caches\9.6.0\transforms\b6fcf7656c32abb9af4ee424889ac22a\transformed\constraintlayout-2.2.2\AndroidManifest.xml:2:1-9:12
 MERGED from [androidx.appcompat:appcompat-resources:1.8.0] C:\Users\DAM\.gradle\caches\9.6.0\transforms\db2b5743bcc6eb7722fc83bf7bd0428d\transformed\appcompat-resources-1.8.0\AndroidManifest.xml:2:1-7:12
@@ -77,18 +77,18 @@ MERGED from [com.google.firebase:protolite-well-known-types:18.0.1] C:\Users\DAM
 MERGED from [io.grpc:grpc-android:1.62.2] C:\Users\DAM\.gradle\caches\9.6.0\transforms\0d797d27abcfda30059f1e9def9905fc\transformed\grpc-android-1.62.2\AndroidManifest.xml:2:1-9:12
 MERGED from [com.google.android.play:core-common:2.0.3] C:\Users\DAM\.gradle\caches\9.6.0\transforms\56d8ea1b04b5b106c19d985764549951\transformed\core-common-2.0.3\AndroidManifest.xml:2:1-21:12
 	package
-		INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
+		INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
 	android:versionName
-		INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
+		INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
 	xmlns:tools
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:3:5-51
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:3:5-51
 	android:versionCode
-		INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
+		INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
 	xmlns:android
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:2:11-69
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:2:11-69
 application
-ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:5:5-24:19
-INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:5:5-24:19
+ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:5:5-24:19
+INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:5:5-24:19
 MERGED from [com.google.android.material:material:1.14.0] C:\Users\DAM\.gradle\caches\9.6.0\transforms\df37166333fc955e2e9e5f09fa2cd46a\transformed\material-1.14.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.14.0] C:\Users\DAM\.gradle\caches\9.6.0\transforms\df37166333fc955e2e9e5f09fa2cd46a\transformed\material-1.14.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.2] C:\Users\DAM\.gradle\caches\9.6.0\transforms\b6fcf7656c32abb9af4ee424889ac22a\transformed\constraintlayout-2.2.2\AndroidManifest.xml:7:5-20
@@ -134,47 +134,47 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\DAM\.gradle\caches
 MERGED from [com.google.android.play:core-common:2.0.3] C:\Users\DAM\.gradle\caches\9.6.0\transforms\56d8ea1b04b5b106c19d985764549951\transformed\core-common-2.0.3\AndroidManifest.xml:11:5-19:19
 MERGED from [com.google.android.play:core-common:2.0.3] C:\Users\DAM\.gradle\caches\9.6.0\transforms\56d8ea1b04b5b106c19d985764549951\transformed\core-common-2.0.3\AndroidManifest.xml:11:5-19:19
 	android:extractNativeLibs
-		INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
+		INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.19.1] C:\Users\DAM\.gradle\caches\9.6.0\transforms\20369bd911b4a3973e82aee0c18bc851\transformed\core-1.19.1\AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:12:9-35
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:12:9-35
 	android:label
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:10:9-41
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:10:9-41
 	android:fullBackupContent
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:8:9-54
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:8:9-54
 	android:roundIcon
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:11:9-54
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:11:9-54
 	android:icon
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:9:9-43
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:9:9-43
 	android:allowBackup
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:6:9-35
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:6:9-35
 	android:theme
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:13:9-47
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:13:9-47
 	android:dataExtractionRules
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:7:9-65
-activity#com.example.rulajuego.MainActivity
-ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:14:9-23:20
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:7:9-65
+activity#com.example.rulajuego.PrestamoActivity
+ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:14:9-23:20
 	android:windowSoftInputMode
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:17:13-55
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:17:13-55
 	android:exported
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:16:13-36
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:16:13-36
 	android:name
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:15:13-41
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:15:13-45
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:18:13-22:29
+ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:18:13-22:29
 action#android.intent.action.MAIN
-ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:19:17-69
+ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:19:17-69
 	android:name
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:19:25-66
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:19:25-66
 category#android.intent.category.LAUNCHER
-ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:21:17-77
+ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:21:17-77
 	android:name
-		ADDED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml:21:27-74
+		ADDED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml:21:27-74
 uses-sdk
-INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
-INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
-INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
+INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
+INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
 MERGED from [com.google.android.material:material:1.14.0] C:\Users\DAM\.gradle\caches\9.6.0\transforms\df37166333fc955e2e9e5f09fa2cd46a\transformed\material-1.14.0\AndroidManifest.xml:20:5-44
 MERGED from [com.google.android.material:material:1.14.0] C:\Users\DAM\.gradle\caches\9.6.0\transforms\df37166333fc955e2e9e5f09fa2cd46a\transformed\material-1.14.0\AndroidManifest.xml:20:5-44
 MERGED from [androidx.constraintlayout:constraintlayout:2.2.2] C:\Users\DAM\.gradle\caches\9.6.0\transforms\b6fcf7656c32abb9af4ee424889ac22a\transformed\constraintlayout-2.2.2\AndroidManifest.xml:5:5-44
@@ -322,9 +322,9 @@ MERGED from [com.google.android.play:core-common:2.0.3] C:\Users\DAM\.gradle\cac
 	tools:overrideLibrary
 		ADDED from [com.google.firebase:firebase-auth:23.2.1] C:\Users\DAM\.gradle\caches\9.6.0\transforms\cd2c3afe4b4b927ffaa3b4cc251e0abb\transformed\firebase-auth-23.2.1\AndroidManifest.xml:23:9-148
 	android:targetSdkVersion
-		INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
+		INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
 	android:minSdkVersion
-		INJECTED from C:\Users\DAM\AndroidStudioProjects\RulaJuego\app\src\main\AndroidManifest.xml
+		INJECTED from C:\Users\DAM\Desktop\RulaJuego\app\src\main\AndroidManifest.xml
 uses-permission#android.permission.INTERNET
 ADDED from [com.google.firebase:firebase-auth:23.2.1] C:\Users\DAM\.gradle\caches\9.6.0\transforms\cd2c3afe4b4b927ffaa3b4cc251e0abb\transformed\firebase-auth-23.2.1\AndroidManifest.xml:25:5-67
 MERGED from [com.google.firebase:firebase-firestore:25.1.4] C:\Users\DAM\.gradle\caches\9.6.0\transforms\55cbbbdcb63c050def26ed30f4c6c191\transformed\firebase-firestore-25.1.4\AndroidManifest.xml:11:5-67

@@ -4,14 +4,14 @@
             "outputFile": "com.example.rulajuego.app-mergeDebugResources-46:/values-night-v8/values-night-v8.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\DAM\\AndroidStudioProjects\\RulaJuego\\app\\src\\main\\res\\values-night\\themes.xml",
+                    "source": "C:\\Users\\DAM\\Desktop\\RulaJuego\\app\\src\\main\\res\\values-night\\themes.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
-                        "startOffsets": "100",
+                        "startOffsets": "102",
                         "endLines": "5",
                         "endColumns": "12",
-                        "endOffsets": "316"
+                        "endOffsets": "321"
                     },
                     "to": {
                         "startLines": "2",

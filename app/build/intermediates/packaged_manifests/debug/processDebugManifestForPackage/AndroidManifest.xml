@@ -29,9 +29,10 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:testOnly="true"
         android:theme="@style/Theme.RulaJuego" >
         <activity
-            android:name="com.example.rulajuego.MainActivity"
+            android:name="com.example.rulajuego.PrestamoActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" >
             <intent-filter>

@@ -10,6 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@+id/bottomBarContainer"
+        android:layout_marginBottom="-5dp"
         android:orientation="vertical"
         android:padding="16dp">
 
@@ -237,14 +238,6 @@
                 android:layout_height="92dp"
                 android:background="@drawable/halo"
                 android:padding="8dp">
-
-                <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_centerHorizontal="true"
-                    android:layout_marginTop="6dp"
-                    android:src="@android:drawable/ic_menu_send"
-                    app:tint="#FFFFFF" />
 
                 <TextView
                     android:layout_width="wrap_content"
