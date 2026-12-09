@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/rula_fondo_oscuro"
-    tools:context=".AlquilerActivity">
+    tools:context=".IntercambioActivity">
 
     <!-- cabecera superior -->
     <LinearLayout
