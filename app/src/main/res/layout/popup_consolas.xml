@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="170dp"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_juego"
+    android:background="@drawable/tarjeta_redonda"
     android:elevation="8dp"
     android:orientation="vertical"
     android:padding="6dp">
@@ -11,11 +11,11 @@
         android:id="@+id/optTodas"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_pill_turquesa"
+        android:background="@drawable/borde_redondo_turquesa"
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
         android:text="Todas"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/rula_fondo_claro"
         android:textSize="13sp"
         android:textStyle="bold" />
 
@@ -26,8 +26,8 @@
         android:layout_marginTop="4dp"
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
-        android:text="XBox"
-        android:textColor="#ABA09C"
+        android:text="Xbox"
+        android:textColor="@color/rula_gris_mando"
         android:textSize="13sp"
         android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
         android:text="PlayStation"
-        android:textColor="#ABA09C"
+        android:textColor="@color/rula_gris_mando"
         android:textSize="13sp"
         android:textStyle="bold" />
 
@@ -51,7 +51,7 @@
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
         android:text="Nintendo"
-        android:textColor="#ABA09C"
+        android:textColor="@color/rula_gris_mando"
         android:textSize="13sp"
         android:textStyle="bold" />
 

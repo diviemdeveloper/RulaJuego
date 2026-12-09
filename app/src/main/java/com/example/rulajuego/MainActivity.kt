@@ -145,9 +145,9 @@ class MainActivity : AppCompatActivity() {
                 titulo = "Mario Kart 8 Deluxe",
                 plataforma = "Switch",
                 tipo = "Intercambio",
-                estado = "Buen estado",
+                estado = "Precintado",
                 dueno = "Laura_Nintendo",
-                valoracion = "4.8",
+                valoracion = "5",
                 descripcion = "Cartucho original en perfecto funcionamiento con su caja."
             )
         }
@@ -157,9 +157,9 @@ class MainActivity : AppCompatActivity() {
                 titulo = "Halo Infinite",
                 plataforma = "Xbox",
                 tipo = "Préstamo",
-                estado = "Precintado",
+                estado = "Buen estado",
                 dueno = "Alex_Xbox",
-                valoracion = "5.0",
+                valoracion = "4.8",
                 descripcion = "Juego de Xbox Series X/One listo para envío inmediato."
             )
         }
