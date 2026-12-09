@@ -1,2 +1,0 @@
-C:\Users\DAM\Desktop\RulaJuego\app\src\main\java\com\example\rulajuego\MainActivity.kt
-C:\Users\DAM\Desktop\RulaJuego\app\src\main\java\com\example\rulajuego\FichaTecnicaActivity.kt

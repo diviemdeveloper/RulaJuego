@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/rula_fondo_oscuro">
 
-    <!-- ================= 1. CABECERA SUPERIOR ================= -->
+    <!--Cabecera superior-->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -19,11 +19,15 @@
         <!-- Botón volver -->
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="6dp"
+            android:padding="7dp"
+            android:scaleType="centerInside"
             android:background="@drawable/circulo_oscuro"
-            android:src="@android:drawable/ic_media_previous"
-            app:tint="@color/rula_fondo_claro" />
+            android:src="@drawable/flecha"
+            app:tint="@color/rula_gris_mando" />
 
         <!-- Título y subtítulo -->
         <LinearLayout
@@ -50,48 +54,52 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
+        <!-- Icono Mensajes -->
+        <ImageButton
+            android:id="@+id/btnTopChat"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circulo_oscuro"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_mensa"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Icono Ajustes -->
+        <ImageButton
+            android:id="@+id/btnTopSettings"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circulo_oscuro"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_confi"
+            app:tint="@color/rula_gris_mando" />
+
         <!-- Etiqueta Invitado -->
         <TextView
             android:id="@+id/tvBadgeInvitado"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/etiqueta_naranja"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="5dp"
+            android:layout_height="34dp"
+            android:background="@drawable/boton_dorado"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
             android:text="Invitado"
             android:textColor="@color/rula_dorado"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- Icono Mensajes (usando tu drawable logo_mensa) -->
-        <ImageButton
-            android:id="@+id/btnTopChat"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/circulo_oscuro"
-            android:padding="9dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/logo_mensa" />
-
-        <!-- Icono Ajustes (usando tu drawable logo_confi) -->
-        <ImageButton
-            android:id="@+id/btnTopSettings"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/circulo_oscuro"
-            android:padding="9dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/logo_confi" />
     </LinearLayout>
 
-    <!-- ================= 2. CONTENIDO DESPLAZABLE ================= -->
+    <!-- Contenido desplazabale entero -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:paddingHorizontal="16dp"
-        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
+        app:layout_constraintBottom_toTopOf="@id/bottomBar"
         app:layout_constraintTop_toBottomOf="@id/topBar">
 
         <LinearLayout
@@ -104,10 +112,11 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/borde_redondo_turquesa"
+                android:background="@drawable/banner_turquesa_oscuro"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="12dp">
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
 
                 <TextView
                     android:layout_width="0dp"
@@ -118,21 +127,20 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <Button
+                <TextView
                     android:id="@+id/btnRegistrarme"
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
-                    android:background="@drawable/etiqueta_turquesa"
-                    android:minHeight="0dp"
+                    android:background="@drawable/banner_turquesa_oscuro"
+                    android:gravity="center"
                     android:paddingHorizontal="14dp"
                     android:text="Registrarme"
-                    android:textAllCaps="false"
-                    android:textColor="@color/rula_fondo_oscuro"
+                    android:textColor="@color/rula_turquesa"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- TARJETA PRINCIPAL DEL JUEGO -->
+            <!-- tarjeta principal del juego -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -140,46 +148,46 @@
                 android:background="@drawable/tarjeta_redonda"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="16dp">
+                android:padding="12dp">
 
-                <!-- Carátula del juego (usando tu logo_rula_juego o imagen del juego) -->
-                <LinearLayout
-                    android:layout_width="82dp"
-                    android:layout_height="100dp"
-                    android:background="@drawable/etiqueta_turquesa_oscura"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="8dp">
+                <!-- Carátula del juego redondeada con etiqueta PS5 abajo -->
+                <FrameLayout
+                    android:layout_width="78dp"
+                    android:layout_height="96dp"
+                    android:background="@drawable/tarjeta_redonda"
+                    android:clipToOutline="true">
 
                     <ImageView
                         android:id="@+id/imgJuego"
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:src="@drawable/logo_rula_juego" />
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/call" />
 
                     <TextView
                         android:id="@+id/tvPlataformaBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/etiqueta_turquesa"
-                        android:paddingHorizontal="10dp"
+                        android:layout_gravity="bottom|center_horizontal"
+                        android:layout_marginBottom="6dp"
+                        android:background="@drawable/borde_redondo_oscuro"
+                        android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
                         android:text="PS5"
-                        android:textColor="@color/rula_fondo_oscuro"
+                        android:textColor="@color/rula_fondo_claro"
                         android:textSize="10sp"
                         android:textStyle="bold" />
-                </LinearLayout>
+                </FrameLayout>
 
                 <!-- Datos del juego -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
+                    android:layout_marginStart="12dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <!-- Fila Tipo y Puntuación -->
+                    <!-- Fila Tipo y Precio -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -194,16 +202,53 @@
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="3dp"
                             android:text="Alquiler"
-                            android:textColor="@color/rula_turquesa"
+                            android:textColor="@color/rula_fondo_claro"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
-                        <View
+                        <Space
                             android:layout_width="0dp"
-                            android:layout_height="1dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1" />
 
-                        <!-- Icono estrella (tu estrella.png) -->
+                        <TextView
+                            android:id="@+id/tvPrecioDia"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="2.50€/día"
+                            android:textColor="@color/rula_turquesa"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvTituloJuego"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Call of Duty: Modern Warfare 4"
+                        android:textColor="@color/rula_fondo_claro"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvEstadoJuego"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Como nuevo • Dueño: Carlos_PS"
+                        android:textColor="@color/rula_gris_mando"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
                         <ImageView
                             android:layout_width="14dp"
                             android:layout_height="14dp"
@@ -219,39 +264,10 @@
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvTituloJuego"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="God of War Ragnarök"
-                        android:textColor="@color/rula_fondo_claro"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvEstadoJuego"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Estado: Como nuevo"
-                        android:textColor="@color/rula_gris_mando"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvDuenoJuego"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:text="Dueño: Carlos_PS"
-                        android:textColor="@color/rula_turquesa"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- TARJETA DESCRIPCIÓN -->
+            <!-- tarjeta descripcion -->
             <TextView
                 android:id="@+id/tvDescripcion"
                 android:layout_width="match_parent"
@@ -300,21 +316,21 @@
                         android:textSize="11sp" />
                 </LinearLayout>
 
-                <Button
+                <TextView
                     android:id="@+id/btnChatReservar"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
                     android:layout_marginStart="8dp"
-                    android:background="@drawable/borde_redondo_turquesa"
+                    android:background="@drawable/boton_morado"
+                    android:gravity="center"
                     android:paddingHorizontal="14dp"
                     android:text="Chat / Reservar"
-                    android:textAllCaps="false"
-                    android:textColor="@color/rula_turquesa"
+                    android:textColor="#B89EFF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- ================= FORMULARIO ENVÍO POR PAQUETERÍA ================= -->
+            <!-- formulario envio por paqueteria -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -332,7 +348,7 @@
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <!-- Fila Empresa (Spinner) y Fecha (Dialog) -->
+                <!-- Fila Empresa y Fecha  -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -351,7 +367,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Empresa (Spinner)"
+                            android:text="Empresa"
                             android:textColor="@color/rula_gris_mando"
                             android:textSize="11sp" />
 
@@ -360,7 +376,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
                             android:layout_marginTop="6dp"
-                            android:background="@drawable/borde_redondo_oscuro"
+                            android:background="@drawable/campo_borde_blanco"
                             android:paddingHorizontal="8dp" />
                     </LinearLayout>
 
@@ -375,7 +391,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Fecha recogida (Dialog)"
+                            android:text="Fecha recogida"
                             android:textColor="@color/rula_gris_mando"
                             android:textSize="11sp" />
 
@@ -384,7 +400,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
                             android:layout_marginTop="6dp"
-                            android:background="@drawable/borde_redondo_oscuro"
+                            android:background="@drawable/campo_borde_blanco"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:paddingHorizontal="12dp">
@@ -421,7 +437,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="6dp"
-                    android:background="@drawable/borde_redondo_oscuro"
+                    android:background="@drawable/campo_borde_blanco"
                     android:hint="Calle, número, código postal y ciudad"
                     android:inputType="textPostalAddress"
                     android:paddingHorizontal="12dp"
@@ -429,7 +445,7 @@
                     android:textColorHint="#8E8582"
                     android:textSize="13sp" />
 
-                <!-- Duración (SeekBar) -->
+                <!-- Duración -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -440,7 +456,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Duración (SeekBar):"
+                        android:text="Duración:"
                         android:textColor="@color/rula_gris_mando"
                         android:textSize="12sp" />
 
@@ -533,16 +549,16 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Botón confirmar (usando tu boton_dorado.xml) -->
-                    <Button
+                    <!-- Botón confirmar -->
+                    <TextView
                         android:id="@+id/btnConfirmarEnvio"
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
-                        android:background="@drawable/boton_dorado"
+                        android:background="@drawable/boton_morado"
+                        android:gravity="center"
                         android:paddingHorizontal="20dp"
                         android:text="Solicitar envío"
-                        android:textAllCaps="false"
-                        android:textColor="@color/rula_marron_oscuro"
+                        android:textColor="#B89EFF"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -550,16 +566,65 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- ================= 3. BARRA INFERIOR ================= -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+    <!-- barra inferior -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
         android:background="@color/rula_superficie_oscuro"
-        app:itemIconTint="@color/rula_turquesa"
-        app:itemTextColor="@color/rula_fondo_claro"
-        app:labelVisibilityMode="labeled"
+        android:gravity="center"
+        android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:menu="@menu/bottom_nav_menu" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageButton
+            android:id="@+id/navExplore"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Explorar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/home"
+            app:tint="@color/rula_turquesa" />
+
+        <ImageButton
+            android:id="@+id/navPublish"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Publicar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/publica"
+            app:tint="@color/rula_gris_mando" />
+
+        <ImageButton
+            android:id="@+id/navShipments"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Envíos"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/envios"
+            app:tint="@color/rula_gris_mando" />
+
+        <ImageButton
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Perfil"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/usuario"
+            app:tint="@color/rula_gris_mando" />
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

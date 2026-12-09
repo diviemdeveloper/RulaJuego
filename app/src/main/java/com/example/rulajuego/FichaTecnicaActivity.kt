@@ -5,10 +5,10 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Spinner
@@ -21,16 +21,16 @@ import java.util.Locale
 
 class FichaTecnicaActivity : AppCompatActivity() {
 
-    private val precioBase = 13.49
+    private val precioPorDia = 2.50
     private var seguroSeleccionado = false
-    private var diasAlquiler = 5
+    private var diasAlquiler = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_fichatecnica)
 
         // 1. Recibir los datos del juego enviados desde MainActivity
-        val titulo = intent.getStringExtra("TITULO") ?: "God of War Ragnarök"
+        val titulo = intent.getStringExtra("TITULO") ?: "Call of Duty: Modern Warfare 4"
         val plataforma = intent.getStringExtra("PLATAFORMA") ?: "PS5"
         val tipo = intent.getStringExtra("TIPO") ?: "Alquiler"
         val estado = intent.getStringExtra("ESTADO") ?: "Como nuevo"
@@ -45,16 +45,29 @@ class FichaTecnicaActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvTipoOperacion).text = tipo
         findViewById<TextView>(R.id.tvValoracion).text = valoracion
         findViewById<TextView>(R.id.tvTituloJuego).text = titulo
-        findViewById<TextView>(R.id.tvEstadoJuego).text = "Estado: $estado"
-        findViewById<TextView>(R.id.tvDuenoJuego).text = "Dueño: $dueno"
+        findViewById<TextView>(R.id.tvEstadoJuego).text = "$estado • Dueño: $dueno"
         findViewById<TextView>(R.id.tvHablarCon).text = "Hablar con $dueno"
         findViewById<TextView>(R.id.tvDescripcion).text = descripcion
 
+        // Cambiar la carátula y etiqueta derecha según el juego seleccionado
+        val imgJuego = findViewById<ImageView>(R.id.imgJuego)
+        val tvPrecioDia = findViewById<TextView>(R.id.tvPrecioDia)
+        if (titulo.contains("Mario Kart", ignoreCase = true)) {
+            imgJuego.setImageResource(R.drawable.kart)
+            tvPrecioDia.text = "Cambio"
+        } else if (titulo.contains("Halo", ignoreCase = true)) {
+            imgJuego.setImageResource(R.drawable.call)
+            tvPrecioDia.text = "Gratis"
+        } else {
+            imgJuego.setImageResource(R.drawable.call)
+            tvPrecioDia.text = "2.50€/día"
+        }
+
         // 2. Referencias de botones y formulario
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
-        val btnRegistrarme = findViewById<Button>(R.id.btnRegistrarme)
-        val btnChatReservar = findViewById<Button>(R.id.btnChatReservar)
-        val btnConfirmarEnvio = findViewById<Button>(R.id.btnConfirmarEnvio)
+        val btnRegistrarme = findViewById<TextView>(R.id.btnRegistrarme)
+        val btnChatReservar = findViewById<TextView>(R.id.btnChatReservar)
+        val btnConfirmarEnvio = findViewById<TextView>(R.id.btnConfirmarEnvio)
 
         val spinnerEmpresa = findViewById<Spinner>(R.id.spinnerEmpresa)
         val layoutFechaRecogida = findViewById<LinearLayout>(R.id.layoutFechaRecogida)
@@ -98,11 +111,19 @@ class FichaTecnicaActivity : AppCompatActivity() {
             }, anio, mes, dia).show()
         }
 
-        // 5. Configurar el SeekBar de duración (mínimo 1 día)
+        // 5. Configurar el SeekBar de duración (empieza en día 1 = 2,50 € y suma 2,50 € por día)
+        seekBarDuracion.progress = 1
+        tvDuracionDias.text = "1 día"
+
         seekBarDuracion.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                diasAlquiler = if (progress < 1) 1 else progress
-                tvDuracionDias.text = "$diasAlquiler días"
+                if (progress < 1) {
+                    seekBar?.progress = 1
+                    diasAlquiler = 1
+                } else {
+                    diasAlquiler = progress
+                }
+                tvDuracionDias.text = if (diasAlquiler == 1) "1 día" else "$diasAlquiler días"
                 actualizarPrecioTotal(tvPrecioTotal)
             }
 
@@ -116,7 +137,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
             actualizarPrecioTotal(tvPrecioTotal)
         }
 
-        // Calcular precio inicial
+        // Calcular precio inicial (Día 1 = 2,50 €)
         actualizarPrecioTotal(tvPrecioTotal)
 
         // 7. Acciones de los botones
@@ -158,8 +179,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
     }
 
     private fun actualizarPrecioTotal(tvPrecioTotal: TextView) {
-        var total = precioBase + ((diasAlquiler - 5) * 0.30)
-        if (total < 5.0) total = 5.0
+        var total = diasAlquiler * precioPorDia
         if (seguroSeleccionado) total += 1.50
 
         tvPrecioTotal.text = String.format(Locale.GERMANY, "%.2f €", total)

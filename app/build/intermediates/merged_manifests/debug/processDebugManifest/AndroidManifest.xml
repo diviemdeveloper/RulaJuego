@@ -27,6 +27,8 @@
         android:supportsRtl="true"
         android:testOnly="true"
         android:theme="@style/Theme.RulaJuego" >
+
+        <!-- Pantalla principal (Catálogo) -->
         <activity
             android:name="com.example.rulajuego.MainActivity"
             android:exported="true"
@@ -37,6 +39,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Pantalla de Ficha Técnica y Envío -->
+        <activity
+            android:name="com.example.rulajuego.FichaTecnicaActivity"
+            android:exported="false" />
 
         <provider
             android:name="androidx.startup.InitializationProvider"
