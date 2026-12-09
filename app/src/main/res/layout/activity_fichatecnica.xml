@@ -457,7 +457,7 @@
                     android:inputType="textPostalAddress"
                     android:paddingHorizontal="12dp"
                     android:textColor="@color/rula_fondo_claro"
-                    android:textColorHint="#8E8582"
+                    android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
                 <!-- Duración -->

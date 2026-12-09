@@ -17,6 +17,10 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.rulajuego.ajustes.AjustesActivity
+import com.example.rulajuego.chat.ChatsListActivity
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 
 class PublicarActivity : AppCompatActivity() {
 
@@ -78,6 +82,17 @@ class PublicarActivity : AppCompatActivity() {
         val btnModAlquiler = findViewById<TextView>(R.id.btnModAlquiler)
         val btnModPrestamo = findViewById<TextView>(R.id.btnModPrestamo)
         val btnPublicarCatalogo = findViewById<TextView>(R.id.btnPublicarCatalogo)
+        val layoutPrecio = findViewById<LinearLayout>(R.id.layoutPrecio)
+        val etPrecioDia = findViewById<EditText>(R.id.etPrecioDia)
+
+        // Cabecera (igual que en el resto de pantallas)
+        findViewById<TextView>(R.id.tvBadgeInvitado).setOnClickListener { Sesion.abrirLogin(this) }
+        findViewById<ImageButton>(R.id.btnTopChat).setOnClickListener {
+            startActivity(Intent(this, ChatsListActivity::class.java))
+        }
+        findViewById<ImageButton>(R.id.btnTopSettings).setOnClickListener {
+            startActivity(Intent(this, AjustesActivity::class.java))
+        }
 
         // Configurar Spinners (Consola y Estado físico)
         val consolas = arrayOf("PlayStation 5", "PlayStation 4", "Nintendo Switch", "Xbox Series X", "PC")
@@ -94,6 +109,8 @@ class PublicarActivity : AppCompatActivity() {
         // Selector de Modalidad (Cambio / Alquiler / Préstamo)
         fun actualizarModalidad(seleccion: String) {
             modalidadSeleccionada = seleccion
+            // El precio por día solo se pide en alquiler
+            layoutPrecio.visibility = if (seleccion == "Alquiler") View.VISIBLE else View.GONE
             val botones = listOf(
                 "Cambio" to btnModCambio,
                 "Alquiler" to btnModAlquiler,
@@ -114,27 +131,74 @@ class PublicarActivity : AppCompatActivity() {
         btnModAlquiler.setOnClickListener { actualizarModalidad("Alquiler") }
         btnModPrestamo.setOnClickListener { actualizarModalidad("Préstamo") }
 
-        // Botón Publicar en catálogo
+        // Botón Publicar en catálogo: guarda el juego en la colección "juegos" de Firestore
         btnPublicarCatalogo.setOnClickListener {
-            val titulo = etTituloJuego.text.toString().trim()
-            if (titulo.isEmpty()) {
-                etTituloJuego.error = "Escribe el título del juego"
+            if (!Sesion.estaLogueado(this)) {
+                Toast.makeText(this, "Inicia sesión para publicar un juego", Toast.LENGTH_SHORT).show()
+                Sesion.abrirLogin(this)
                 return@setOnClickListener
             }
 
+            val titulo = etTituloJuego.text.toString().trim()
+            if (titulo.isEmpty()) {
+                etTituloJuego.error = "Escribe el título del juego"
+                etTituloJuego.requestFocus()
+                return@setOnClickListener
+            }
+
+            var precioDia = 0.0
+            if (modalidadSeleccionada == "Alquiler") {
+                precioDia = etPrecioDia.text.toString().replace(',', '.').toDoubleOrNull() ?: 0.0
+                if (precioDia <= 0.0) {
+                    etPrecioDia.error = "Indica el precio por día"
+                    etPrecioDia.requestFocus()
+                    return@setOnClickListener
+                }
+            }
+
             val consola = spinnerConsola.selectedItem.toString()
-            Toast.makeText(
-                this,
-                "Juego publicado: $titulo ($consola - $modalidadSeleccionada)",
-                Toast.LENGTH_LONG
-            ).show()
-            finish()
+            // Nombres del modelo de datos (MODELO_DATOS.md)
+            val juego = hashMapOf(
+                "titulo" to titulo,
+                "plataforma" to plataformaDe(consola),
+                "consola" to consola,
+                "modalidad" to when (modalidadSeleccionada) {
+                    "Alquiler" -> "alquiler"
+                    "Préstamo" -> "prestamo"
+                    else -> "intercambio"
+                },
+                "estado" to spinnerEstado.selectedItem.toString(),
+                "descripcion" to etDescripcionJuego.text.toString().trim(),
+                "precioDia" to precioDia,
+                "duenoId" to Sesion.uid(),
+                "duenoNombre" to Sesion.nombreUsuario(this),
+                "imagenUrl" to "",
+                "disponible" to true,
+                "reservadoPor" to null,
+                "fechaPublicacion" to FieldValue.serverTimestamp()
+            )
+
+            btnPublicarCatalogo.isEnabled = false
+            btnPublicarCatalogo.text = "Publicando..."
+            FirebaseFirestore.getInstance().collection("juegos").add(juego)
+                .addOnSuccessListener {
+                    Toast.makeText(
+                        this,
+                        "Juego publicado: $titulo ($consola - $modalidadSeleccionada)",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    btnPublicarCatalogo.isEnabled = true
+                    btnPublicarCatalogo.text = "Publicar en catálogo"
+                    Toast.makeText(this, "No se pudo publicar: ${e.message}", Toast.LENGTH_LONG).show()
+                }
         }
 
         // Barra de navegación inferior
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
+            finish() // vuelve a la pantalla anterior, como en el resto de pantallas
         }
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
             // Ya estamos en Publicar
@@ -145,6 +209,25 @@ class PublicarActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
             Toast.makeText(this, "Abriendo Perfil...", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // Al volver del login: "Invitado" o el avatar con la inicial
+    override fun onResume() {
+        super.onResume()
+        val logueado = Sesion.estaLogueado(this)
+        findViewById<TextView>(R.id.tvBadgeInvitado).visibility = if (logueado) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.tvUserAvatar).apply {
+            visibility = if (logueado) View.VISIBLE else View.GONE
+            if (logueado) text = Sesion.nombreUsuario(this@PublicarActivity).first().uppercase()
+        }
+    }
+
+    // Familia de la consola, como en el filtro "Consolas" del catálogo
+    private fun plataformaDe(consola: String): String = when {
+        consola.startsWith("PlayStation") -> "PlayStation"
+        consola.startsWith("Xbox") -> "Xbox"
+        consola.startsWith("Nintendo") -> "Nintendo"
+        else -> "PC"
     }
 
     private fun abrirCamaraConPermiso() {

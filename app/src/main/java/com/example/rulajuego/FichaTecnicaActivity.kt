@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import com.example.rulajuego.chat.ChatActivity
 import com.example.rulajuego.chat.ChatJuego
 import com.example.rulajuego.chat.ChatRepository
+import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
 import java.util.Calendar
 import java.util.Locale
@@ -207,6 +208,11 @@ class FichaTecnicaActivity : AppCompatActivity() {
             Sesion.abrirLogin(this)
         }
 
+        // Icono de ajustes de la cabecera -> Ajustes
+        findViewById<ImageButton>(R.id.btnTopSettings).setOnClickListener {
+            startActivity(Intent(this, AjustesActivity::class.java))
+        }
+
         // Icono de mensajes de la cabecera -> lista de chats
         findViewById<ImageButton>(R.id.btnTopChat).setOnClickListener {
             startActivity(Intent(this, ChatsListActivity::class.java))
@@ -216,7 +222,9 @@ class FichaTecnicaActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener {
             finish()
         }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
+            startActivity(Intent(this, PublicarActivity::class.java))
+        }
         findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
     }

@@ -4,7 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/rula_fondo_oscuro">
+    android:background="@color/rula_fondo_oscuro"
+    android:fitsSystemWindows="true">
 
     <!-- Cabecera superior -->
     <LinearLayout
@@ -60,6 +61,20 @@
             android:textColor="@color/rula_dorado"
             android:textSize="12sp"
             android:textStyle="bold" />
+
+        <!-- Avatar de la persona (igual que en inicio), visible con sesión iniciada -->
+        <TextView
+            android:id="@+id/tvUserAvatar"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circulo_turquesa"
+            android:gravity="center"
+            android:text="S"
+            android:textColor="@color/rula_fondo_claro"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <!-- Icono Mensajes -->
         <ImageButton
@@ -131,7 +146,7 @@
                         android:background="@drawable/etiqueta_naranja"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="3dp"
-                        android:text="Cámara / Galería"
+                        android:text="Cámara"
                         android:textColor="@color/rula_dorado"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -196,7 +211,7 @@
                     android:inputType="textCapSentences"
                     android:paddingHorizontal="12dp"
                     android:textColor="@color/rula_fondo_claro"
-                    android:textColorHint="#8E8582"
+                    android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
                 <!-- FILA CONSOLA Y ESTADO FÍSICO -->
@@ -310,6 +325,36 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- PRECIO POR DÍA (solo en alquiler) -->
+                <LinearLayout
+                    android:id="@+id/layoutPrecio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Precio por día (€)"
+                        android:textColor="@color/rula_gris_mando"
+                        android:textSize="11sp" />
+
+                    <EditText
+                        android:id="@+id/etPrecioDia"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/campo_borde_blanco"
+                        android:hint="Ej: 2.50"
+                        android:inputType="numberDecimal"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/rula_fondo_claro"
+                        android:textColorHint="@color/rula_gris_mando"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
                 <!-- DESCRIPCIÓN -->
                 <TextView
                     android:layout_width="wrap_content"
@@ -330,7 +375,7 @@
                     android:inputType="textMultiLine|textCapSentences"
                     android:padding="12dp"
                     android:textColor="@color/rula_fondo_claro"
-                    android:textColorHint="#8E8582"
+                    android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
                 <!-- BOTÓN FINAL PUBLICAR -->

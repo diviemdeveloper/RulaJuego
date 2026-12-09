@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.widget.addTextChangedListener
 
@@ -31,6 +32,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Conecta el kt con el activity_main
         setContentView(R.layout.activity_main)
+
+        // Cada vez que se abre la app sin sesión iniciada, se muestra el login.
+        // Al registrarse, iniciar sesión o pulsar "invitado", el login se cierra y se vuelve aquí.
+        // (savedInstanceState == null: solo al abrir la app, no al girar la pantalla)
+        if (savedInstanceState == null && !Sesion.estaLogueado(this)) {
+            Sesion.abrirLogin(this)
+        }
 
         // Filtros de categorías
         findViewById<TextView>(R.id.tabAll).setOnClickListener { cambiarCategoria("TODOS", R.id.tabAll) }
@@ -58,7 +66,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, ChatsListActivity::class.java))
         }
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
-            Toast.makeText(this, "Abriendo Ajustes...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, AjustesActivity::class.java))
         }
 
         // Botón Invitado
@@ -167,7 +175,9 @@ class MainActivity : AppCompatActivity() {
 
         // 5. Barra de Navegación inferior
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener { }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
+            startActivity(Intent(this, PublicarActivity::class.java))
+        }
         findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
     }
