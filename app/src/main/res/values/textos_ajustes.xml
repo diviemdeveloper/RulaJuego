@@ -28,4 +28,9 @@
     <string name="ajustes_canal_nombre">Avisos de paquetería</string>
     <string name="ajustes_notif_titulo">🎮 Rula Juego</string>
     <string name="ajustes_notif_texto">¡Avisos activados! Te avisaremos cuando tu envío cambie de estado.</string>
+
+    <string name="ajustes_seccion_cuenta">Mi cuenta</string>
+    <string name="ajustes_invitado">Invitado</string>
+    <string name="ajustes_estado_sesion">Sesión iniciada</string>
+    <string name="ajustes_estado_invitado">Regístrate para publicar, chatear y reservar</string>
 </resources>

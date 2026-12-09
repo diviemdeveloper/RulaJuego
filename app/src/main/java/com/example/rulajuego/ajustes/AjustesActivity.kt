@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -19,6 +20,9 @@ import com.google.android.material.materialswitch.MaterialSwitch
 
 class AjustesActivity : AppCompatActivity() {
 
+    private lateinit var textoInicial: TextView
+    private lateinit var textoNombre: TextView
+    private lateinit var textoEstado: TextView
     private lateinit var switchNotificaciones: MaterialSwitch
     private lateinit var botonRestaurar: Button
     private lateinit var botonCerrarSesion: Button
@@ -41,6 +45,9 @@ class AjustesActivity : AppCompatActivity() {
         setContentView(R.layout.activity_ajustes)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.ajustes_toolbar)
+        textoInicial = findViewById(R.id.ajustes_texto_inicial)
+        textoNombre = findViewById(R.id.ajustes_texto_nombre)
+        textoEstado = findViewById(R.id.ajustes_texto_estado)
         switchNotificaciones = findViewById(R.id.ajustes_switch_notificaciones)
         botonRestaurar = findViewById(R.id.ajustes_boton_restaurar)
         botonCerrarSesion = findViewById(R.id.ajustes_boton_cerrar_sesion)
@@ -51,7 +58,7 @@ class AjustesActivity : AppCompatActivity() {
         }
 
         configurarNotificaciones()
-        actualizarBotonesSesion()
+        actualizarCuenta()
 
         botonRestaurar.setOnClickListener {
             mostrarDialogoRestaurar()
@@ -66,10 +73,9 @@ class AjustesActivity : AppCompatActivity() {
         }
     }
 
-    // Al volver del login, mostrar el botón que toca
     override fun onResume() {
         super.onResume()
-        actualizarBotonesSesion()
+        actualizarCuenta()
     }
 
     private fun configurarNotificaciones() {
@@ -94,7 +100,6 @@ class AjustesActivity : AppCompatActivity() {
         }
     }
 
-    // Guarda la preferencia en el móvil y, con sesión iniciada, en usuarios/{uid}/privado/perfil
     private fun guardarAvisos(activadas: Boolean) {
         PreferenciasApp.guardarNotificaciones(this, activadas)
         val uid = Sesion.uid() ?: return
@@ -126,7 +131,6 @@ class AjustesActivity : AppCompatActivity() {
     private fun restaurarDatos() {
         PreferenciasApp.borrarTodo(this)
         switchNotificaciones.isChecked = false
-        actualizarBotonesSesion()
         Toast.makeText(this, R.string.ajustes_toast_restaurado, Toast.LENGTH_SHORT).show()
     }
 
@@ -143,15 +147,22 @@ class AjustesActivity : AppCompatActivity() {
 
     private fun cerrarSesion() {
         Sesion.cerrarSesion(this)
-        actualizarBotonesSesion()
+        actualizarCuenta()
         Toast.makeText(this, R.string.ajustes_toast_sesion_cerrada, Toast.LENGTH_SHORT).show()
     }
 
-    private fun actualizarBotonesSesion() {
+    private fun actualizarCuenta() {
         if (Sesion.estaLogueado(this)) {
+            val nombre = Sesion.nombreUsuario(this)
+            textoNombre.text = nombre
+            textoInicial.text = nombre.substring(0, 1).uppercase()
+            textoEstado.setText(R.string.ajustes_estado_sesion)
             botonCerrarSesion.visibility = View.VISIBLE
             botonCrearCuenta.visibility = View.GONE
         } else {
+            textoNombre.setText(R.string.ajustes_invitado)
+            textoInicial.text = "?"
+            textoEstado.setText(R.string.ajustes_estado_invitado)
             botonCerrarSesion.visibility = View.GONE
             botonCrearCuenta.visibility = View.VISIBLE
         }
