@@ -33,6 +33,13 @@ class MainActivity : AppCompatActivity() {
         // Conecta el kt con el activity_main
         setContentView(R.layout.activity_main)
 
+        // Cada vez que se abre la app sin sesión iniciada, se muestra el login.
+        // Al registrarse, iniciar sesión o pulsar "invitado", el login se cierra y se vuelve aquí.
+        // (savedInstanceState == null: solo al abrir la app, no al girar la pantalla)
+        if (savedInstanceState == null && !Sesion.estaLogueado(this)) {
+            Sesion.abrirLogin(this)
+        }
+
         // Filtros de categorías
         findViewById<TextView>(R.id.tabAll).setOnClickListener { cambiarCategoria("TODOS", R.id.tabAll) }
         cambiarCategoria("TODOS", R.id.tabAll)
