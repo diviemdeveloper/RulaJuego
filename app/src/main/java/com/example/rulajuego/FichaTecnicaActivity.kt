@@ -146,14 +146,16 @@ class FichaTecnicaActivity : AppCompatActivity() {
         }
 
         btnRegistrarme.setOnClickListener {
-            Toast.makeText(this, "Abriendo registro...", Toast.LENGTH_SHORT).show()
+            Sesion.abrirLogin(this)
         }
 
         btnChatReservar.setOnClickListener {
+            if (!requiereSesion("chatear con $dueno")) return@setOnClickListener
             Toast.makeText(this, "Abriendo chat con $dueno...", Toast.LENGTH_SHORT).show()
         }
 
         btnConfirmarEnvio.setOnClickListener {
+            if (!requiereSesion("solicitar el envío")) return@setOnClickListener
             val direccion = etDireccionEntrega.text.toString().trim()
             if (direccion.isEmpty()) {
                 etDireccionEntrega.error = "Introduce una dirección de entrega"
@@ -176,6 +178,21 @@ class FichaTecnicaActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener { }
         findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
+    }
+
+    // Al volver del login, ocultar el banner de "Modo Gratis" si ya hay sesión
+    override fun onResume() {
+        super.onResume()
+        findViewById<View>(R.id.bannerModoGratis).visibility =
+            if (Sesion.estaLogueado(this)) View.GONE else View.VISIBLE
+    }
+
+    // Si es invitado, avisa y abre el login. Devuelve true si puede continuar
+    private fun requiereSesion(accion: String): Boolean {
+        if (Sesion.estaLogueado(this)) return true
+        Toast.makeText(this, "Inicia sesión para $accion", Toast.LENGTH_SHORT).show()
+        Sesion.abrirLogin(this)
+        return false
     }
 
     private fun actualizarPrecioTotal(tvPrecioTotal: TextView) {
