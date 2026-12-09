@@ -27,6 +27,7 @@ class AjustesActivity : AppCompatActivity() {
             if (concedido) {
                 PreferenciasApp.guardarNotificaciones(this, true)
                 Toast.makeText(this, R.string.ajustes_toast_permiso_concedido, Toast.LENGTH_SHORT).show()
+                Notificaciones.enviarAvisoPrueba(this)
             } else {
                 switchNotificaciones.isChecked = false
                 Toast.makeText(this, R.string.ajustes_toast_permiso_denegado, Toast.LENGTH_LONG).show()
@@ -79,6 +80,7 @@ class AjustesActivity : AppCompatActivity() {
     private fun activarNotificaciones() {
         if (tienePermiso()) {
             PreferenciasApp.guardarNotificaciones(this, true)
+            Notificaciones.enviarAvisoPrueba(this)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
         }

@@ -25,4 +25,8 @@
     <string name="ajustes_toast_restaurado">Datos iniciales restaurados</string>
     <string name="ajustes_toast_sesion_cerrada">Sesión cerrada (modo Invitado)</string>
     <string name="ajustes_toast_registro_pendiente">La pantalla de registro aún no está disponible</string>
+
+    <string name="ajustes_canal_nombre">Avisos de paquetería</string>
+    <string name="ajustes_notif_titulo">🎮 Rula Juego</string>
+    <string name="ajustes_notif_texto">¡Avisos activados! Te avisaremos cuando tu envío cambie de estado.</string>
 </resources>
