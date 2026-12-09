@@ -21,7 +21,8 @@ import java.util.Locale
 
 class FichaTecnicaActivity : AppCompatActivity() {
 
-    private val precioPorDia = 2.50
+    // 2,50 €/día en alquiler; 0 € en préstamo e intercambio (solo se paga el seguro si se marca)
+    private var precioPorDia = 2.50
     private var seguroSeleccionado = false
     private var diasAlquiler = 1
 
@@ -42,7 +43,18 @@ class FichaTecnicaActivity : AppCompatActivity() {
         // Rellenar la ficha técnica con los datos recibidos
         findViewById<TextView>(R.id.tvSubtituloHeader).text = "$plataforma • $tipo"
         findViewById<TextView>(R.id.tvPlataformaBadge).text = plataforma
-        findViewById<TextView>(R.id.tvTipoOperacion).text = tipo
+        val esPrestamo = tipo.equals("Préstamo", ignoreCase = true) || tipo.equals("Prestamo", ignoreCase = true)
+        val esIntercambio = tipo.equals("Intercambio", ignoreCase = true)
+        if (esPrestamo || esIntercambio) precioPorDia = 0.0
+
+        // Etiqueta del tipo con los mismos colores que en la pantalla de inicio
+        findViewById<TextView>(R.id.tvTipoOperacion).apply {
+            text = tipo
+            when {
+                esPrestamo -> setTextColor(ContextCompat.getColor(this@FichaTecnicaActivity, R.color.rula_dorado))
+                esIntercambio -> setBackgroundResource(R.drawable.etiqueta_naranja)
+            }
+        }
         findViewById<TextView>(R.id.tvValoracion).text = valoracion
         findViewById<TextView>(R.id.tvTituloJuego).text = titulo
         findViewById<TextView>(R.id.tvEstadoJuego).text = "$estado • Dueño: $dueno"
@@ -55,13 +67,15 @@ class FichaTecnicaActivity : AppCompatActivity() {
         if (titulo.contains("Mario Kart", ignoreCase = true)) {
             imgJuego.setImageResource(R.drawable.kart)
             tvPrecioDia.text = "Cambio"
+            tvPrecioDia.setTextColor(ContextCompat.getColor(this, R.color.rula_naranja))
         } else if (titulo.contains("Halo", ignoreCase = true)) {
-            imgJuego.setImageResource(R.drawable.call)
-            tvPrecioDia.text = "Gratis"
+            imgJuego.setImageResource(R.drawable.halo)
         } else {
             imgJuego.setImageResource(R.drawable.call)
             tvPrecioDia.text = "2.50€/día"
         }
+        // En préstamo no se muestra precio: solo cuenta el seguro si se marca
+        if (esPrestamo) tvPrecioDia.visibility = View.GONE
 
         // 2. Referencias de botones y formulario
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
