@@ -35,10 +35,16 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tabAll).setOnClickListener { cambiarCategoria("TODOS", R.id.tabAll) }
         cambiarCategoria("TODOS", R.id.tabAll)
 
-        // De momento sin acción hasta conectar con las pantallas de tus compañeros
+        // Intercambio: de momento sin pantalla propia
         findViewById<TextView>(R.id.tabSwap).setOnClickListener { }
-        findViewById<TextView>(R.id.tabRent).setOnClickListener { }
-        findViewById<TextView>(R.id.tabLoan).setOnClickListener { }
+
+        // Alquiler y Préstamo abren sus pantallas
+        findViewById<TextView>(R.id.tabRent).setOnClickListener {
+            startActivity(Intent(this, AlquilerActivity::class.java))
+        }
+        findViewById<TextView>(R.id.tabLoan).setOnClickListener {
+            startActivity(Intent(this, PrestamoActivity::class.java))
+        }
 
         // 2. Buscador en tiempo real
         findViewById<EditText>(R.id.etSearch).addTextChangedListener { texto ->
