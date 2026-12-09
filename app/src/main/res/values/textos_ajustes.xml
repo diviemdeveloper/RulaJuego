@@ -24,7 +24,6 @@
     <string name="ajustes_toast_permiso_denegado">Sin permiso no podemos enviarte avisos. Puedes activarlo en los ajustes del móvil.</string>
     <string name="ajustes_toast_restaurado">Datos iniciales restaurados</string>
     <string name="ajustes_toast_sesion_cerrada">Sesión cerrada (modo Invitado)</string>
-    <string name="ajustes_toast_registro_pendiente">La pantalla de registro aún no está disponible</string>
 
     <string name="ajustes_canal_nombre">Avisos de paquetería</string>
     <string name="ajustes_notif_titulo">🎮 Rula Juego</string>

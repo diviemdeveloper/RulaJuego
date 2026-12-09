@@ -1,7 +1,6 @@
 package com.example.rulajuego
 
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.view.View
@@ -65,12 +64,7 @@ class LoginActivity : AppCompatActivity() {
 
         // seguir explorando como invitado (X)
         val continuarComoInvitado = {
-            auth.signOut()
-            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
-                clear()
-                putBoolean("isLoggedIn", false)
-                apply()
-            }
+            Sesion.cerrarSesion(this)
             irAPantallaPrincipal()
         }
         btnClose.setOnClickListener { continuarComoInvitado() }
@@ -224,13 +218,13 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
+    // el login se abre desde Inicio o desde la Ficha: al cerrarlo se vuelve a esa pantalla,
+    // que en su onResume() ya muestra el usuario
     private fun irAPantallaPrincipal() {
-        val intent = Intent(this, MainActivity::class.java)
-        startActivity(intent)
-        finish() // cierra para no volver atras
+        finish()
     }
 
     companion object {
-        private const val PREFS = "RulaJuegoPrefs"
+        private const val PREFS = Sesion.PREFS
     }
 }

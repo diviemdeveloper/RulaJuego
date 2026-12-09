@@ -12,6 +12,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.rulajuego.R
+import com.example.rulajuego.Sesion
+import com.google.firebase.firestore.FirebaseFirestore
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
 
@@ -25,7 +27,7 @@ class AjustesActivity : AppCompatActivity() {
     private val pedirPermiso =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
             if (concedido) {
-                PreferenciasApp.guardarNotificaciones(this, true)
+                guardarAvisos(true)
                 Toast.makeText(this, R.string.ajustes_toast_permiso_concedido, Toast.LENGTH_SHORT).show()
                 Notificaciones.enviarAvisoPrueba(this)
             } else {
@@ -60,8 +62,14 @@ class AjustesActivity : AppCompatActivity() {
         }
 
         botonCrearCuenta.setOnClickListener {
-            Toast.makeText(this, R.string.ajustes_toast_registro_pendiente, Toast.LENGTH_SHORT).show()
+            Sesion.abrirLogin(this)
         }
+    }
+
+    // Al volver del login, mostrar el botón que toca
+    override fun onResume() {
+        super.onResume()
+        actualizarBotonesSesion()
     }
 
     private fun configurarNotificaciones() {
@@ -72,18 +80,28 @@ class AjustesActivity : AppCompatActivity() {
             if (activado) {
                 activarNotificaciones()
             } else {
-                PreferenciasApp.guardarNotificaciones(this, false)
+                guardarAvisos(false)
             }
         }
     }
 
     private fun activarNotificaciones() {
         if (tienePermiso()) {
-            PreferenciasApp.guardarNotificaciones(this, true)
+            guardarAvisos(true)
             Notificaciones.enviarAvisoPrueba(this)
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    // Guarda la preferencia en el móvil y, con sesión iniciada, en usuarios/{uid}/privado/perfil
+    private fun guardarAvisos(activadas: Boolean) {
+        PreferenciasApp.guardarNotificaciones(this, activadas)
+        val uid = Sesion.uid() ?: return
+        FirebaseFirestore.getInstance()
+            .collection("usuarios").document(uid)
+            .collection("privado").document("perfil")
+            .update("notificaciones", activadas)
     }
 
     private fun tienePermiso(): Boolean {
@@ -124,13 +142,13 @@ class AjustesActivity : AppCompatActivity() {
     }
 
     private fun cerrarSesion() {
-        PreferenciasApp.guardarSesion(this, false)
+        Sesion.cerrarSesion(this)
         actualizarBotonesSesion()
         Toast.makeText(this, R.string.ajustes_toast_sesion_cerrada, Toast.LENGTH_SHORT).show()
     }
 
     private fun actualizarBotonesSesion() {
-        if (PreferenciasApp.sesionIniciada(this)) {
+        if (Sesion.estaLogueado(this)) {
             botonCerrarSesion.visibility = View.VISIBLE
             botonCrearCuenta.visibility = View.GONE
         } else {
