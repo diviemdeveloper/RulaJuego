@@ -93,6 +93,19 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- avatar de la persona (igual que en inicio), visible con sesión iniciada -->
+        <TextView
+            android:id="@+id/tvUserAvatar"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/circulo_turquesa"
+            android:gravity="center"
+            android:text="S"
+            android:textColor="@color/rula_fondo_claro"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
     </LinearLayout>
 
     <!-- Contenido desplazabale entero -->

@@ -47,7 +47,10 @@ class AlquilerActivity : AppCompatActivity() {
 
         // Pestañas: Todos vuelve a inicio y las demás cambian de pantalla
         findViewById<TextView>(R.id.tabAll).setOnClickListener { finish() }
-        findViewById<TextView>(R.id.tabSwap).setOnClickListener { }
+        findViewById<TextView>(R.id.tabSwap).setOnClickListener {
+            startActivity(Intent(this, IntercambioActivity::class.java))
+            finish()
+        }
         findViewById<TextView>(R.id.tabLoan).setOnClickListener {
             startActivity(Intent(this, PrestamoActivity::class.java))
             finish()

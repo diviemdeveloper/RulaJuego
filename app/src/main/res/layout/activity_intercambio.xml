@@ -236,7 +236,7 @@
             android:orientation="vertical"
             android:paddingBottom="16dp">
 
-            <!-- TARJETA 1: CALL OF DUTY -->
+            <!-- TARJETA 2: MARIO KART -->
             <LinearLayout
                 android:id="@+id/cardGame2"
                 android:layout_width="match_parent"

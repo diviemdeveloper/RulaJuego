@@ -36,10 +36,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tabAll).setOnClickListener { cambiarCategoria("TODOS", R.id.tabAll) }
         cambiarCategoria("TODOS", R.id.tabAll)
 
-        // Intercambio: de momento sin pantalla propia
-        findViewById<TextView>(R.id.tabSwap).setOnClickListener { }
-
-        // Alquiler y Préstamo abren sus pantallas
+        // Intercambio, Alquiler y Préstamo abren sus pantallas
+        findViewById<TextView>(R.id.tabSwap).setOnClickListener {
+            startActivity(Intent(this, IntercambioActivity::class.java))
+        }
         findViewById<TextView>(R.id.tabRent).setOnClickListener {
             startActivity(Intent(this, AlquilerActivity::class.java))
         }
