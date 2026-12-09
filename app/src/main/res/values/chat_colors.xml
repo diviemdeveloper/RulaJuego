@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colores del chat: apuntan a la paleta oficial de colors.xml (rula_*) -->
+    <color name="rj_bg">@color/rula_fondo_oscuro</color>
+    <color name="rj_surface">@color/rula_superficie_oscuro</color>
+    <color name="rj_text">@color/rula_fondo_claro</color>
+    <color name="rj_text_muted">@color/rula_gris_mando</color>
+    <color name="rj_teal">@color/rula_turquesa</color>
+    <color name="rj_teal_dark">@color/rula_turquesa_oscuro</color>
+    <color name="rj_gold">@color/rula_dorado</color>
+    <color name="rj_orange">@color/rula_naranja</color>
+
+    <!-- Solo los usa el chat (no hay equivalente en la paleta) -->
+    <color name="rj_input">#362A26</color>
+    <color name="rj_green">#6EE7B7</color>
+    <color name="rj_border">#29E8B84B</color>
+</resources>

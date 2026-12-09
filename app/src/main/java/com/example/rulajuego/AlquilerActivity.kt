@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
@@ -35,7 +36,7 @@ class AlquilerActivity : AppCompatActivity() {
 
         // Cabecera (igual que en inicio)
         findViewById<ImageButton>(R.id.btnChat).setOnClickListener {
-            Toast.makeText(this, "Abriendo Chat...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, ChatsListActivity::class.java))
         }
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             Toast.makeText(this, "Abriendo Ajustes...", Toast.LENGTH_SHORT).show()

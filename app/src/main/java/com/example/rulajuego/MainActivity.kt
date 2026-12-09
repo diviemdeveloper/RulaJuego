@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.widget.addTextChangedListener
 
 class MainActivity : AppCompatActivity() {
@@ -54,7 +55,7 @@ class MainActivity : AppCompatActivity() {
 
         // Botones superiores
         findViewById<ImageButton>(R.id.btnChat).setOnClickListener {
-            Toast.makeText(this, "Abriendo Chat...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, ChatsListActivity::class.java))
         }
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             Toast.makeText(this, "Abriendo Ajustes...", Toast.LENGTH_SHORT).show()
