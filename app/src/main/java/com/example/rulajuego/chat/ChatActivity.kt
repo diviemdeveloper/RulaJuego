@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rulajuego.R
+import com.example.rulajuego.Sesion
 import com.example.rulajuego.databinding.ActivityChatBinding
 
 class ChatActivity : AppCompatActivity() {
@@ -15,7 +16,8 @@ class ChatActivity : AppCompatActivity() {
     private val adapter = ChatMessageAdapter()
     private val handler = Handler(Looper.getMainLooper())
     private var gameId = -1
-    private val nombreUsuario = "MarioDAM"
+    private val nombreUsuario: String
+        get() = Sesion.nombreUsuario(this).ifEmpty { "Invitado" }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -1,0 +1,75 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore para RulaJuego
+// Pegar en: Consola de Firebase > Firestore Database > Reglas > Publicar
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- funciones de ayuda ----------
+    function logueado() {
+      return request.auth != null;
+    }
+    function soyYo(uid) {
+      return logueado() && request.auth.uid == uid;
+    }
+    // campos que cambian en una actualizacion
+    function cambiaSolo(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+
+    // ---------- usuarios: perfil publico ----------
+    // usuarios/{uid}: username, ciudad, valoracion, numValoraciones, fechaRegistro
+    match /usuarios/{uid} {
+      allow read: if logueado();
+      allow create, update, delete: if soyYo(uid);
+
+      // usuarios/{uid}/privado/perfil: email, direccion, notificaciones
+      // solo lo ve y lo edita el propio usuario
+      match /privado/{doc} {
+        allow read, write: if soyYo(uid);
+      }
+    }
+
+    // ---------- juegos publicados ----------
+    match /juegos/{juegoId} {
+      // los invitados pueden explorar el catalogo sin cuenta
+      allow read: if true;
+      allow create: if logueado()
+      && request.resource.data.duenoId == request.auth.uid;
+      // el dueno edita todo; otro usuario solo puede reservar o liberar SU reserva
+      allow update: if logueado() && (
+        resource.data.duenoId == request.auth.uid
+        || (cambiaSolo(['reservadoPor'])
+        && (request.resource.data.reservadoPor == request.auth.uid
+        || (resource.data.reservadoPor == request.auth.uid
+        && request.resource.data.reservadoPor == null)))
+      );
+      allow delete: if logueado() && resource.data.duenoId == request.auth.uid;
+    }
+
+    // ---------- operaciones: alquiler, prestamo, intercambio y envio ----------
+    match /operaciones/{opId} {
+      allow read, update: if logueado()
+      && (resource.data.duenoId == request.auth.uid
+      || resource.data.solicitanteId == request.auth.uid);
+      allow create: if logueado()
+      && request.resource.data.solicitanteId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // ---------- chats ----------
+    match /chats/{chatId} {
+      allow read, update: if logueado() && request.auth.uid in resource.data.participantes;
+      allow create: if logueado() && request.auth.uid in request.resource.data.participantes;
+
+      match /mensajes/{mensajeId} {
+        allow read: if logueado()
+        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes;
+        allow create: if logueado()
+        && request.resource.data.remitenteId == request.auth.uid
+        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
