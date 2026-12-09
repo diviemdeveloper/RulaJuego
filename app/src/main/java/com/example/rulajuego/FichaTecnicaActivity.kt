@@ -202,6 +202,11 @@ class FichaTecnicaActivity : AppCompatActivity() {
             ).show()
         }
 
+        // Etiqueta Invitado de la cabecera -> login (igual que en inicio)
+        findViewById<TextView>(R.id.tvBadgeInvitado).setOnClickListener {
+            Sesion.abrirLogin(this)
+        }
+
         // Icono de mensajes de la cabecera -> lista de chats
         findViewById<ImageButton>(R.id.btnTopChat).setOnClickListener {
             startActivity(Intent(this, ChatsListActivity::class.java))
@@ -219,8 +224,15 @@ class FichaTecnicaActivity : AppCompatActivity() {
     // Al volver del login, ocultar el banner de "Modo Gratis" si ya hay sesión
     override fun onResume() {
         super.onResume()
-        findViewById<View>(R.id.bannerModoGratis).visibility =
-            if (Sesion.estaLogueado(this)) View.GONE else View.VISIBLE
+        val logueado = Sesion.estaLogueado(this)
+        findViewById<View>(R.id.bannerModoGratis).visibility = if (logueado) View.GONE else View.VISIBLE
+
+        // Cabecera: "Invitado" o el avatar con la inicial, como en las demás pantallas
+        findViewById<TextView>(R.id.tvBadgeInvitado).visibility = if (logueado) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.tvUserAvatar).apply {
+            visibility = if (logueado) View.VISIBLE else View.GONE
+            if (logueado) text = Sesion.nombreUsuario(this@FichaTecnicaActivity).first().uppercase()
+        }
     }
 
     // Si es invitado, avisa y abre el login. Devuelve true si puede continuar

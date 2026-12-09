@@ -46,6 +46,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Pantalla de Intercambio -->
+        <activity
+            android:name=".IntercambioActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Pantallas de Chat -->
         <activity
             android:name=".chat.ChatActivity"
