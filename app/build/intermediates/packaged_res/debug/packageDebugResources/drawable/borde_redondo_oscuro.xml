@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Color de fondo oscuro liso, sin línea de borde azul -->
-    <solid android:color="@color/rula_superficie_oscuro" />
-    <!-- Esquinas redondeadas -->
-    <corners android:radius="24dp" />
-</shape>

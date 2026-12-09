@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">RulaJuego</string>
+    <string name="guest_continue"><u>Seguir explorando como invitado</u></string>
 </resources>

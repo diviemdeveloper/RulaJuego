@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -10,7 +11,15 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.RulaJuego">
+        android:theme="@style/Theme.RulaJuego"
+        tools:targetApi="31">
+
+
+        <!-- Pantalla de registro / inicio de sesión -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+
 
         <!-- Pantalla principal (Catálogo) -->
         <activity
@@ -23,11 +32,14 @@
             </intent-filter>
         </activity>
 
+
         <!-- Pantalla de Ficha Técnica y Envío -->
         <activity
             android:name=".FichaTecnicaActivity"
             android:exported="false" />
 
+
     </application>
+
 
 </manifest>
