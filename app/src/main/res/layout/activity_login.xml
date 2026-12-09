@@ -106,6 +106,20 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
+            <!-- contraseña -->
+            <EditText
+                android:id="@+id/etPassword"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Contraseña (mínimo 6 caracteres)"
+                android:inputType="textPassword"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/rula_fondo_claro"
+                android:textColorHint="#9E9289"
+                android:textSize="14sp" />
+
             <!-- ciudad -->
             <EditText
                 android:id="@+id/etCity"
@@ -146,6 +160,18 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 app:cornerRadius="16dp" />
+
+            <!-- cambiar entre registro e inicio de sesion -->
+            <TextView
+                android:id="@+id/tvCambiarModo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:padding="8dp"
+                android:text="¿Ya tienes cuenta? Inicia sesión"
+                android:textColor="@color/rula_turquesa"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- invitado -->

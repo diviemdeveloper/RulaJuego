@@ -3,86 +3,234 @@ package com.example.rulajuego
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Patterns
+import android.view.View
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 
 class LoginActivity : AppCompatActivity() {
+
+    private lateinit var auth: FirebaseAuth
+    private lateinit var db: FirebaseFirestore
+
+    private lateinit var etUsername: EditText
+    private lateinit var etEmail: EditText
+    private lateinit var etPassword: EditText
+    private lateinit var etCity: EditText
+    private lateinit var etAddress: EditText
+    private lateinit var btnCreateAccount: MaterialButton
+    private lateinit var tvCambiarModo: TextView
+
+    // true = crear cuenta, false = iniciar sesion
+    private var modoRegistro = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
+        auth = FirebaseAuth.getInstance()
+        db = FirebaseFirestore.getInstance()
+
         // enlazar con el xml
         val btnClose = findViewById<ImageButton>(R.id.btnCloseLogin)
-        val etUsername = findViewById<EditText>(R.id.etUsername)
-        val etEmail = findViewById<EditText>(R.id.etEmail)
-        val etCity = findViewById<EditText>(R.id.etCity)
-        val etAddress = findViewById<EditText>(R.id.etAddress)
-        val btnCreateAccount = findViewById<MaterialButton>(R.id.btnCreateAccount)
         val tvGuestMode = findViewById<TextView>(R.id.tvGuestMode)
+        etUsername = findViewById(R.id.etUsername)
+        etEmail = findViewById(R.id.etEmail)
+        etPassword = findViewById(R.id.etPassword)
+        etCity = findViewById(R.id.etCity)
+        etAddress = findViewById(R.id.etAddress)
+        btnCreateAccount = findViewById(R.id.btnCreateAccount)
+        tvCambiarModo = findViewById(R.id.tvCambiarModo)
 
-        // crear cuenta y entrar
         btnCreateAccount.setOnClickListener {
-            val username = etUsername.text.toString().trim()
-            val email = etEmail.text.toString().trim()
-            val city = etCity.text.toString().trim()
-            val address = etAddress.text.toString().trim()
+            if (modoRegistro) crearCuenta() else iniciarSesion()
+        }
 
-            // validaciones obligatorias
-            if (username.isEmpty()) {
-                etUsername.error = "Introduce un nombre de usuario"
-                etUsername.requestFocus()
-                return@setOnClickListener
-            }
-            if (email.isEmpty() || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                etEmail.error = "Introduce un correo válido"
-                etEmail.requestFocus()
-                return@setOnClickListener
-            }
-            if (city.isEmpty()) {
-                etCity.error = "Indica tu ciudad"
-                etCity.requestFocus()
-                return@setOnClickListener
-            }
-            if (address.isEmpty()) {
-                etAddress.error = "Indica una dirección para envíos"
-                etAddress.requestFocus()
-                return@setOnClickListener
-            }
-
-            // guardar datos en SharedPreferences
-            val prefs = getSharedPreferences("RulaJuegoPrefs", Context.MODE_PRIVATE)
-            prefs.edit().apply {
-                putBoolean("isLoggedIn", true)
-                putString("username", username)
-                putString("email", email)
-                putString("city", city)
-                putString("address", address)
-                apply()
-            }
-
-            Toast.makeText(this, "¡Bienvenido $username! Cuenta activada", Toast.LENGTH_SHORT).show()
-            irAPantallaPrincipal()
+        tvCambiarModo.setOnClickListener {
+            modoRegistro = !modoRegistro
+            actualizarModo()
         }
 
         // seguir explorando como invitado (X)
         val continuarComoInvitado = {
-            val prefs = getSharedPreferences("RulaJuegoPrefs", Context.MODE_PRIVATE)
-            prefs.edit().putBoolean("isLoggedIn", false).apply()
+            auth.signOut()
+            getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+                clear()
+                putBoolean("isLoggedIn", false)
+                apply()
+            }
             irAPantallaPrincipal()
         }
-
         btnClose.setOnClickListener { continuarComoInvitado() }
         tvGuestMode.setOnClickListener { continuarComoInvitado() }
+    }
+
+    // muestra u oculta los campos segun el modo
+    private fun actualizarModo() {
+        val visibilidad = if (modoRegistro) View.VISIBLE else View.GONE
+        etUsername.visibility = visibilidad
+        etCity.visibility = visibilidad
+        etAddress.visibility = visibilidad
+        btnCreateAccount.text = if (modoRegistro) "Crear cuenta gratis y entrar" else "Iniciar sesión"
+        tvCambiarModo.text = if (modoRegistro) "¿Ya tienes cuenta? Inicia sesión" else "¿No tienes cuenta? Regístrate"
+    }
+
+    // ---------- registro ----------
+    private fun crearCuenta() {
+        val username = etUsername.text.toString().trim()
+        val email = etEmail.text.toString().trim()
+        val password = etPassword.text.toString()
+        val city = etCity.text.toString().trim()
+        val address = etAddress.text.toString().trim()
+
+        // validaciones obligatorias
+        if (username.isEmpty()) return marcarError(etUsername, "Introduce un nombre de usuario")
+        if (!emailValido(email)) return marcarError(etEmail, "Introduce un correo válido")
+        if (password.length < 6) return marcarError(etPassword, "La contraseña debe tener al menos 6 caracteres")
+        if (city.isEmpty()) return marcarError(etCity, "Indica tu ciudad")
+        if (address.isEmpty()) return marcarError(etAddress, "Indica una dirección para envíos")
+
+        cargando(true)
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnSuccessListener { resultado ->
+                val uid = resultado.user!!.uid
+
+                // perfil publico: lo ven otros usuarios
+                val perfilPublico = hashMapOf(
+                    "username" to username,
+                    "ciudad" to city,
+                    "valoracion" to 0.0,
+                    "numValoraciones" to 0,
+                    "fechaRegistro" to FieldValue.serverTimestamp()
+                )
+                // perfil privado: solo lo ve el propio usuario
+                val perfilPrivado = hashMapOf(
+                    "email" to email,
+                    "direccion" to address,
+                    "notificaciones" to false
+                )
+
+                val usuarioRef = db.collection("usuarios").document(uid)
+                db.batch()
+                    .set(usuarioRef, perfilPublico)
+                    .set(usuarioRef.collection("privado").document("perfil"), perfilPrivado)
+                    .commit()
+                    .addOnSuccessListener {
+                        guardarSesionLocal(username, email, city, address)
+                        Toast.makeText(this, "¡Bienvenido $username! Cuenta activada", Toast.LENGTH_SHORT).show()
+                        irAPantallaPrincipal()
+                    }
+                    .addOnFailureListener { e ->
+                        cargando(false)
+                        Toast.makeText(this, "Cuenta creada, pero no se pudo guardar el perfil: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+            }
+            .addOnFailureListener { e ->
+                cargando(false)
+                mostrarErrorAuth(e)
+            }
+    }
+
+    // ---------- inicio de sesion ----------
+    private fun iniciarSesion() {
+        val email = etEmail.text.toString().trim()
+        val password = etPassword.text.toString()
+
+        if (!emailValido(email)) return marcarError(etEmail, "Introduce un correo válido")
+        if (password.isEmpty()) return marcarError(etPassword, "Introduce tu contraseña")
+
+        cargando(true)
+        auth.signInWithEmailAndPassword(email, password)
+            .addOnSuccessListener { resultado ->
+                val usuarioRef = db.collection("usuarios").document(resultado.user!!.uid)
+                // recuperar el perfil para guardarlo en local
+                usuarioRef.get().addOnSuccessListener { publico ->
+                    usuarioRef.collection("privado").document("perfil").get()
+                        .addOnSuccessListener { privado ->
+                            val username = publico.getString("username") ?: ""
+                            guardarSesionLocal(
+                                username,
+                                email,
+                                publico.getString("ciudad") ?: "",
+                                privado.getString("direccion") ?: ""
+                            )
+                            Toast.makeText(this, "¡Hola de nuevo $username!", Toast.LENGTH_SHORT).show()
+                            irAPantallaPrincipal()
+                        }
+                        .addOnFailureListener { e -> errorPerfil(e) }
+                }.addOnFailureListener { e -> errorPerfil(e) }
+            }
+            .addOnFailureListener { e ->
+                cargando(false)
+                mostrarErrorAuth(e)
+            }
+    }
+
+    // ---------- ayudas ----------
+    private fun emailValido(email: String) =
+        email.isNotEmpty() && Patterns.EMAIL_ADDRESS.matcher(email).matches()
+
+    private fun marcarError(campo: EditText, mensaje: String) {
+        campo.error = mensaje
+        campo.requestFocus()
+    }
+
+    // desactiva el boton mientras Firebase responde, para evitar dobles pulsaciones
+    private fun cargando(activo: Boolean) {
+        btnCreateAccount.isEnabled = !activo
+        tvCambiarModo.isEnabled = !activo
+        if (activo) btnCreateAccount.text = "Conectando..." else actualizarModo()
+    }
+
+    private fun mostrarErrorAuth(e: Exception) {
+        val mensaje = when (e) {
+            is FirebaseAuthUserCollisionException -> "Ya existe una cuenta con ese correo"
+            is FirebaseAuthWeakPasswordException -> "La contraseña es demasiado débil"
+            is FirebaseAuthInvalidUserException -> "No existe ninguna cuenta con ese correo"
+            is FirebaseAuthInvalidCredentialsException -> "Correo o contraseña incorrectos"
+            is FirebaseNetworkException -> "Sin conexión a internet"
+            else -> "Error: ${e.message}"
+        }
+        Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
+    }
+
+    private fun errorPerfil(e: Exception) {
+        cargando(false)
+        Toast.makeText(this, "No se pudo cargar tu perfil: ${e.message}", Toast.LENGTH_LONG).show()
+    }
+
+    // copia local en SharedPreferences para que las pantallas la lean rapido
+    private fun guardarSesionLocal(username: String, email: String, city: String, address: String) {
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+            putBoolean("isLoggedIn", true)
+            putString("NOMBRE_USUARIO", username) // la lee la pantalla de inicio
+            putString("username", username)
+            putString("email", email)
+            putString("city", city)
+            putString("address", address)
+            apply()
+        }
     }
 
     private fun irAPantallaPrincipal() {
         val intent = Intent(this, MainActivity::class.java)
         startActivity(intent)
         finish() // cierra para no volver atras
+    }
+
+    companion object {
+        private const val PREFS = "RulaJuegoPrefs"
     }
 }
