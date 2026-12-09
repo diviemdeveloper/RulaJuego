@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.ListPopupWindow
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
@@ -55,8 +56,20 @@ class MainActivity : AppCompatActivity() {
 
         // Botón Invitado
         findViewById<TextView>(R.id.btnGuest).setOnClickListener {
-            // val intent = Intent(this, LoginActivity::class.java)
-            // startActivity(intent)
+            Sesion.abrirLogin(this)
+        }
+
+        // Avatar del usuario: permite cerrar sesión
+        findViewById<TextView>(R.id.tvUserAvatar).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Sesión de ${Sesion.nombreUsuario(this)}")
+                .setMessage("¿Quieres cerrar sesión?")
+                .setPositiveButton("Cerrar sesión") { _, _ ->
+                    Sesion.cerrarSesion(this)
+                    actualizarCabecera()
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
         }
 
         // Referencia al botón desplegable de consolas
@@ -177,8 +190,12 @@ class MainActivity : AppCompatActivity() {
     // Se ejecuta cada vez que la pantalla aparece o vuelves a ella desde otra pantalla
     override fun onResume() {
         super.onResume()
-        val preferencias = getSharedPreferences("RulaJuegoPrefs", MODE_PRIVATE)
-        val nombreUsuario = preferencias.getString("NOMBRE_USUARIO", "") ?: ""
+        actualizarCabecera()
+    }
+
+    // Muestra el botón Invitado o el avatar con la inicial, según haya sesión o no
+    private fun actualizarCabecera() {
+        val nombreUsuario = if (Sesion.estaLogueado(this)) Sesion.nombreUsuario(this) else ""
 
         val btnGuest = findViewById<TextView>(R.id.btnGuest)
         val tvUserAvatar = findViewById<TextView>(R.id.tvUserAvatar)
