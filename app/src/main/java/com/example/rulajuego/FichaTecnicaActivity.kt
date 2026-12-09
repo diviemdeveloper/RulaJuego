@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import com.example.rulajuego.chat.ChatActivity
 import com.example.rulajuego.chat.ChatJuego
 import com.example.rulajuego.chat.ChatRepository
+import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
 import java.util.Calendar
 import java.util.Locale
@@ -205,6 +206,11 @@ class FichaTecnicaActivity : AppCompatActivity() {
         // Etiqueta Invitado de la cabecera -> login (igual que en inicio)
         findViewById<TextView>(R.id.tvBadgeInvitado).setOnClickListener {
             Sesion.abrirLogin(this)
+        }
+
+        // Icono de ajustes de la cabecera -> Ajustes
+        findViewById<ImageButton>(R.id.btnTopSettings).setOnClickListener {
+            startActivity(Intent(this, AjustesActivity::class.java))
         }
 
         // Icono de mensajes de la cabecera -> lista de chats

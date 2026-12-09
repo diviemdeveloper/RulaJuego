@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.widget.addTextChangedListener
 
@@ -58,7 +59,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, ChatsListActivity::class.java))
         }
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
-            Toast.makeText(this, "Abriendo Ajustes...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, AjustesActivity::class.java))
         }
 
         // Botón Invitado

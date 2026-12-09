@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -39,7 +40,7 @@ class PrestamoActivity : AppCompatActivity() {
             startActivity(Intent(this, ChatsListActivity::class.java))
         }
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
-            Toast.makeText(this, "Abriendo Ajustes...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, AjustesActivity::class.java))
         }
         findViewById<TextView>(R.id.btnGuest).setOnClickListener {
             Sesion.abrirLogin(this)
