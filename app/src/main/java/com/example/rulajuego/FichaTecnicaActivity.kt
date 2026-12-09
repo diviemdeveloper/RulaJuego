@@ -222,7 +222,9 @@ class FichaTecnicaActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener {
             finish()
         }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
+            startActivity(Intent(this, PublicarActivity::class.java))
+        }
         findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
     }

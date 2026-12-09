@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rula_fondo_oscuro"
+    android:fitsSystemWindows="true">
+
+    <!-- Cabecera superior -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- Logo redondo -->
+        <ImageView
+            android:id="@+id/imgLogoHeader"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:src="@drawable/logo_rula_juego" />
+
+        <!-- Título y subtítulo -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Publicar Juego"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Añadir al catálogo físico"
+                android:textColor="@color/rula_gris_mando"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Avatar usuario (o Invitado) -->
+        <TextView
+            android:id="@+id/tvBadgeInvitado"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/boton_dorado"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="Invitado"
+            android:textColor="@color/rula_dorado"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- Avatar de la persona (igual que en inicio), visible con sesión iniciada -->
+        <TextView
+            android:id="@+id/tvUserAvatar"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circulo_turquesa"
+            android:gravity="center"
+            android:text="S"
+            android:textColor="@color/rula_fondo_claro"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- Icono Mensajes -->
+        <ImageButton
+            android:id="@+id/btnTopChat"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circulo_oscuro"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_mensa"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Icono Ajustes -->
+        <ImageButton
+            android:id="@+id/btnTopSettings"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/circulo_oscuro"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_confi"
+            app:tint="@color/rula_gris_mando" />
+
+    </LinearLayout>
+
+    <!-- ================= 2. CONTENIDO DESPLAZABLE ================= -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:paddingHorizontal="16dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomBar"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="20dp">
+
+            <!-- TARJETA PRINCIPAL DEL FORMULARIO -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/tarjeta_redonda"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Cabecera de la tarjeta -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="SUBIR VIDEOJUEGO FÍSICO"
+                        android:textColor="@color/rula_turquesa"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/etiqueta_naranja"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="Cámara"
+                        android:textColor="@color/rula_dorado"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- CAJA DISCONTINUA PARA SUBIR FOTO -->
+                <LinearLayout
+                    android:id="@+id/layoutSubirFoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/borde_discontinuo_turquesa"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <ImageView
+                        android:id="@+id/imgIconoFoto"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/circulo_oscuro"
+                        android:padding="10dp"
+                        android:src="@android:drawable/ic_menu_camera"
+                        app:tint="@color/rula_turquesa" />
+
+                    <TextView
+                        android:id="@+id/tvEstadoFoto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Adjuntar foto del disco y caja"
+                        android:textColor="@color/rula_fondo_claro"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSubtextoFoto"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Toca aquí para hacer una foto"
+                        android:textColor="@color/rula_gris_mando"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- TÍTULO DEL VIDEOJUEGO -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Título del videojuego"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="11sp" />
+
+                <EditText
+                    android:id="@+id/etTituloJuego"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/campo_borde_blanco"
+                    android:hint="Ej: Elden Ring Shadow of the Erdtree"
+                    android:inputType="textCapSentences"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textColorHint="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <!-- FILA CONSOLA Y ESTADO FÍSICO -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <!-- Consola -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Consola"
+                            android:textColor="@color/rula_gris_mando"
+                            android:textSize="11sp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerConsola"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/campo_borde_blanco"
+                            android:paddingHorizontal="8dp" />
+                    </LinearLayout>
+
+                    <!-- Estado físico -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Estado físico"
+                            android:textColor="@color/rula_gris_mando"
+                            android:textSize="11sp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerEstado"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/campo_borde_blanco"
+                            android:paddingHorizontal="8dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- MODALIDAD (SIN EMOJIS) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Modalidad"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnModCambio"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/banner_turquesa_oscuro"
+                        android:gravity="center"
+                        android:text="Cambio"
+                        android:textColor="@color/rula_turquesa"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnModAlquiler"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/borde_redondo_oscuro"
+                        android:gravity="center"
+                        android:text="Alquiler"
+                        android:textColor="@color/rula_gris_mando"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnModPrestamo"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/borde_redondo_oscuro"
+                        android:gravity="center"
+                        android:text="Préstamo"
+                        android:textColor="@color/rula_gris_mando"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- PRECIO POR DÍA (solo en alquiler) -->
+                <LinearLayout
+                    android:id="@+id/layoutPrecio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Precio por día (€)"
+                        android:textColor="@color/rula_gris_mando"
+                        android:textSize="11sp" />
+
+                    <EditText
+                        android:id="@+id/etPrecioDia"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/campo_borde_blanco"
+                        android:hint="Ej: 2.50"
+                        android:inputType="numberDecimal"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/rula_fondo_claro"
+                        android:textColorHint="@color/rula_gris_mando"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- DESCRIPCIÓN -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Descripción / Qué buscas a cambio"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="11sp" />
+
+                <EditText
+                    android:id="@+id/etDescripcionJuego"
+                    android:layout_width="match_parent"
+                    android:layout_height="84dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/campo_borde_blanco"
+                    android:gravity="top|start"
+                    android:hint="Incluye manual original, busco juegos de Switch..."
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:padding="12dp"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textColorHint="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <!-- BOTÓN FINAL PUBLICAR -->
+                <TextView
+                    android:id="@+id/btnPublicarCatalogo"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/banner_turquesa_oscuro"
+                    android:gravity="center"
+                    android:text="Publicar en catálogo"
+                    android:textColor="@color/rula_turquesa"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- ================= 3. BARRA INFERIOR ================= -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:background="@color/rula_superficie_oscuro"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageButton
+            android:id="@+id/navExplore"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Explorar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/home"
+            app:tint="@color/rula_gris_mando" />
+
+        <ImageButton
+            android:id="@+id/navPublish"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Publicar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/publica"
+            app:tint="@color/rula_turquesa" />
+
+        <ImageButton
+            android:id="@+id/navShipments"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Envíos"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/envios"
+            app:tint="@color/rula_gris_mando" />
+
+        <ImageButton
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Perfil"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/usuario"
+            app:tint="@color/rula_gris_mando" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

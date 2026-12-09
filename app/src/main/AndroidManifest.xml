@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Permisos de cámara para subir fotos de juegos -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Permiso para los avisos de paquetería de Ajustes (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -36,6 +40,12 @@
         <activity
             android:name=".FichaTecnicaActivity"
             android:exported="false" />
+
+        <!-- Pantalla de Publicar Juego -->
+        <activity
+            android:name=".PublicarActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Pantalla de Préstamos -->
         <activity
