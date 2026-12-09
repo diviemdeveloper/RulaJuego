@@ -1,6 +1,7 @@
 package com.example.rulajuego
 
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +17,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.rulajuego.chat.ChatActivity
+import com.example.rulajuego.chat.ChatJuego
+import com.example.rulajuego.chat.ChatRepository
+import com.example.rulajuego.chat.ChatsListActivity
 import java.util.Calendar
 import java.util.Locale
 
@@ -165,7 +170,19 @@ class FichaTecnicaActivity : AppCompatActivity() {
 
         btnChatReservar.setOnClickListener {
             if (!requiereSesion("chatear con $dueno")) return@setOnClickListener
-            Toast.makeText(this, "Abriendo chat con $dueno...", Toast.LENGTH_SHORT).show()
+            // Cada juego tiene su propio chat (el id sale del título)
+            val juegoChat = ChatJuego(
+                id = titulo.hashCode(),
+                titulo = titulo,
+                plataforma = plataforma,
+                modalidad = tipo,
+                propietario = dueno
+            )
+            ChatRepository.abrirChat(juegoChat, Sesion.nombreUsuario(this))
+            startActivity(
+                Intent(this, ChatActivity::class.java)
+                    .putExtra(ChatActivity.EXTRA_GAME_ID, juegoChat.id)
+            )
         }
 
         btnConfirmarEnvio.setOnClickListener {
@@ -183,6 +200,11 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 "Envío solicitado con $empresa para el $fecha ($diasAlquiler días)",
                 Toast.LENGTH_LONG
             ).show()
+        }
+
+        // Icono de mensajes de la cabecera -> lista de chats
+        findViewById<ImageButton>(R.id.btnTopChat).setOnClickListener {
+            startActivity(Intent(this, ChatsListActivity::class.java))
         }
 
         // 8. Barra inferior (mismos IDs que MainActivity)

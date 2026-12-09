@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    buildFeatures { viewBinding = true }
     namespace = "com.example.rulajuego"
     compileSdk {
         version = release(37)
@@ -33,6 +34,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
