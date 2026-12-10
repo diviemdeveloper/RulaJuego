@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Bundle
+import java.util.Locale
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -21,6 +22,8 @@ import androidx.core.content.ContextCompat
 import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.catalogo.Juego
 import com.example.rulajuego.chat.ChatsListActivity
+import com.example.rulajuego.envios.EnviosActivity
+import com.example.rulajuego.perfil.PerfilActivity
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -28,6 +31,9 @@ class PublicarActivity : AppCompatActivity() {
 
     private var modalidadSeleccionada = "Cambio"
     private var fotoTomada: Bitmap? = null
+
+    // Modo edición: id del juego que se modifica (null = publicar uno nuevo)
+    private var juegoEditado: String? = null
 
     private lateinit var imgIconoFoto: ImageView
     private lateinit var tvEstadoFoto: TextView
@@ -39,10 +45,7 @@ class PublicarActivity : AppCompatActivity() {
     ) { bitmap ->
         if (bitmap != null) {
             fotoTomada = bitmap
-            imgIconoFoto.setPadding(0, 0, 0, 0)
-            imgIconoFoto.imageTintList = null
-            imgIconoFoto.scaleType = ImageView.ScaleType.CENTER_CROP
-            imgIconoFoto.setImageBitmap(bitmap)
+            mostrarFoto(bitmap)
 
             tvEstadoFoto.text = "Foto del disco capturada"
             tvSubtextoFoto.text = "Toca de nuevo si quieres repetir la foto"
@@ -133,6 +136,39 @@ class PublicarActivity : AppCompatActivity() {
         btnModAlquiler.setOnClickListener { actualizarModalidad("Alquiler") }
         btnModPrestamo.setOnClickListener { actualizarModalidad("Préstamo") }
 
+        // Modo edición: se abre desde la ficha de un juego propio con EDITAR_JUEGO_ID
+        juegoEditado = intent.getStringExtra(EDITAR_JUEGO_ID)
+        juegoEditado?.let { id ->
+            findViewById<TextView>(R.id.tvTituloPantalla).text = "Editar juego"
+            findViewById<TextView>(R.id.tvSubtituloPantalla).text = "Cambia lo que quieras y guarda"
+            btnPublicarCatalogo.text = "Guardar cambios"
+            FirebaseFirestore.getInstance().collection("juegos").document(id).get()
+                .addOnSuccessListener { doc ->
+                    if (!doc.exists() || doc.getString("duenoId") != Sesion.uid()) {
+                        Toast.makeText(this, "Solo puedes editar tus propios juegos", Toast.LENGTH_SHORT).show()
+                        finish()
+                        return@addOnSuccessListener
+                    }
+                    etTituloJuego.setText(doc.getString("titulo") ?: "")
+                    etDescripcionJuego.setText(doc.getString("descripcion") ?: "")
+                    seleccionar(spinnerConsola, consolas, nombreConsola(doc.getString("consola") ?: ""))
+                    seleccionar(spinnerEstado, estados, doc.getString("estado") ?: "")
+                    actualizarModalidad(when (doc.getString("modalidad")) {
+                        "alquiler" -> "Alquiler"
+                        "prestamo" -> "Préstamo"
+                        else -> "Cambio"
+                    })
+                    val precio = doc.getDouble("precioDia") ?: 0.0
+                    if (precio > 0.0) etPrecioDia.setText(String.format(Locale.US, "%.2f", precio))
+                    // foto o carátula actual: se mantiene salvo que se haga una nueva
+                    val foto = Juego.textoAFoto(doc.getString("foto") ?: "")
+                    if (foto != null) {
+                        mostrarFoto(foto)
+                        tvEstadoFoto.text = "Foto actual del juego"
+                    }
+                }
+        }
+
         // Botón Publicar en catálogo: guarda el juego en la colección "juegos" de Firestore
         btnPublicarCatalogo.setOnClickListener {
             if (!Sesion.estaLogueado(this)) {
@@ -160,7 +196,7 @@ class PublicarActivity : AppCompatActivity() {
 
             val consola = spinnerConsola.selectedItem.toString()
             // Nombres del modelo de datos (MODELO_DATOS.md)
-            val juego = hashMapOf(
+            val juego = hashMapOf<String, Any?>(
                 "titulo" to titulo,
                 "plataforma" to plataformaDe(consola),
                 "consola" to consola,
@@ -183,6 +219,12 @@ class PublicarActivity : AppCompatActivity() {
                 "reservadoPor" to null,
                 "fechaPublicacion" to FieldValue.serverTimestamp()
             )
+
+            val editando = juegoEditado
+            if (editando != null) {
+                guardarCambios(editando, juego, btnPublicarCatalogo)
+                return@setOnClickListener
+            }
 
             btnPublicarCatalogo.isEnabled = false
             btnPublicarCatalogo.text = "Publicando..."
@@ -210,10 +252,10 @@ class PublicarActivity : AppCompatActivity() {
             // Ya estamos en Publicar
         }
         findViewById<ImageButton>(R.id.navShipments).setOnClickListener {
-            Toast.makeText(this, "Abriendo Envíos...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, EnviosActivity::class.java))
         }
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
-            Toast.makeText(this, "Abriendo Perfil...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, PerfilActivity::class.java))
         }
     }
 
@@ -226,6 +268,49 @@ class PublicarActivity : AppCompatActivity() {
             visibility = if (logueado) View.VISIBLE else View.GONE
             if (logueado) text = Sesion.nombreUsuario(this@PublicarActivity).first().uppercase()
         }
+    }
+
+    // Actualiza el juego: cambia los datos del formulario y deja como estaban
+    // el dueño, la fecha, la disponibilidad, la reserva y la foto (si no se hizo otra)
+    private fun guardarCambios(id: String, juego: HashMap<String, Any?>, boton: TextView) {
+        val cambios = HashMap(juego)
+        listOf("duenoId", "duenoNombre", "duenoValoracion", "imagenUrl", "caratula",
+            "disponible", "reservadoPor", "fechaPublicacion").forEach { cambios.remove(it) }
+        if (fotoTomada == null) cambios.remove("foto")
+
+        boton.isEnabled = false
+        boton.text = "Guardando..."
+        FirebaseFirestore.getInstance().collection("juegos").document(id).update(cambios)
+            .addOnSuccessListener {
+                Toast.makeText(this, "Cambios guardados", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+            .addOnFailureListener { e ->
+                boton.isEnabled = true
+                boton.text = "Guardar cambios"
+                Toast.makeText(this, "No se pudieron guardar: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun mostrarFoto(foto: Bitmap) {
+        imgIconoFoto.setPadding(0, 0, 0, 0)
+        imgIconoFoto.imageTintList = null
+        imgIconoFoto.scaleType = ImageView.ScaleType.CENTER_CROP
+        imgIconoFoto.setImageBitmap(foto)
+    }
+
+    // Marca en el desplegable la opción guardada (si existe)
+    private fun seleccionar(spinner: Spinner, opciones: Array<String>, valor: String) {
+        val i = opciones.indexOf(valor)
+        if (i >= 0) spinner.setSelection(i)
+    }
+
+    // Los juegos de ejemplo guardan la consola abreviada (PS5, Switch...)
+    private fun nombreConsola(consola: String): String = when (consola) {
+        "PS5" -> "PlayStation 5"
+        "PS4" -> "PlayStation 4"
+        "Switch" -> "Nintendo Switch"
+        else -> consola
     }
 
     // Familia de la consola, como en el filtro "Consolas" del catálogo
@@ -266,5 +351,9 @@ class PublicarActivity : AppCompatActivity() {
                 return tv
             }
         }
+    }
+
+    companion object {
+        const val EDITAR_JUEGO_ID = "editar_juego_id"
     }
 }

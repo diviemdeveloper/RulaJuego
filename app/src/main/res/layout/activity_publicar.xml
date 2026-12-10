@@ -33,6 +33,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvTituloPantalla"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Publicar Juego"
@@ -41,6 +42,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvSubtituloPantalla"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Añadir al catálogo físico"

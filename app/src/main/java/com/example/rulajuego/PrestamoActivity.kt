@@ -15,6 +15,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
+import com.example.rulajuego.envios.EnviosActivity
+import com.example.rulajuego.perfil.PerfilActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
@@ -114,8 +116,12 @@ class PrestamoActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
             startActivity(Intent(this, PublicarActivity::class.java))
         }
-        findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
-        findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navShipments).setOnClickListener {
+            startActivity(Intent(this, EnviosActivity::class.java))
+        }
+        findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
+            startActivity(Intent(this, PerfilActivity::class.java))
+        }
     }
 
     // Al volver del login, mostrar el avatar en vez de "Invitado"

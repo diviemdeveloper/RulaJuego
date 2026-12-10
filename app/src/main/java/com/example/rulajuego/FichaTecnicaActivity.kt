@@ -18,11 +18,16 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.rulajuego.chat.ChatActivity
-import com.example.rulajuego.chat.ChatJuego
 import com.example.rulajuego.chat.ChatRepository
 import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.catalogo.Juego
+import com.example.rulajuego.catalogo.JuegosRepository
+import androidx.appcompat.app.AlertDialog
 import com.example.rulajuego.chat.ChatsListActivity
+import com.example.rulajuego.envios.EnviosActivity
+import com.example.rulajuego.envios.OperacionesRepository
+import com.example.rulajuego.perfil.PerfilActivity
+import android.content.Context
 import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Calendar
 import java.util.Locale
@@ -31,6 +36,13 @@ class FichaTecnicaActivity : AppCompatActivity() {
 
     // 2,50 €/día en alquiler; 0 € en préstamo e intercambio (solo se paga el seguro si se marca)
     private var precioPorDia = 2.50
+
+    // Datos del juego que se leen de Firestore al abrir la ficha
+    private var juegoId: String? = null
+    private var duenoId = ""
+    private var reservadoPor: String? = null
+    private var disponible = true
+    private var fechaRecogida: String? = null
     private var seguroSeleccionado = false
     private var diasAlquiler = 1
 
@@ -45,6 +57,8 @@ class FichaTecnicaActivity : AppCompatActivity() {
         val estado = intent.getStringExtra("ESTADO") ?: "Como nuevo"
         val dueno = intent.getStringExtra("DUENO") ?: "Carlos_PS"
         val valoracion = intent.getStringExtra("VALORACION") ?: "4.9"
+        juegoId = intent.getStringExtra("JUEGO_ID")
+        duenoId = intent.getStringExtra("DUENO_ID") ?: ""
         val precioRecibido = intent.getDoubleExtra("PRECIO_DIA", 2.50)
         val caratula = intent.getStringExtra("CARATULA") ?: ""
         val descripcion = intent.getStringExtra("DESCRIPCION")
@@ -81,6 +95,10 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 .addOnSuccessListener { doc ->
                     val foto = doc.getString("foto") ?: ""
                     if (foto.isNotEmpty()) Juego.ponerImagen(imgJuego, foto, caratula)
+                    reservadoPor = doc.getString("reservadoPor")
+                    disponible = doc.getBoolean("disponible") ?: true
+                    if (duenoId.isEmpty()) duenoId = doc.getString("duenoId") ?: ""
+                    actualizarBotones()
                 }
         }
         when {
@@ -131,6 +149,10 @@ class FichaTecnicaActivity : AppCompatActivity() {
         }
         spinnerEmpresa.adapter = adapter
 
+        // La dirección de entrega empieza con la del perfil del usuario
+        etDireccionEntrega.setText(getSharedPreferences(Sesion.PREFS, Context.MODE_PRIVATE).getString("address", ""))
+        tvFechaRecogida.text = "Elegir fecha"
+
         // 4. Configurar el DatePickerDialog para la fecha de recogida
         layoutFechaRecogida.setOnClickListener {
             val calendario = Calendar.getInstance()
@@ -141,7 +163,10 @@ class FichaTecnicaActivity : AppCompatActivity() {
             DatePickerDialog(this, { _, year, month, dayOfMonth ->
                 val fechaFormateada = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year)
                 tvFechaRecogida.text = fechaFormateada
-            }, anio, mes, dia).show()
+                fechaRecogida = fechaFormateada
+            }, anio, mes, dia).apply {
+                datePicker.minDate = calendario.timeInMillis
+            }.show()
         }
 
         // 5. Configurar el SeekBar de duración (empieza en día 1 = 2,50 € y suma 2,50 € por día)
@@ -184,36 +209,65 @@ class FichaTecnicaActivity : AppCompatActivity() {
 
         btnChatReservar.setOnClickListener {
             if (!requiereSesion("chatear con $dueno")) return@setOnClickListener
-            // Cada juego tiene su propio chat (el id sale del título)
-            val juegoChat = ChatJuego(
-                id = titulo.hashCode(),
-                titulo = titulo,
-                plataforma = plataforma,
-                modalidad = tipo,
-                propietario = dueno
-            )
-            ChatRepository.abrirChat(juegoChat, Sesion.nombreUsuario(this))
-            startActivity(
-                Intent(this, ChatActivity::class.java)
-                    .putExtra(ChatActivity.EXTRA_GAME_ID, juegoChat.id)
+            val uid = Sesion.uid() ?: return@setOnClickListener
+            val id = juegoId
+            if (id == null || duenoId.isEmpty()) return@setOnClickListener aviso("No se encuentra este juego")
+            if (uid == duenoId) {
+                // juego propio: este botón sirve para editarlo
+                startActivity(Intent(this, PublicarActivity::class.java).putExtra(PublicarActivity.EDITAR_JUEGO_ID, id))
+                finish()
+                return@setOnClickListener
+            }
+            // Un chat por juego e interesado, guardado en Firestore
+            ChatRepository.abrirChat(
+                juegoId = id, juegoTitulo = titulo, juegoConsola = plataforma, juegoTipo = tipo,
+                duenoId = duenoId, duenoNombre = dueno,
+                interesadoId = uid, interesadoNombre = Sesion.nombreUsuario(this),
+                alTerminar = { chatId ->
+                    startActivity(Intent(this, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_CHAT_ID, chatId))
+                },
+                alFallar = { e -> aviso("No se pudo abrir el chat: ${e.message}") }
             )
         }
 
         btnConfirmarEnvio.setOnClickListener {
             if (!requiereSesion("solicitar el envío")) return@setOnClickListener
+            val uid = Sesion.uid() ?: return@setOnClickListener
+            val id = juegoId
+            if (id == null || duenoId.isEmpty()) return@setOnClickListener aviso("No se encuentra este juego")
+            if (uid == duenoId) return@setOnClickListener confirmarBorrar(id, titulo)
+            if (!disponible) return@setOnClickListener aviso("Este juego ya no está disponible")
+            if (reservadoPor != null && reservadoPor != uid) return@setOnClickListener aviso("Otra persona tiene reservado este juego")
+
             val direccion = etDireccionEntrega.text.toString().trim()
             if (direccion.isEmpty()) {
                 etDireccionEntrega.error = "Introduce una dirección de entrega"
                 return@setOnClickListener
             }
-
+            val fecha = fechaRecogida ?: return@setOnClickListener aviso("Elige la fecha de recogida")
             val empresa = spinnerEmpresa.selectedItem.toString()
-            val fecha = tvFechaRecogida.text.toString()
-            Toast.makeText(
-                this,
-                "Envío solicitado con $empresa para el $fecha ($diasAlquiler días)",
-                Toast.LENGTH_LONG
-            ).show()
+            val modalidad = when {
+                esPrestamo -> "prestamo"
+                esIntercambio -> "intercambio"
+                else -> "alquiler"
+            }
+
+            btnConfirmarEnvio.isEnabled = false
+            OperacionesRepository.crear(
+                juegoId = id, juegoTitulo = titulo, tipo = modalidad,
+                duenoId = duenoId, duenoNombre = dueno,
+                solicitanteId = uid, solicitanteNombre = Sesion.nombreUsuario(this),
+                dias = if (esIntercambio) 0 else diasAlquiler,
+                seguro = seguroSeleccionado, precioTotal = calcularTotal(),
+                empresaEnvio = empresa, fechaRecogida = fecha, direccionEntrega = direccion
+            ).addOnSuccessListener {
+                aviso("Solicitud enviada a $dueno. Puedes seguirla en Envíos.")
+                startActivity(Intent(this, EnviosActivity::class.java))
+                btnConfirmarEnvio.isEnabled = true
+            }.addOnFailureListener { e ->
+                btnConfirmarEnvio.isEnabled = true
+                aviso("No se pudo enviar la solicitud: ${e.message}")
+            }
         }
 
         // Etiqueta Invitado de la cabecera -> login (igual que en inicio)
@@ -238,8 +292,12 @@ class FichaTecnicaActivity : AppCompatActivity() {
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
             startActivity(Intent(this, PublicarActivity::class.java))
         }
-        findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
-        findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
+        findViewById<ImageButton>(R.id.navShipments).setOnClickListener {
+            startActivity(Intent(this, EnviosActivity::class.java))
+        }
+        findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
+            startActivity(Intent(this, PerfilActivity::class.java))
+        }
     }
 
     // Al volver del login, ocultar el banner de "Modo Gratis" si ya hay sesión
@@ -264,9 +322,51 @@ class FichaTecnicaActivity : AppCompatActivity() {
         return false
     }
 
-    private fun actualizarPrecioTotal(tvPrecioTotal: TextView) {
+    // Dueño, reservado por otro o no disponible: se avisa en los botones
+    private fun actualizarBotones() {
+        val uid = Sesion.uid()
+        val btnChat = findViewById<TextView>(R.id.btnChatReservar)
+        val btnEnvio = findViewById<TextView>(R.id.btnConfirmarEnvio)
+        when {
+            uid != null && uid == duenoId -> {
+                // juego propio: editar y borrar en lugar de chatear y pedirlo
+                btnChat.text = "Editar juego"
+                btnEnvio.text = "Borrar juego"
+                btnEnvio.setTextColor(ContextCompat.getColor(this, R.color.rula_naranja))
+                findViewById<TextView>(R.id.tvHablarCon).text = "Es tu juego"
+            }
+            !disponible -> btnEnvio.text = "No disponible"
+            reservadoPor != null && reservadoPor != uid -> btnEnvio.text = "Reservado por otra persona"
+        }
+    }
+
+    private fun aviso(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()
+
+    // Borra el juego propio de Firestore tras confirmarlo
+    private fun confirmarBorrar(id: String, titulo: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Borrar juego")
+            .setMessage("¿Borrar $titulo del catálogo? No se puede deshacer.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Borrar") { _, _ ->
+                JuegosRepository.retirar(id)
+                    .addOnSuccessListener {
+                        aviso("Juego borrado")
+                        finish()
+                    }
+                    .addOnFailureListener { e -> aviso("No se pudo borrar: ${e.message}") }
+            }
+            .show()
+    }
+
+    private fun calcularTotal(): Double {
         var total = diasAlquiler * precioPorDia
         if (seguroSeleccionado) total += 1.50
+        return total
+    }
+
+    private fun actualizarPrecioTotal(tvPrecioTotal: TextView) {
+        val total = calcularTotal()
 
         tvPrecioTotal.text = String.format(Locale.GERMANY, "%.2f €", total)
     }

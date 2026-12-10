@@ -18,7 +18,7 @@ class ListaJuegos(
     private val tvVacio: TextView,
     private val modalidad: String?
 ) {
-    private val adaptador = JuegosAdapter { juego -> abrirFicha(juego) }
+    private val adaptador = JuegosAdapter { juego -> abrirFicha(actividad, juego) }
     private var todos: List<Juego> = emptyList()
     private var registro: ListenerRegistration? = null
     private var consola = "Todas"
@@ -68,20 +68,23 @@ class ListaJuegos(
         else "Ningún juego coincide con la búsqueda"
     }
 
-    // Abre la ficha técnica con los datos del juego pulsado
-    private fun abrirFicha(juego: Juego) {
-        val intent = Intent(actividad, FichaTecnicaActivity::class.java).apply {
-            putExtra("JUEGO_ID", juego.id)
-            putExtra("TITULO", juego.titulo)
-            putExtra("PLATAFORMA", juego.consola)
-            putExtra("TIPO", juego.tipo)
-            putExtra("ESTADO", juego.estado)
-            putExtra("DUENO", juego.duenoNombre)
-            putExtra("VALORACION", juego.valoracionTexto)
-            putExtra("DESCRIPCION", juego.descripcion)
-            putExtra("PRECIO_DIA", juego.precioDia)
-            putExtra("CARATULA", juego.caratula)
+    companion object {
+        // Abre la ficha técnica con los datos del juego (también se usa desde Perfil)
+        fun abrirFicha(actividad: AppCompatActivity, juego: Juego) {
+            val intent = Intent(actividad, FichaTecnicaActivity::class.java).apply {
+                putExtra("JUEGO_ID", juego.id)
+                putExtra("DUENO_ID", juego.duenoId)
+                putExtra("TITULO", juego.titulo)
+                putExtra("PLATAFORMA", juego.consola)
+                putExtra("TIPO", juego.tipo)
+                putExtra("ESTADO", juego.estado)
+                putExtra("DUENO", juego.duenoNombre)
+                putExtra("VALORACION", juego.valoracionTexto)
+                putExtra("DESCRIPCION", juego.descripcion)
+                putExtra("PRECIO_DIA", juego.precioDia)
+                putExtra("CARATULA", juego.caratula)
+            }
+            actividad.startActivity(intent)
         }
-        actividad.startActivity(intent)
     }
 }
