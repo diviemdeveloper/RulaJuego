@@ -9,6 +9,9 @@ import com.example.rulajuego.R
 import com.example.rulajuego.Sesion
 import com.example.rulajuego.catalogo.JuegosRepository
 import com.example.rulajuego.databinding.ActivityChatBinding
+import com.example.rulajuego.seguridad.Bloqueos
+import com.example.rulajuego.seguridad.OpcionesUsuario
+import com.example.rulajuego.seguridad.OrigenReporte
 import com.google.firebase.firestore.ListenerRegistration
 
 // Conversación entre el dueño de un juego y un interesado, guardada en Firestore
@@ -38,6 +41,17 @@ class ChatActivity : AppCompatActivity() {
 
         adapter = ChatMessageAdapter(miUid)
         binding.toolbar.setNavigationOnClickListener { finish() }
+        // menú ⋮ con las opciones sobre la otra persona: bloquear o reportar
+        binding.toolbar.menu.add("Bloquear o reportar")
+        binding.toolbar.overflowIcon?.setTint(ContextCompat.getColor(this, R.color.rj_text))
+        binding.toolbar.setOnMenuItemClickListener {
+            val c = chat
+            if (c != null) {
+                val origen = OrigenReporte(juegoId = c.juegoId, juegoTitulo = c.juegoTitulo, chatId = c.id)
+                OpcionesUsuario.mostrar(this, c.otroId(miUid), c.otroNombre(miUid), origen) { finish() }
+            }
+            true
+        }
         binding.rvMessages.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         binding.rvMessages.adapter = adapter
 
@@ -127,8 +141,15 @@ class ChatActivity : AppCompatActivity() {
         val mensaje = texto.trim()
         val uid = miUid ?: return
         if (mensaje.isEmpty()) return
+        val c = chat
+        if (c != null && Bloqueos.estaBloqueado(c.otroId(uid))) {
+            return aviso("Has bloqueado a ${c.otroNombre(uid)}. Desbloquéalo para escribirle")
+        }
         binding.etMessage.setText("")
-        ChatRepository.enviar(chatId, uid, mensaje)
+        ChatRepository.enviar(chatId, uid, mensaje).addOnFailureListener { e ->
+            if (Bloqueos.esRechazo(e)) aviso("No puedes enviar mensajes a este usuario")
+            else avisarError(e)
+        }
     }
 
     private fun aviso(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()

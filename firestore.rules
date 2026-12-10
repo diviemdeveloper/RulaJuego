@@ -16,6 +16,18 @@ service cloud.firestore {
     function cambiaSolo(campos) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
     }
+    // true si el usuario 'otro' me ha bloqueado
+    function meHaBloqueado(otro) {
+      return exists(/databases/$(database)/documents/usuarios/$(otro)/bloqueados/$(request.auth.uid));
+    }
+    // administradores: documento admins/{uid} creado a mano en la consola
+    function esAdmin() {
+      return logueado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    // ninguno de los dos participantes de un chat me ha bloqueado
+    function nadieMeBloquea(participantes) {
+      return !meHaBloqueado(participantes[0]) && !meHaBloqueado(participantes[1]);
+    }
 
     // ---------- usuarios: perfil publico ----------
     // usuarios/{uid}: username, ciudad, valoracion, numValoraciones, fechaRegistro
@@ -28,6 +40,44 @@ service cloud.firestore {
       match /privado/{doc} {
         allow read, write: if soyYo(uid);
       }
+
+      // usuarios/{uid}/bloqueados/{otroUid}: nombre, fecha
+      // solo lo ve y lo edita el propio usuario (el bloqueado no se entera)
+      match /bloqueados/{otro} {
+        allow read, write: if soyYo(uid);
+      }
+    }
+
+    // ---------- administradores ----------
+    // solo se crean a mano en la consola; cada uno puede comprobar si lo es
+    match /admins/{uid} {
+      allow read: if soyYo(uid);
+      allow write: if false;
+    }
+
+    // ---------- reportes ----------
+    // id = {reportadorUid}_{reportadoUid}: un reporte abierto por persona y usuario
+    match /reportes/{reporteId} {
+      function reporteValido() {
+        let r = request.resource.data;
+        return reporteId == request.auth.uid + '_' + r.reportadoId
+          && r.reportadorId == request.auth.uid
+          && r.reportadoId != request.auth.uid
+          && r.estado == 'pendiente'
+          && r.motivo in ['estafa', 'no_devuelto', 'no_como_anuncio', 'acoso',
+                          'inapropiado', 'suplantacion', 'spam', 'otro']
+          && r.descripcion is string && r.descripcion.size() <= 500
+          && (r.motivo != 'otro' || r.descripcion.size() > 0);
+      }
+      // quien reporta ve los suyos (sin poder cambiarlos); el admin los ve todos
+      allow get: if logueado() && (reporteId.split('_')[0] == request.auth.uid || esAdmin());
+      allow list: if logueado() && (resource.data.reportadorId == request.auth.uid || esAdmin());
+      allow create: if logueado() && reporteValido();
+      // volver a reportar solo si el anterior ya está cerrado
+      allow update: if (logueado() && reporteValido()
+        && resource.data.estado in ['resuelto', 'descartado'])
+        || esAdmin();
+      allow delete: if false;
     }
 
     // ---------- juegos publicados ----------
@@ -40,6 +90,7 @@ service cloud.firestore {
       allow update: if logueado() && (
         resource.data.duenoId == request.auth.uid
         || (cambiaSolo(['reservadoPor'])
+        && !meHaBloqueado(resource.data.duenoId)
         && (request.resource.data.reservadoPor == request.auth.uid
         || (resource.data.reservadoPor == request.auth.uid
         && request.resource.data.reservadoPor == null)))
@@ -52,22 +103,29 @@ service cloud.firestore {
       allow read, update: if logueado()
       && (resource.data.duenoId == request.auth.uid
       || resource.data.solicitanteId == request.auth.uid);
+      // no se puede pedir un juego a alguien que te ha bloqueado
       allow create: if logueado()
-      && request.resource.data.solicitanteId == request.auth.uid;
+      && request.resource.data.solicitanteId == request.auth.uid
+      && !meHaBloqueado(request.resource.data.duenoId);
       allow delete: if false;
     }
 
     // ---------- chats ----------
     match /chats/{chatId} {
-      allow read, update: if logueado() && request.auth.uid in resource.data.participantes;
-      allow create: if logueado() && request.auth.uid in request.resource.data.participantes;
+      allow read: if logueado() && request.auth.uid in resource.data.participantes;
+      // si la otra persona te ha bloqueado no puedes abrir el chat ni escribir
+      allow update: if logueado() && request.auth.uid in resource.data.participantes
+      && nadieMeBloquea(resource.data.participantes);
+      allow create: if logueado() && request.auth.uid in request.resource.data.participantes
+      && nadieMeBloquea(request.resource.data.participantes);
 
       match /mensajes/{mensajeId} {
         allow read: if logueado()
         && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes;
         allow create: if logueado()
         && request.resource.data.remitenteId == request.auth.uid
-        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes;
+        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes
+        && nadieMeBloquea(get(/databases/$(database)/documents/chats/$(chatId)).data.participantes);
         allow update, delete: if false;
       }
     }

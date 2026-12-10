@@ -6,6 +6,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import com.example.rulajuego.seguridad.Bloqueos
 
 // Acceso a la colección "juegos" de Firestore
 object JuegosRepository {
@@ -21,7 +22,12 @@ object JuegosRepository {
     ): ListenerRegistration {
         var consulta: Query = juegos
         if (modalidad != null) consulta = consulta.whereEqualTo("modalidad", modalidad)
-        return consulta.addSnapshotListener { resultado, error ->
+        // los juegos de usuarios que he bloqueado no se muestran; si bloqueo a alguien, se vuelve a filtrar
+        var ultima: List<Juego> = emptyList()
+        var cargado = false
+        fun emitir() { if (cargado) alCambiar(ultima.filter { !Bloqueos.estaBloqueado(it.duenoId) }) }
+        val dejarDeObservar = Bloqueos.observar(::emitir)
+        val registro = consulta.addSnapshotListener { resultado, error ->
             if (error != null) {
                 alFallar(error)
                 return@addSnapshotListener
@@ -31,7 +37,13 @@ object JuegosRepository {
                 ?.filter { it.disponible }
                 ?.sortedByDescending { it.fecha }
                 ?: emptyList()
-            alCambiar(lista)
+            ultima = lista
+            cargado = true
+            emitir()
+        }
+        return ListenerRegistration {
+            registro.remove()
+            dejarDeObservar()
         }
     }
 

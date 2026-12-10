@@ -29,6 +29,16 @@ Solo los ve y edita el propio usuario.
 | `direccion` | string | `"C/ Feria 12, Sevilla"` |
 | `notificaciones` | boolean | `true` (pantalla de Ajustes) |
 
+### `usuarios/{uid}/bloqueados/{otroUid}` — usuarios que he bloqueado
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `nombre` | string | Nombre del usuario bloqueado (para la lista de Ajustes) |
+| `fecha` | timestamp | Cuándo se bloqueó |
+
+Solo lo lee y lo edita el propio usuario. Las reglas impiden que alguien bloqueado
+cree o escriba en un chat, pida un juego o reserve un juego del usuario que le bloqueó.
+
 ### `juegos/{juegoId}` — juegos publicados
 Los puede ver cualquiera, también los invitados. Solo el dueño puede editarlos o borrarlos. Otro usuario solo puede cambiar `reservadoPor` para reservarlo o anular su propia reserva.
 
@@ -102,6 +112,27 @@ Solo los ven los dos participantes. Hay un chat por juego y por interesado: su i
 | `texto` | string | |
 | `fecha` | timestamp | |
 | `tipo` | string | `"usuario"` · `"sistema"` (ej. "MarioDAM ha reservado el juego"). Los de sistema también llevan como `remitenteId` a quien hace la acción, porque las reglas lo exigen |
+
+### `reportes/{reportadorUid}_{reportadoUid}` — reportes de usuarios
+
+Un reporte abierto por persona y usuario reportado. Lo crea quien reporta y lo gestiona un administrador.
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `reportadorId` / `reportadorNombre` | string | Quién reporta |
+| `reportadoId` / `reportadoNombre` | string | A quién se reporta |
+| `motivo` | string | `estafa`, `no_devuelto`, `no_como_anuncio`, `acoso`, `inapropiado`, `suplantacion`, `spam` u `otro` |
+| `descripcion` | string | Texto libre (máx. 500); obligatorio si el motivo es `otro` |
+| `juegoId` / `juegoTitulo` | string | Juego desde el que se reportó (vacío si no aplica) |
+| `chatId` | string | Chat desde el que se reportó (vacío si no aplica) |
+| `estado` | string | `pendiente`, `en_revision`, `resuelto` o `descartado` |
+| `fecha` | timestamp | Cuándo se envió |
+
+Quien reporta solo ve el estado ("Pendiente", "En revisión" o "Revisado"). El reportado no lo ve nunca.
+
+### `admins/{uid}` — administradores
+
+Documento vacío (o con `nombre`) creado a mano en la consola de Firebase. Nadie puede crearlo desde la app.
 
 ## Sesión en el móvil (SharedPreferences)
 

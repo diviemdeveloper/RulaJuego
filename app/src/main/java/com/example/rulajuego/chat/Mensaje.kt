@@ -57,6 +57,9 @@ data class Chat(
 ) {
     fun soyDueno(miUid: String?) = miUid == duenoId
 
+    // Id de la otra persona del chat
+    fun otroId(miUid: String?) = if (soyDueno(miUid) && miUid != interesadoId) interesadoId else duenoId
+
     // Nombre de la otra persona del chat
     fun otroNombre(miUid: String?) = if (soyDueno(miUid) && miUid != interesadoId) interesadoNombre else duenoNombre
 

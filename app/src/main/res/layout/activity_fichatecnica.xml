@@ -343,6 +343,21 @@
                     android:textColor="#B89EFF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
+
+                <!-- Opciones sobre el dueño: bloquear o reportar (solo en juegos de otra persona) -->
+                <TextView
+                    android:id="@+id/btnOpcionesDueno"
+                    android:layout_width="32dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Opciones del usuario"
+                    android:gravity="center"
+                    android:text="⋮"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- formulario envio por paqueteria -->
