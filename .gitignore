@@ -19,3 +19,7 @@ build/
 /.idea/assetWizardSettings.xml
 /.idea/deviceManager.xml
 /.idea/markdown.xml
+
+*.jks
+*.keystore
+app/release/
