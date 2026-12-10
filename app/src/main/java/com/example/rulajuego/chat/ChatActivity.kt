@@ -1,110 +1,141 @@
 package com.example.rulajuego.chat
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rulajuego.R
 import com.example.rulajuego.Sesion
+import com.example.rulajuego.catalogo.JuegosRepository
 import com.example.rulajuego.databinding.ActivityChatBinding
+import com.google.firebase.firestore.ListenerRegistration
 
+// Conversación entre el dueño de un juego y un interesado, guardada en Firestore
 class ChatActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityChatBinding
-    private val adapter = ChatMessageAdapter()
-    private val handler = Handler(Looper.getMainLooper())
-    private var gameId = -1
-    private val nombreUsuario: String
-        get() = Sesion.nombreUsuario(this).ifEmpty { "Invitado" }
+    private lateinit var adapter: ChatMessageAdapter
+    private var chatId = ""
+    private var chat: Chat? = null
+    private var reservadoPor: String? = null
+    private val escuchas = mutableListOf<ListenerRegistration>()
+    private var escuchaJuego: ListenerRegistration? = null
+
+    private val miUid: String? get() = Sesion.uid()
+    private val miNombre: String get() = Sesion.nombreUsuario(this).ifEmpty { "Invitado" }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityChatBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        gameId = intent.getIntExtra(EXTRA_GAME_ID, -1)
-        val juego = ChatRepository.getJuego(gameId)
-        if (juego == null) {
+        chatId = intent.getStringExtra(EXTRA_CHAT_ID) ?: ""
+        if (chatId.isEmpty() || miUid == null) {
             finish()
             return
         }
 
+        adapter = ChatMessageAdapter(miUid)
         binding.toolbar.setNavigationOnClickListener { finish() }
-        binding.toolbar.title = juego.propietario
-        binding.toolbar.subtitle = "En linea - Chat directo"
-        binding.tvGameTitle.text = juego.titulo
-        binding.tvGameModality.text = juego.plataforma + " - " + juego.modalidad
-
-        binding.rvMessages.layoutManager = LinearLayoutManager(this)
+        binding.rvMessages.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         binding.rvMessages.adapter = adapter
 
-        binding.btnReserve.setOnClickListener {
-            val reservado = ChatRepository.cambiarReserva(gameId, nombreUsuario)
-            if (reservado) {
-                responderDueno("Perfecto $nombreUsuario, te lo dejo reservado 24 horas para que confirmes el envio.")
+        binding.btnReserve.setOnClickListener { pulsarReservar() }
+        binding.btnSend.setOnClickListener { enviar(binding.etMessage.text.toString()) }
+        binding.chipDisponible.setOnClickListener { enviar("¿Sigue disponible para envío esta semana?") }
+        binding.chipReserva.setOnClickListener { enviar("¿Me lo puedes dejar reservado 24 h?") }
+        binding.chipDisco.setOnClickListener { enviar("¿El disco y la caja están sin arañazos?") }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (chatId.isEmpty()) return
+        escuchas += ChatRepository.escucharChat(chatId, ::mostrarChat, ::avisarError)
+        escuchas += ChatRepository.escucharMensajes(chatId, { mensajes ->
+            adapter.lista = mensajes
+            adapter.notifyDataSetChanged()
+            if (mensajes.isNotEmpty()) binding.rvMessages.scrollToPosition(mensajes.size - 1)
+        }, ::avisarError)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        escuchas.forEach { it.remove() }
+        escuchas.clear()
+        escuchaJuego?.remove()
+        escuchaJuego = null
+    }
+
+    // Cabecera con la otra persona y el juego
+    private fun mostrarChat(nuevo: Chat) {
+        val primeraVez = chat == null
+        chat = nuevo
+        binding.toolbar.title = nuevo.otroNombre(miUid)
+        binding.toolbar.subtitle = if (nuevo.soyDueno(miUid)) "Interesado en tu juego" else "Dueño del juego"
+        binding.tvGameTitle.text = nuevo.juegoTitulo
+        binding.tvGameModality.text = "${nuevo.juegoConsola} - ${nuevo.juegoTipo}"
+        // el estado de la reserva se lee del propio juego
+        if (primeraVez) {
+            escuchaJuego = JuegosRepository.escucharJuego(nuevo.juegoId) { _, reservado ->
+                reservadoPor = reservado
+                pintarReserva()
             }
-            actualizar()
         }
+        pintarReserva()
+    }
 
-        binding.btnSend.setOnClickListener {
-            enviar(binding.etMessage.text.toString())
+    private fun pintarReserva() {
+        val c = chat ?: return
+        val (texto, color) = when {
+            reservadoPor == null -> (if (c.soyDueno(miUid)) "Sin reservar" else "Reservar") to R.color.rj_gold
+            reservadoPor == c.interesadoId -> "Reservado" to R.color.rj_green
+            else -> "Reservado por otro" to R.color.rj_text_muted
         }
-        binding.chipDisponible.setOnClickListener {
-            enviar("Sigue disponible para envio esta semana?")
-        }
-        binding.chipReserva.setOnClickListener {
-            enviar("Me lo puedes dejar reservado 24h?")
-        }
-        binding.chipDisco.setOnClickListener {
-            enviar("El disco y la caja estan sin aranazos?")
-        }
+        binding.btnReserve.text = texto
+        binding.btnReserve.setTextColor(ContextCompat.getColor(this, color))
+    }
 
-        actualizar()
+    // El interesado reserva o anula su reserva; el dueño puede anular la reserva de este chat
+    private fun pulsarReservar() {
+        val c = chat ?: return
+        val uid = miUid ?: return
+        val esDueno = c.soyDueno(uid) && uid != c.interesadoId
+        when {
+            reservadoPor != null && reservadoPor != c.interesadoId ->
+                aviso("Otra persona tiene reservado este juego")
+            esDueno && reservadoPor == null ->
+                aviso("Solo el interesado puede reservar el juego")
+            reservadoPor == null ->
+                JuegosRepository.cambiarReserva(c.juegoId, uid)
+                    .addOnSuccessListener {
+                        ChatRepository.marcarReservado(chatId, true)
+                        ChatRepository.enviar(chatId, uid, "$miNombre ha reservado ${c.juegoTitulo}.", "sistema")
+                    }
+                    .addOnFailureListener { avisarError(it) }
+            else ->
+                JuegosRepository.cambiarReserva(c.juegoId, null)
+                    .addOnSuccessListener {
+                        ChatRepository.marcarReservado(chatId, false)
+                        ChatRepository.enviar(chatId, uid, "$miNombre ha anulado la reserva.", "sistema")
+                    }
+                    .addOnFailureListener { avisarError(it) }
+        }
     }
 
     private fun enviar(texto: String) {
         val mensaje = texto.trim()
-        if (mensaje.isEmpty()) {
-            return
-        }
+        val uid = miUid ?: return
+        if (mensaje.isEmpty()) return
         binding.etMessage.setText("")
-        ChatRepository.anadirMensaje(gameId, YO, mensaje)
-        responderDueno(ChatRepository.respuestaAutomatica(mensaje))
-        actualizar()
+        ChatRepository.enviar(chatId, uid, mensaje)
     }
 
-    private fun responderDueno(respuesta: String) {
-        handler.postDelayed({
-            ChatRepository.anadirMensaje(gameId, DUENO, respuesta)
-            actualizar()
-        }, 650)
-    }
+    private fun aviso(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()
 
-    private fun actualizar() {
-        adapter.lista = ChatRepository.getMensajes(gameId)
-        adapter.notifyDataSetChanged()
-        if (adapter.itemCount > 0) {
-            binding.rvMessages.scrollToPosition(adapter.itemCount - 1)
-        }
-
-        val reservado = ChatRepository.getJuego(gameId)?.reservadoPor != null
-        if (reservado) {
-            binding.btnReserve.text = "Reservado"
-            binding.btnReserve.setTextColor(ContextCompat.getColor(this, R.color.rj_green))
-        } else {
-            binding.btnReserve.text = "Reservar"
-            binding.btnReserve.setTextColor(ContextCompat.getColor(this, R.color.rj_gold))
-        }
-    }
-
-    override fun onDestroy() {
-        handler.removeCallbacksAndMessages(null)
-        super.onDestroy()
-    }
+    private fun avisarError(e: Exception) = aviso("Error del chat: ${e.message}")
 
     companion object {
-        const val EXTRA_GAME_ID = "extra_game_id"
+        const val EXTRA_CHAT_ID = "extra_chat_id"
     }
 }

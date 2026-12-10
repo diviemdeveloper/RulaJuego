@@ -52,7 +52,9 @@ Los puede ver cualquiera, también los invitados. Solo el dueño puede editarlos
 | `ejemplo` | boolean | `true` en los tres juegos de ejemplo que sube Ajustes |
 
 ### `operaciones/{opId}` — alquileres, préstamos, intercambios y envíos
-Solo la ven el dueño y el solicitante. La crea el solicitante (botón "Confirmar envío" de la ficha técnica).
+Solo la ven el dueño y el solicitante. La crea el solicitante con "Solicitar envío" en la ficha técnica, y los dos la siguen en la pantalla **Envíos**.
+
+Cambios de estado: el dueño acepta o rechaza (`pendiente` → `aceptada` / `cancelada`), marca enviado (`enviada`) y, en alquiler y préstamo, marca devuelto (`devuelta`). El solicitante solo puede cancelar mientras está `pendiente`. Al aceptar, el juego pasa a `disponible: false`; al devolverse (o cancelar una aceptada), vuelve a `disponible: true`.
 
 | Campo | Tipo | Valores / ejemplo |
 |---|---|---|
@@ -60,18 +62,20 @@ Solo la ven el dueño y el solicitante. La crea el solicitante (botón "Confirma
 | `juegoTitulo` | string | |
 | `tipo` | string | `"alquiler"` · `"prestamo"` · `"intercambio"` |
 | `duenoId` | string | uid |
+| `duenoNombre` | string | `"Carlos_PS"` |
 | `solicitanteId` | string | uid |
+| `solicitanteNombre` | string | `"MarioDAM"` |
 | `estado` | string | `"pendiente"` → `"aceptada"` → `"enviada"` → `"devuelta"` · o `"cancelada"` |
-| `dias` | number | `5` |
+| `dias` | number | `5` (0 en intercambio) |
 | `seguro` | boolean | seguro antirrotura |
 | `precioTotal` | number | |
 | `empresaEnvio` | string | `"Correos Express"`, `"SEUR"`… |
-| `fechaRecogida` | timestamp | |
+| `fechaRecogida` | string | `"12/12/2026"` (dd/MM/aaaa) |
 | `direccionEntrega` | string | |
 | `fechaCreacion` | timestamp | |
 
 ### `chats/{chatId}` y `chats/{chatId}/mensajes/{mensajeId}`
-Solo los ven los dos participantes.
+Solo los ven los dos participantes. Hay un chat por juego y por interesado: su id es `<juegoId>_<uidInteresado>`. Se abre con "Chat / Reservar" en la ficha técnica.
 
 **Chat**
 
@@ -79,9 +83,15 @@ Solo los ven los dos participantes.
 |---|---|---|
 | `juegoId` | string | |
 | `juegoTitulo` | string | |
+| `juegoConsola` | string | `"PS5"` |
+| `juegoTipo` | string | `"Alquiler"` · `"Préstamo"` · `"Intercambio"` |
+| `duenoId` · `duenoNombre` | string | dueño del juego |
+| `interesadoId` · `interesadoNombre` | string | quien abre el chat |
 | `participantes` | array de string | `[uidDueno, uidInteresado]` |
 | `ultimoMensaje` | string | para la lista de chats |
+| `ultimoRemitenteId` | string | para poner "Tú:" delante |
 | `fechaUltimoMensaje` | timestamp | para ordenar la lista |
+| `reservado` | boolean | el interesado tiene el juego reservado |
 
 **Mensaje**
 
@@ -90,7 +100,7 @@ Solo los ven los dos participantes.
 | `remitenteId` | string | uid de quien lo envía |
 | `texto` | string | |
 | `fecha` | timestamp | |
-| `tipo` | string | `"usuario"` · `"sistema"` (ej. "Has cancelado la reserva") |
+| `tipo` | string | `"usuario"` · `"sistema"` (ej. "MarioDAM ha reservado el juego"). Los de sistema también llevan como `remitenteId` a quien hace la acción, porque las reglas lo exigen |
 
 ## Sesión en el móvil (SharedPreferences)
 

@@ -1,77 +1,96 @@
 package com.example.rulajuego.chat
 
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
 
+// Chats y mensajes guardados en Firestore (colecciones chats y chats/{id}/mensajes)
 object ChatRepository {
 
-    private val chats = LinkedHashMap<Int, MutableList<Mensaje>>()
-    private val juegos = HashMap<Int, ChatJuego>()
+    private val chats get() = FirebaseFirestore.getInstance().collection("chats")
 
-    fun chatsAbiertos(): List<Pair<ChatJuego, Mensaje?>> {
-        val lista = ArrayList<Pair<ChatJuego, Mensaje?>>()
-        for (id in chats.keys) {
-            val juego = juegos[id] ?: continue
-            lista.add(Pair(juego, chats[id]?.lastOrNull()))
-        }
-        return lista
+    // Un chat por juego y por interesado: así cada persona tiene su conversación con el dueño
+    fun idChat(juegoId: String, interesadoId: String) = "${juegoId}_$interesadoId"
+
+    // Crea el chat si no existe (o lo deja igual si ya existía) y devuelve su id.
+    // Se usa set con merge para no tener que leerlo antes: las reglas no dejan leer
+    // un chat que todavía no existe.
+    fun abrirChat(
+        juegoId: String, juegoTitulo: String, juegoConsola: String, juegoTipo: String,
+        duenoId: String, duenoNombre: String, interesadoId: String, interesadoNombre: String,
+        alTerminar: (String) -> Unit, alFallar: (Exception) -> Unit
+    ) {
+        val id = idChat(juegoId, interesadoId)
+        val datos = hashMapOf(
+            "juegoId" to juegoId,
+            "juegoTitulo" to juegoTitulo,
+            "juegoConsola" to juegoConsola,
+            "juegoTipo" to juegoTipo,
+            "duenoId" to duenoId,
+            "duenoNombre" to duenoNombre,
+            "interesadoId" to interesadoId,
+            "interesadoNombre" to interesadoNombre,
+            "participantes" to listOf(duenoId, interesadoId)
+        )
+        chats.document(id).set(datos, SetOptions.merge())
+            .addOnSuccessListener { alTerminar(id) }
+            .addOnFailureListener(alFallar)
     }
 
-    fun getJuego(id: Int): ChatJuego? {
-        return juegos[id]
+    // Mis chats (soy dueño o interesado), el más reciente primero
+    fun escucharMisChats(
+        uid: String, alCambiar: (List<Chat>) -> Unit, alFallar: (Exception) -> Unit
+    ): ListenerRegistration =
+        chats.whereArrayContains("participantes", uid).addSnapshotListener { resultado, error ->
+            if (error != null) return@addSnapshotListener alFallar(error)
+            val lista = resultado?.documents?.map { Chat.desde(it) }
+                ?.sortedByDescending { it.fechaUltimoMensaje?.time ?: 0L } ?: emptyList()
+            alCambiar(lista)
+        }
+
+    // Datos de un chat (cabecera, reserva...)
+    fun escucharChat(
+        chatId: String, alCambiar: (Chat) -> Unit, alFallar: (Exception) -> Unit
+    ): ListenerRegistration =
+        chats.document(chatId).addSnapshotListener { doc, error ->
+            if (error != null) return@addSnapshotListener alFallar(error)
+            if (doc != null && doc.exists()) alCambiar(Chat.desde(doc))
+        }
+
+    // Mensajes de un chat, del más antiguo al más nuevo
+    fun escucharMensajes(
+        chatId: String, alCambiar: (List<Mensaje>) -> Unit, alFallar: (Exception) -> Unit
+    ): ListenerRegistration =
+        chats.document(chatId).collection("mensajes")
+            .orderBy("fecha", Query.Direction.ASCENDING)
+            .addSnapshotListener { resultado, error ->
+                if (error != null) return@addSnapshotListener alFallar(error)
+                alCambiar(resultado?.documents?.map { Mensaje.desde(it) } ?: emptyList())
+            }
+
+    // Guarda un mensaje y actualiza el último mensaje del chat, todo a la vez
+    fun enviar(chatId: String, uid: String, texto: String, tipo: String = "usuario") {
+        val db = FirebaseFirestore.getInstance()
+        val chat = chats.document(chatId)
+        db.batch()
+            .set(chat.collection("mensajes").document(), hashMapOf(
+                "remitenteId" to uid,
+                "texto" to texto,
+                "tipo" to tipo,
+                "fecha" to FieldValue.serverTimestamp()
+            ))
+            .update(chat, mapOf(
+                "ultimoMensaje" to texto,
+                "ultimoRemitenteId" to uid,
+                "fechaUltimoMensaje" to FieldValue.serverTimestamp()
+            ))
+            .commit()
     }
 
-    fun getMensajes(id: Int): List<Mensaje> {
-        return chats[id]?.toList() ?: emptyList()
-    }
-
-    fun abrirChat(juego: ChatJuego, nombre: String) {
-        juegos[juego.id] = juego
-        if (!chats.containsKey(juego.id)) {
-            val lista = ArrayList<Mensaje>()
-            lista.add(
-                Mensaje(
-                    DUENO,
-                    "Hola $nombre, soy ${juego.propietario}. El juego ${juego.titulo} esta listo para enviar por paqueteria. Quieres que te lo deje reservado?",
-                    "Ahora"
-                )
-            )
-            chats[juego.id] = lista
-        }
-    }
-
-    fun anadirMensaje(id: Int, remitente: Int, texto: String) {
-        if (!chats.containsKey(id)) {
-            chats[id] = ArrayList()
-        }
-        val hora = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-        chats[id]!!.add(Mensaje(remitente, texto, hora))
-    }
-
-    fun respuestaAutomatica(texto: String): String {
-        val t = texto.lowercase()
-        if (t.contains("reserv")) {
-            return "Claro, pulsa el boton Reservar de arriba y te lo guardo."
-        }
-        if (t.contains("disco") || t.contains("estado") || t.contains("aranaz")) {
-            return "Esta en perfecto estado, lo probe antes de guardarlo."
-        }
-        if (t.contains("disponible")) {
-            return "Si, sigue disponible. Lo podemos enviar por Correos."
-        }
-        return "Perfecto, lo tengo en su caja original. Si quieres reservalo o tramita el envio."
-    }
-
-    fun cambiarReserva(id: Int, nombre: String): Boolean {
-        val juego = juegos[id] ?: return false
-        if (juego.reservadoPor != null) {
-            juego.reservadoPor = null
-            anadirMensaje(id, SISTEMA, "Has cancelado la reserva del videojuego.")
-            return false
-        }
-        juego.reservadoPor = nombre
-        anadirMensaje(id, YO, "Hola, acabo de solicitar la reserva de ${juego.titulo}.")
-        return true
+    // Marca en el chat si el juego está reservado (lo ve la lista de chats)
+    fun marcarReservado(chatId: String, reservado: Boolean) {
+        chats.document(chatId).update("reservado", reservado)
     }
 }

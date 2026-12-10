@@ -65,6 +65,17 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Pantalla de Envíos -->
+        <activity
+            android:name=".envios.EnviosActivity"
+            android:exported="false" />
+
+        <!-- Pantalla de Perfil -->
+        <activity
+            android:name=".perfil.PerfilActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Pantallas de Chat -->
         <activity
             android:name=".chat.ChatActivity"

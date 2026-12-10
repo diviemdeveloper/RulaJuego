@@ -35,6 +35,37 @@ object JuegosRepository {
         }
     }
 
+    // Un juego concreto en tiempo real (reserva, disponibilidad...)
+    fun escucharJuego(
+        juegoId: String, alCambiar: (Juego?, String?) -> Unit
+    ): ListenerRegistration =
+        juegos.document(juegoId).addSnapshotListener { doc, _ ->
+            if (doc == null || !doc.exists()) return@addSnapshotListener alCambiar(null, null)
+            alCambiar(Juego.desde(doc), doc.getString("reservadoPor"))
+        }
+
+    // Juegos que ha publicado un usuario (también los no disponibles), el más reciente primero
+    fun escucharDeDueno(
+        uid: String, alCambiar: (List<Juego>) -> Unit, alFallar: (Exception) -> Unit
+    ): ListenerRegistration =
+        juegos.whereEqualTo("duenoId", uid).addSnapshotListener { resultado, error ->
+            if (error != null) return@addSnapshotListener alFallar(error)
+            alCambiar(resultado?.documents?.mapNotNull { Juego.desde(it) }
+                ?.sortedByDescending { it.fecha } ?: emptyList())
+        }
+
+    // Reservar (uid) o anular la reserva (null). Las reglas solo dejan a otro usuario
+    // cambiar este campo, y solo para reservar él o anular su propia reserva.
+    fun cambiarReserva(juegoId: String, reservadoPor: String?): Task<Void> =
+        juegos.document(juegoId).update("reservadoPor", reservadoPor)
+
+    // Solo el dueño: marcar si se ve en el catálogo (al prestarlo, alquilarlo o devolverlo)
+    fun cambiarDisponible(juegoId: String, disponible: Boolean, reservadoPor: String?): Task<Void> =
+        juegos.document(juegoId).update(mapOf("disponible" to disponible, "reservadoPor" to reservadoPor))
+
+    // Solo el dueño: quitar el juego del catálogo
+    fun retirar(juegoId: String): Task<Void> = juegos.document(juegoId).delete()
+
     // Sube los tres juegos de ejemplo con el usuario actual como dueño en Firestore
     // (las reglas lo exigen). Si ya existen no los toca. Devuelve cuántos ha creado.
     fun crearEjemplos(uid: String, alTerminar: (Int) -> Unit, alFallar: (Exception) -> Unit) {

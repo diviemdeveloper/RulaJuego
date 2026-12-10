@@ -7,7 +7,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rulajuego.R
 
-class ChatMessageAdapter : RecyclerView.Adapter<ChatMessageAdapter.MensajeViewHolder>() {
+// Burbujas de la conversación: mías a la derecha, de la otra persona a la izquierda, avisos en el centro
+class ChatMessageAdapter(private val miUid: String?) : RecyclerView.Adapter<ChatMessageAdapter.MensajeViewHolder>() {
 
     var lista: List<Mensaje> = emptyList()
 
@@ -16,14 +17,12 @@ class ChatMessageAdapter : RecyclerView.Adapter<ChatMessageAdapter.MensajeViewHo
         val tvTime: TextView? = view.findViewById(R.id.tvTime)
     }
 
-    override fun getItemViewType(position: Int): Int {
-        return lista[position].remitente
-    }
+    override fun getItemViewType(position: Int): Int = lista[position].vista(miUid)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MensajeViewHolder {
         val layout = when (viewType) {
             YO -> R.layout.item_message_me
-            DUENO -> R.layout.item_message_owner
+            OTRO -> R.layout.item_message_owner
             else -> R.layout.item_message_system
         }
         val view = LayoutInflater.from(parent.context).inflate(layout, parent, false)
@@ -36,7 +35,5 @@ class ChatMessageAdapter : RecyclerView.Adapter<ChatMessageAdapter.MensajeViewHo
         holder.tvTime?.text = mensaje.hora
     }
 
-    override fun getItemCount(): Int {
-        return lista.size
-    }
+    override fun getItemCount(): Int = lista.size
 }
