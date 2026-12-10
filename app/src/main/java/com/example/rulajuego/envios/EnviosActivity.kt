@@ -1,5 +1,6 @@
 package com.example.rulajuego.envios
 
+import com.example.rulajuego.Navegacion
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -53,14 +54,7 @@ class EnviosActivity : AppCompatActivity() {
         }
 
         // Barra inferior
-        findViewById<ImageButton>(R.id.navExplore).setOnClickListener { finish() }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
-            startActivity(Intent(this, PublicarActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
-        findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
-            startActivity(Intent(this, PerfilActivity::class.java))
-        }
+        Navegacion.configurar(this, R.id.navShipments)
     }
 
     override fun onStart() {

@@ -112,16 +112,7 @@ class IntercambioActivity : AppCompatActivity() {
         }
 
         // Barra inferior (igual que en inicio)
-        findViewById<ImageButton>(R.id.navExplore).setOnClickListener { finish() }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
-            startActivity(Intent(this, PublicarActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navShipments).setOnClickListener {
-            startActivity(Intent(this, EnviosActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
-            startActivity(Intent(this, PerfilActivity::class.java))
-        }
+        Navegacion.configurar(this)
     }
 
     // Al volver del login, mostrar el avatar en vez de "Invitado"
@@ -131,7 +122,7 @@ class IntercambioActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.btnGuest).visibility = if (logueado) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.tvUserAvatar).apply {
             visibility = if (logueado) View.VISIBLE else View.GONE
-            if (logueado) text = Sesion.nombreUsuario(this@IntercambioActivity).first().uppercase()
+            if (logueado) Sesion.ponerAvatar(this)
         }
     }
 

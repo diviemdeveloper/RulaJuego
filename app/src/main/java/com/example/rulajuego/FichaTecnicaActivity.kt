@@ -286,18 +286,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
         }
 
         // 8. Barra inferior (mismos IDs que MainActivity)
-        findViewById<ImageButton>(R.id.navExplore).setOnClickListener {
-            finish()
-        }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
-            startActivity(Intent(this, PublicarActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navShipments).setOnClickListener {
-            startActivity(Intent(this, EnviosActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
-            startActivity(Intent(this, PerfilActivity::class.java))
-        }
+        Navegacion.configurar(this)
     }
 
     // Al volver del login, ocultar el banner de "Modo Gratis" si ya hay sesión
@@ -310,7 +299,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvBadgeInvitado).visibility = if (logueado) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.tvUserAvatar).apply {
             visibility = if (logueado) View.VISIBLE else View.GONE
-            if (logueado) text = Sesion.nombreUsuario(this@FichaTecnicaActivity).first().uppercase()
+            if (logueado) Sesion.ponerAvatar(this)
         }
     }
 
