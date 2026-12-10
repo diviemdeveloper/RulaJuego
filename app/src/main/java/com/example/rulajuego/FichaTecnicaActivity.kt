@@ -27,6 +27,9 @@ import com.example.rulajuego.chat.ChatsListActivity
 import com.example.rulajuego.envios.EnviosActivity
 import com.example.rulajuego.envios.OperacionesRepository
 import com.example.rulajuego.perfil.PerfilActivity
+import com.example.rulajuego.seguridad.Bloqueos
+import com.example.rulajuego.seguridad.OpcionesUsuario
+import com.example.rulajuego.seguridad.OrigenReporte
 import android.content.Context
 import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Calendar
@@ -83,7 +86,11 @@ class FichaTecnicaActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvTituloJuego).text = titulo
         findViewById<TextView>(R.id.tvEstadoJuego).text = "$estado • Dueño: $dueno"
         findViewById<TextView>(R.id.tvHablarCon).text = "Hablar con $dueno"
-        findViewById<TextView>(R.id.tvDescripcion).text = descripcion
+        // la tarjeta de descripción solo se ve si el juego tiene descripción
+        findViewById<TextView>(R.id.tvDescripcion).apply {
+            text = descripcion.trim()
+            visibility = if (descripcion.isBlank()) View.GONE else View.VISIBLE
+        }
 
         // Cambiar la carátula y etiqueta derecha según el juego seleccionado
         val imgJuego = findViewById<ImageView>(R.id.imgJuego)
@@ -207,8 +214,15 @@ class FichaTecnicaActivity : AppCompatActivity() {
             Sesion.abrirLogin(this)
         }
 
+        // ⋮ junto al dueño: bloquearlo, desbloquearlo o reportarlo
+        findViewById<TextView>(R.id.btnOpcionesDueno).setOnClickListener {
+            if (!requiereSesion("bloquear o reportar usuarios")) return@setOnClickListener
+            OpcionesUsuario.mostrar(this, duenoId, dueno, OrigenReporte(juegoId = juegoId ?: "", juegoTitulo = titulo))
+        }
+
         btnChatReservar.setOnClickListener {
             if (!requiereSesion("chatear con $dueno")) return@setOnClickListener
+            if (Bloqueos.estaBloqueado(duenoId)) return@setOnClickListener aviso("Has bloqueado a $dueno. Desbloquéalo para hablarle")
             val uid = Sesion.uid() ?: return@setOnClickListener
             val id = juegoId
             if (id == null || duenoId.isEmpty()) return@setOnClickListener aviso("No se encuentra este juego")
@@ -226,7 +240,9 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 alTerminar = { chatId ->
                     startActivity(Intent(this, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_CHAT_ID, chatId))
                 },
-                alFallar = { e -> aviso("No se pudo abrir el chat: ${e.message}") }
+                alFallar = { e ->
+                    aviso(if (Bloqueos.esRechazo(e)) "No puedes contactar con este usuario" else "No se pudo abrir el chat: ${e.message}")
+                }
             )
         }
 
@@ -236,6 +252,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
             val id = juegoId
             if (id == null || duenoId.isEmpty()) return@setOnClickListener aviso("No se encuentra este juego")
             if (uid == duenoId) return@setOnClickListener confirmarBorrar(id, titulo)
+            if (Bloqueos.estaBloqueado(duenoId)) return@setOnClickListener aviso("Has bloqueado a $dueno. Desbloquéalo para pedirle juegos")
             if (!disponible) return@setOnClickListener aviso("Este juego ya no está disponible")
             if (reservadoPor != null && reservadoPor != uid) return@setOnClickListener aviso("Otra persona tiene reservado este juego")
 
@@ -266,7 +283,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 btnConfirmarEnvio.isEnabled = true
             }.addOnFailureListener { e ->
                 btnConfirmarEnvio.isEnabled = true
-                aviso("No se pudo enviar la solicitud: ${e.message}")
+                aviso(if (Bloqueos.esRechazo(e)) "No puedes pedir juegos a este usuario" else "No se pudo enviar la solicitud: ${e.message}")
             }
         }
 
@@ -301,6 +318,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
             visibility = if (logueado) View.VISIBLE else View.GONE
             if (logueado) Sesion.ponerAvatar(this)
         }
+        actualizarBotones()
     }
 
     // Si es invitado, avisa y abre el login. Devuelve true si puede continuar
@@ -316,6 +334,9 @@ class FichaTecnicaActivity : AppCompatActivity() {
         val uid = Sesion.uid()
         val btnChat = findViewById<TextView>(R.id.btnChatReservar)
         val btnEnvio = findViewById<TextView>(R.id.btnConfirmarEnvio)
+        // el ⋮ solo sale en juegos de otra persona
+        findViewById<TextView>(R.id.btnOpcionesDueno).visibility =
+            if (uid != null && duenoId.isNotEmpty() && uid != duenoId) View.VISIBLE else View.GONE
         when {
             uid != null && uid == duenoId -> {
                 // juego propio: editar y borrar en lugar de chatear y pedirlo

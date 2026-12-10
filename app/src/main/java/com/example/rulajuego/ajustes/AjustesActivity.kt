@@ -13,7 +13,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.rulajuego.R
 import com.example.rulajuego.Sesion
-import com.example.rulajuego.catalogo.JuegosRepository
+import com.example.rulajuego.seguridad.Bloqueos
+import com.example.rulajuego.seguridad.OpcionesUsuario
+import com.example.rulajuego.seguridad.Reportes
+import com.example.rulajuego.admin.Admin
+import com.example.rulajuego.admin.AdminActivity
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -66,8 +70,16 @@ class AjustesActivity : AppCompatActivity() {
             Sesion.abrirLogin(this)
         }
 
-        findViewById<Button>(R.id.ajustes_boton_ejemplos).setOnClickListener {
-            subirJuegosEjemplo(it as Button)
+        findViewById<Button>(R.id.ajustes_boton_bloqueados).setOnClickListener {
+            mostrarBloqueados()
+        }
+
+        findViewById<Button>(R.id.ajustes_boton_mis_reportes).setOnClickListener {
+            mostrarMisReportes()
+        }
+
+        findViewById<Button>(R.id.ajustes_boton_admin).setOnClickListener {
+            startActivity(android.content.Intent(this, AdminActivity::class.java))
         }
     }
 
@@ -117,31 +129,6 @@ class AjustesActivity : AppCompatActivity() {
         return estado == PackageManager.PERMISSION_GRANTED
     }
 
-    // Sube Call of Duty, Mario Kart y Halo a la colección "juegos" (si no estaban ya)
-    private fun subirJuegosEjemplo(boton: Button) {
-        val uid = Sesion.uid()
-        if (uid == null || !Sesion.estaLogueado(this)) {
-            Toast.makeText(this, R.string.ajustes_toast_ejemplos_sesion, Toast.LENGTH_SHORT).show()
-            Sesion.abrirLogin(this)
-            return
-        }
-        boton.isEnabled = false
-        Toast.makeText(this, R.string.ajustes_toast_ejemplos_subiendo, Toast.LENGTH_SHORT).show()
-        JuegosRepository.crearEjemplos(
-            uid,
-            alTerminar = { creados ->
-                boton.isEnabled = true
-                val mensaje = if (creados == 0) getString(R.string.ajustes_toast_ejemplos_ya)
-                else resources.getQuantityString(R.plurals.ajustes_toast_ejemplos_creados, creados, creados)
-                Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
-            },
-            alFallar = { e ->
-                boton.isEnabled = true
-                Toast.makeText(this, getString(R.string.ajustes_toast_ejemplos_error) + ": " + e.message, Toast.LENGTH_LONG).show()
-            }
-        )
-    }
-
     private fun mostrarDialogoRestaurar() {
         val dialogo = AlertDialog.Builder(this)
         dialogo.setTitle(R.string.ajustes_dialogo_restaurar_titulo)
@@ -177,7 +164,57 @@ class AjustesActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.ajustes_toast_sesion_cerrada, Toast.LENGTH_SHORT).show()
     }
 
+    // Usuarios que he bloqueado: al pulsar uno se puede desbloquear
+    private fun mostrarBloqueados() {
+        val bloqueados = Bloqueos.lista()
+        if (bloqueados.isEmpty()) {
+            Toast.makeText(this, "No has bloqueado a nadie", Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Usuarios bloqueados")
+            .setItems(bloqueados.map { it.second }.toTypedArray()) { _, i ->
+                val (uid, nombre) = bloqueados[i]
+                AlertDialog.Builder(this)
+                    .setMessage("¿Desbloquear a $nombre? Volverás a ver sus juegos y podrá escribirte.")
+                    .setNegativeButton(R.string.ajustes_cancelar, null)
+                    .setPositiveButton("Desbloquear") { _, _ -> OpcionesUsuario.desbloquear(this, uid, nombre) }
+                    .show()
+            }
+            .setNegativeButton("Cerrar", null)
+            .show()
+    }
+
+    // Reportes que he enviado y en qué estado están (sin el detalle de la decisión)
+    private fun mostrarMisReportes() {
+        var escucha: com.google.firebase.firestore.ListenerRegistration? = null
+        escucha = Reportes.escucharMios { reportes ->
+            escucha?.remove() // basta con leerlos una vez
+            if (reportes.isEmpty()) {
+                Toast.makeText(this, "No has enviado ningún reporte", Toast.LENGTH_SHORT).show()
+                return@escucharMios
+            }
+            val lineas = reportes.map { r ->
+                "${r.reportadoNombre} · ${Reportes.MOTIVOS[r.motivo] ?: r.motivo}\n${Reportes.textoEstado(r.estado)}"
+            }
+            AlertDialog.Builder(this)
+                .setTitle("Mis reportes")
+                .setItems(lineas.toTypedArray(), null)
+                .setPositiveButton("Cerrar", null)
+                .show()
+        }
+    }
+
     private fun actualizarBotonesSesion() {
+        val conSesion = if (Sesion.estaLogueado(this)) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.ajustes_boton_bloqueados).visibility = conSesion
+        findViewById<Button>(R.id.ajustes_boton_mis_reportes).visibility = conSesion
+        // el panel solo se ve si la cuenta es de administrador (admins/{uid} en Firestore)
+        val botonAdmin = findViewById<Button>(R.id.ajustes_boton_admin)
+        botonAdmin.visibility = View.GONE
+        if (Sesion.estaLogueado(this)) Admin.comprobar { esAdmin ->
+            botonAdmin.visibility = if (esAdmin) View.VISIBLE else View.GONE
+        }
         if (Sesion.estaLogueado(this)) {
             botonCerrarSesion.visibility = View.VISIBLE
             botonCrearCuenta.visibility = View.GONE

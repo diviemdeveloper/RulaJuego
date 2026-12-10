@@ -90,6 +90,16 @@
             android:exported="false"
             android:theme="@style/Theme.RulaJuego.Cacao" />
 
+        <!-- Panel de administración: reportes y sanciones -->
+        <activity
+            android:name=".admin.AdminActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RulaJuego.Cacao" />
+        <activity
+            android:name=".admin.ReporteActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RulaJuego.Cacao" />
+
     </application>
 
 </manifest>

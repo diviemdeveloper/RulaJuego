@@ -39,7 +39,11 @@ data class Mensaje(
     }
 }
 
-// Un chat de chats/{chatId}: una conversación entre el dueño de un juego y un interesado
+// Remitente de los mensajes de moderación (chat soporte_{uid}, solo escribe el administrador)
+const val ID_MODERACION = "rulajuego"
+
+// Un chat de chats/{chatId}: una conversación entre el dueño de un juego y un interesado,
+// o el chat de avisos de moderación (tipo "soporte"), en el que el usuario no puede escribir
 data class Chat(
     val id: String,
     val juegoId: String,
@@ -53,9 +57,15 @@ data class Chat(
     val ultimoMensaje: String,
     val ultimoRemitenteId: String,
     val fechaUltimoMensaje: Date?,
-    val reservado: Boolean
+    val reservado: Boolean,
+    val tipo: String = ""
 ) {
+    val esModeracion get() = tipo == "soporte"
+
     fun soyDueno(miUid: String?) = miUid == duenoId
+
+    // Id de la otra persona del chat
+    fun otroId(miUid: String?) = if (soyDueno(miUid) && miUid != interesadoId) interesadoId else duenoId
 
     // Nombre de la otra persona del chat
     fun otroNombre(miUid: String?) = if (soyDueno(miUid) && miUid != interesadoId) interesadoNombre else duenoNombre
@@ -74,7 +84,8 @@ data class Chat(
             ultimoMensaje = doc.getString("ultimoMensaje") ?: "",
             ultimoRemitenteId = doc.getString("ultimoRemitenteId") ?: "",
             fechaUltimoMensaje = doc.getTimestamp("fechaUltimoMensaje", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate(),
-            reservado = doc.getBoolean("reservado") ?: false
+            reservado = doc.getBoolean("reservado") ?: false,
+            tipo = doc.getString("tipo") ?: ""
         )
     }
 }

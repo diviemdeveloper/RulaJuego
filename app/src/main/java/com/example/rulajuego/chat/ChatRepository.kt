@@ -1,5 +1,7 @@
 package com.example.rulajuego.chat
 
+import com.example.rulajuego.seguridad.Bloqueos
+import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -42,13 +44,24 @@ object ChatRepository {
     // Mis chats (soy dueño o interesado), el más reciente primero
     fun escucharMisChats(
         uid: String, alCambiar: (List<Chat>) -> Unit, alFallar: (Exception) -> Unit
-    ): ListenerRegistration =
-        chats.whereArrayContains("participantes", uid).addSnapshotListener { resultado, error ->
+    ): ListenerRegistration {
+        // los chats con usuarios que he bloqueado no se muestran
+        var ultima: List<Chat> = emptyList()
+        var cargado = false
+        fun emitir() { if (cargado) alCambiar(ultima.filter { !Bloqueos.estaBloqueado(it.otroId(uid)) }) }
+        val dejarDeObservar = Bloqueos.observar(::emitir)
+        val registro = chats.whereArrayContains("participantes", uid).addSnapshotListener { resultado, error ->
             if (error != null) return@addSnapshotListener alFallar(error)
-            val lista = resultado?.documents?.map { Chat.desde(it) }
+            ultima = resultado?.documents?.map { Chat.desde(it) }
                 ?.sortedByDescending { it.fechaUltimoMensaje?.time ?: 0L } ?: emptyList()
-            alCambiar(lista)
+            cargado = true
+            emitir()
         }
+        return ListenerRegistration {
+            registro.remove()
+            dejarDeObservar()
+        }
+    }
 
     // Datos de un chat (cabecera, reserva...)
     fun escucharChat(
@@ -71,10 +84,11 @@ object ChatRepository {
             }
 
     // Guarda un mensaje y actualiza el último mensaje del chat, todo a la vez
-    fun enviar(chatId: String, uid: String, texto: String, tipo: String = "usuario") {
+    // Falla si la otra persona me ha bloqueado (lo impiden las reglas de Firestore)
+    fun enviar(chatId: String, uid: String, texto: String, tipo: String = "usuario"): Task<Void> {
         val db = FirebaseFirestore.getInstance()
         val chat = chats.document(chatId)
-        db.batch()
+        return db.batch()
             .set(chat.collection("mensajes").document(), hashMapOf(
                 "remitenteId" to uid,
                 "texto" to texto,
