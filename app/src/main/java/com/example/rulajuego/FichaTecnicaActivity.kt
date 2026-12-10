@@ -21,7 +21,9 @@ import com.example.rulajuego.chat.ChatActivity
 import com.example.rulajuego.chat.ChatJuego
 import com.example.rulajuego.chat.ChatRepository
 import com.example.rulajuego.ajustes.AjustesActivity
+import com.example.rulajuego.catalogo.Juego
 import com.example.rulajuego.chat.ChatsListActivity
+import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Calendar
 import java.util.Locale
 
@@ -43,6 +45,8 @@ class FichaTecnicaActivity : AppCompatActivity() {
         val estado = intent.getStringExtra("ESTADO") ?: "Como nuevo"
         val dueno = intent.getStringExtra("DUENO") ?: "Carlos_PS"
         val valoracion = intent.getStringExtra("VALORACION") ?: "4.9"
+        val precioRecibido = intent.getDoubleExtra("PRECIO_DIA", 2.50)
+        val caratula = intent.getStringExtra("CARATULA") ?: ""
         val descripcion = intent.getStringExtra("DESCRIPCION")
             ?: "Edición física española con caja y disco impecables.\nEnvío protegido."
 
@@ -70,18 +74,27 @@ class FichaTecnicaActivity : AppCompatActivity() {
         // Cambiar la carátula y etiqueta derecha según el juego seleccionado
         val imgJuego = findViewById<ImageView>(R.id.imgJuego)
         val tvPrecioDia = findViewById<TextView>(R.id.tvPrecioDia)
-        if (titulo.contains("Mario Kart", ignoreCase = true)) {
-            imgJuego.setImageResource(R.drawable.kart)
-            tvPrecioDia.text = "Cambio"
-            tvPrecioDia.setTextColor(ContextCompat.getColor(this, R.color.rula_naranja))
-        } else if (titulo.contains("Halo", ignoreCase = true)) {
-            imgJuego.setImageResource(R.drawable.halo)
-        } else {
-            imgJuego.setImageResource(R.drawable.call)
-            tvPrecioDia.text = "2.50€/día"
+        imgJuego.setImageResource(Juego.caratulaRes(caratula))
+        // Si el juego tiene foto propia, se pide a Firestore y sustituye a la carátula
+        intent.getStringExtra("JUEGO_ID")?.let { id ->
+            FirebaseFirestore.getInstance().collection("juegos").document(id).get()
+                .addOnSuccessListener { doc ->
+                    val foto = doc.getString("foto") ?: ""
+                    if (foto.isNotEmpty()) Juego.ponerImagen(imgJuego, foto, caratula)
+                }
         }
-        // En préstamo no se muestra precio: solo cuenta el seguro si se marca
-        if (esPrestamo) tvPrecioDia.visibility = View.GONE
+        when {
+            // intercambio y préstamo: solo se paga el seguro si se marca
+            esIntercambio -> {
+                tvPrecioDia.text = "Cambio"
+                tvPrecioDia.setTextColor(ContextCompat.getColor(this, R.color.rula_naranja))
+            }
+            esPrestamo -> tvPrecioDia.visibility = View.GONE
+            else -> {
+                precioPorDia = precioRecibido
+                tvPrecioDia.text = String.format(Locale("es", "ES"), "%.2f€/día", precioPorDia)
+            }
+        }
 
         // 2. Referencias de botones y formulario
         val btnBack = findViewById<ImageButton>(R.id.btnBack)

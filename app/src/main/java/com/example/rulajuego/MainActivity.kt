@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.widget.addTextChangedListener
+import com.example.rulajuego.catalogo.ListaJuegos
 
 class MainActivity : AppCompatActivity() {
 
@@ -26,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     private var categoriaActual = "TODOS"
     private var consolaActual = "TODAS"
     private var textoBusqueda = ""
+    private lateinit var listaJuegos: ListaJuegos
 
     // Se ejecuta una sola vez solo al abrir la pantalla
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +41,9 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null && !Sesion.estaLogueado(this)) {
             Sesion.abrirLogin(this)
         }
+
+        // Todos los juegos disponibles, desde Firestore
+        listaJuegos = ListaJuegos(this, findViewById(R.id.rvJuegos), findViewById(R.id.tvVacio), null)
 
         // Filtros de categorías
         findViewById<TextView>(R.id.tabAll).setOnClickListener { cambiarCategoria("TODOS", R.id.tabAll) }
@@ -136,43 +141,6 @@ class MainActivity : AppCompatActivity() {
             popupConsolas.show()
         }
 
-        // 4. Tarjeta de los Juegos -> Abre FichaTecnicaActivity con los datos de cada juego
-        findViewById<LinearLayout>(R.id.cardGame1).setOnClickListener {
-            abrirFichaTecnica(
-                titulo = "Call of Duty: Modern Warfare 4",
-                plataforma = "PS5",
-                tipo = "Alquiler",
-                estado = "Como nuevo",
-                dueno = "Carlos_PS",
-                valoracion = "4.9",
-                descripcion = "Edición física española con caja y disco impecables.\nEnvío protegido."
-            )
-        }
-
-        findViewById<LinearLayout>(R.id.cardGame2).setOnClickListener {
-            abrirFichaTecnica(
-                titulo = "Mario Kart 8 Deluxe",
-                plataforma = "Switch",
-                tipo = "Intercambio",
-                estado = "Precintado",
-                dueno = "Laura_Nintendo",
-                valoracion = "5",
-                descripcion = "Cartucho original en perfecto funcionamiento con su caja."
-            )
-        }
-
-        findViewById<LinearLayout>(R.id.cardGame3).setOnClickListener {
-            abrirFichaTecnica(
-                titulo = "Halo Infinite",
-                plataforma = "Xbox",
-                tipo = "Préstamo",
-                estado = "Buen estado",
-                dueno = "Alex_Xbox",
-                valoracion = "4.8",
-                descripcion = "Juego de Xbox Series X/One listo para envío inmediato."
-            )
-        }
-
         // 5. Barra de Navegación inferior
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener { }
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
@@ -180,28 +148,6 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<ImageButton>(R.id.navShipments).setOnClickListener { }
         findViewById<ImageButton>(R.id.navProfile).setOnClickListener { }
-    }
-
-    // Abre la pantalla de Ficha Técnica pasando todos los datos del juego pulsado
-    private fun abrirFichaTecnica(
-        titulo: String,
-        plataforma: String,
-        tipo: String,
-        estado: String,
-        dueno: String,
-        valoracion: String,
-        descripcion: String
-    ) {
-        val intent = Intent(this, FichaTecnicaActivity::class.java).apply {
-            putExtra("TITULO", titulo)
-            putExtra("PLATAFORMA", plataforma)
-            putExtra("TIPO", tipo)
-            putExtra("ESTADO", estado)
-            putExtra("DUENO", dueno)
-            putExtra("VALORACION", valoracion)
-            putExtra("DESCRIPCION", descripcion)
-        }
-        startActivity(intent)
     }
 
     // Se ejecuta cada vez que la pantalla aparece o vuelves a ella desde otra pantalla
@@ -246,21 +192,19 @@ class MainActivity : AppCompatActivity() {
         filtrarJuegos()
     }
 
-    // Comprueba qué tarjetas cumplen con la categoría, la consola seleccionada y lo escrito en el buscador
+    // Escucha Firestore solo mientras la pantalla está visible
+    override fun onStart() {
+        super.onStart()
+        listaJuegos.empezar()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        listaJuegos.parar()
+    }
+
+    // Filtra la lista por consola y por lo escrito en el buscador
     private fun filtrarJuegos() {
-        val mostrarJuego1 = (categoriaActual == "TODOS" || categoriaActual == "ALQUILER") &&
-                (consolaActual == "TODAS" || consolaActual == "PLAYSTATION") &&
-                "call of duty: modern warfare 4".contains(textoBusqueda)
-        findViewById<LinearLayout>(R.id.cardGame1).visibility = if (mostrarJuego1) View.VISIBLE else View.GONE
-
-        val mostrarJuego2 = (categoriaActual == "TODOS" || categoriaActual == "INTERCAMBIO") &&
-                (consolaActual == "TODAS" || consolaActual == "NINTENDO") &&
-                "mario kart 8 deluxe".contains(textoBusqueda)
-        findViewById<LinearLayout>(R.id.cardGame2).visibility = if (mostrarJuego2) View.VISIBLE else View.GONE
-
-        val mostrarJuego3 = (categoriaActual == "TODOS" || categoriaActual == "PRESTAMO") &&
-                (consolaActual == "TODAS" || consolaActual == "XBOX") &&
-                "halo infinite".contains(textoBusqueda)
-        findViewById<LinearLayout>(R.id.cardGame3).visibility = if (mostrarJuego3) View.VISIBLE else View.GONE
+        listaJuegos.filtrar(consolaActual, textoBusqueda)
     }
 }

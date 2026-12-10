@@ -18,12 +18,14 @@ import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
+import com.example.rulajuego.catalogo.ListaJuegos
 
 // Pantalla de Alquiler: mismo diseño y botones que la pantalla de inicio (activity_main.xml)
 class AlquilerActivity : AppCompatActivity() {
 
     private var consolaActual = "Todas"
     private var textoBusqueda = ""
+    private lateinit var listaJuegos: ListaJuegos
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +36,9 @@ class AlquilerActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        // Juegos de alquiler desde Firestore
+        listaJuegos = ListaJuegos(this, findViewById(R.id.rvJuegos), findViewById(R.id.tvVacio), "alquiler")
 
         // Cabecera (igual que en inicio)
         findViewById<ImageButton>(R.id.btnChat).setOnClickListener {
@@ -104,20 +109,6 @@ class AlquilerActivity : AppCompatActivity() {
             popupWindow.showAsDropDown(view, -40, 12)
         }
 
-        // Tarjeta del juego -> Ficha técnica (mismos datos que en inicio)
-        findViewById<LinearLayout>(R.id.cardGame1).setOnClickListener {
-            val intent = Intent(this, FichaTecnicaActivity::class.java).apply {
-                putExtra("TITULO", "Call of Duty: Modern Warfare 4")
-                putExtra("PLATAFORMA", "PS5")
-                putExtra("TIPO", "Alquiler")
-                putExtra("ESTADO", "Como nuevo")
-                putExtra("DUENO", "Carlos_PS")
-                putExtra("VALORACION", "4.9")
-                putExtra("DESCRIPCION", "Edición física española con caja y disco impecables.\nEnvío protegido.")
-            }
-            startActivity(intent)
-        }
-
         // Barra inferior (igual que en inicio)
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener { finish() }
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
@@ -138,10 +129,19 @@ class AlquilerActivity : AppCompatActivity() {
         }
     }
 
-    // Oculta la tarjeta si no coincide con la consola o con lo escrito en el buscador
+    // Escucha Firestore solo mientras la pantalla está visible
+    override fun onStart() {
+        super.onStart()
+        listaJuegos.empezar()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        listaJuegos.parar()
+    }
+
+    // Filtra la lista por consola y por lo escrito en el buscador
     private fun filtrarJuegos() {
-        val mostrar = (consolaActual == "Todas" || consolaActual == "PlayStation") &&
-                "call of duty: modern warfare 4".contains(textoBusqueda)
-        findViewById<LinearLayout>(R.id.cardGame1).visibility = if (mostrar) View.VISIBLE else View.GONE
+        listaJuegos.filtrar(consolaActual, textoBusqueda)
     }
 }

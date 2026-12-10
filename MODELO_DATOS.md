@@ -42,10 +42,14 @@ Los puede ver cualquiera, también los invitados. Solo el dueño puede editarlos
 | `precioDia` | number | `2.70` (0 si es préstamo o intercambio) |
 | `duenoId` | string | uid del dueño |
 | `duenoNombre` | string | `"Alex_Xbox"` (copia del username, para no hacer otra consulta) |
+| `duenoValoracion` | number | `4.9` (copia de la valoración del dueño; 0 = nuevo) |
 | `imagenUrl` | string | URL de la carátula (opcional) |
+| `caratula` | string | imagen incluida en la app: `"call"`, `"kart"`, `"halo"`… (vacío = logo) |
+| `foto` | string | foto hecha al publicar: JPEG de 480 px como máximo, en Base64 (vacío = sin foto). Va en el documento porque Cloud Storage exige el plan de pago Blaze |
 | `disponible` | boolean | `true` |
 | `reservadoPor` | string o null | uid de quien lo reserva |
 | `fechaPublicacion` | timestamp | |
+| `ejemplo` | boolean | `true` en los tres juegos de ejemplo que sube Ajustes |
 
 ### `operaciones/{opId}` — alquileres, préstamos, intercambios y envíos
 Solo la ven el dueño y el solicitante. La crea el solicitante (botón "Confirmar envío" de la ficha técnica).

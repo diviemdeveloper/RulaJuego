@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.rulajuego.R
 import com.example.rulajuego.Sesion
+import com.example.rulajuego.catalogo.JuegosRepository
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -64,6 +65,10 @@ class AjustesActivity : AppCompatActivity() {
         botonCrearCuenta.setOnClickListener {
             Sesion.abrirLogin(this)
         }
+
+        findViewById<Button>(R.id.ajustes_boton_ejemplos).setOnClickListener {
+            subirJuegosEjemplo(it as Button)
+        }
     }
 
     // Al volver del login, mostrar el botón que toca
@@ -110,6 +115,31 @@ class AjustesActivity : AppCompatActivity() {
         }
         val estado = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
         return estado == PackageManager.PERMISSION_GRANTED
+    }
+
+    // Sube Call of Duty, Mario Kart y Halo a la colección "juegos" (si no estaban ya)
+    private fun subirJuegosEjemplo(boton: Button) {
+        val uid = Sesion.uid()
+        if (uid == null || !Sesion.estaLogueado(this)) {
+            Toast.makeText(this, R.string.ajustes_toast_ejemplos_sesion, Toast.LENGTH_SHORT).show()
+            Sesion.abrirLogin(this)
+            return
+        }
+        boton.isEnabled = false
+        Toast.makeText(this, R.string.ajustes_toast_ejemplos_subiendo, Toast.LENGTH_SHORT).show()
+        JuegosRepository.crearEjemplos(
+            uid,
+            alTerminar = { creados ->
+                boton.isEnabled = true
+                val mensaje = if (creados == 0) getString(R.string.ajustes_toast_ejemplos_ya)
+                else resources.getQuantityString(R.plurals.ajustes_toast_ejemplos_creados, creados, creados)
+                Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+            },
+            alFallar = { e ->
+                boton.isEnabled = true
+                Toast.makeText(this, getString(R.string.ajustes_toast_ejemplos_error) + ": " + e.message, Toast.LENGTH_LONG).show()
+            }
+        )
     }
 
     private fun mostrarDialogoRestaurar() {

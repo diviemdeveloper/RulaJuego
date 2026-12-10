@@ -18,12 +18,14 @@ import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
+import com.example.rulajuego.catalogo.ListaJuegos
 
 // Pantalla de Préstamo: mismo diseño y botones que la pantalla de inicio (activity_main.xml)
 class PrestamoActivity : AppCompatActivity() {
 
     private var consolaActual = "Todas"
     private var textoBusqueda = ""
+    private lateinit var listaJuegos: ListaJuegos
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +36,9 @@ class PrestamoActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        // Juegos de préstamo desde Firestore
+        listaJuegos = ListaJuegos(this, findViewById(R.id.rvJuegos), findViewById(R.id.tvVacio), "prestamo")
 
         // Cabecera (igual que en inicio)
         findViewById<ImageButton>(R.id.btnChat).setOnClickListener {
@@ -104,20 +109,6 @@ class PrestamoActivity : AppCompatActivity() {
             popupWindow.showAsDropDown(view, -40, 12)
         }
 
-        // Tarjeta del juego -> Ficha técnica (mismos datos que en inicio)
-        findViewById<LinearLayout>(R.id.cardGame3).setOnClickListener {
-            val intent = Intent(this, FichaTecnicaActivity::class.java).apply {
-                putExtra("TITULO", "Halo Infinite")
-                putExtra("PLATAFORMA", "Xbox")
-                putExtra("TIPO", "Préstamo")
-                putExtra("ESTADO", "Buen estado")
-                putExtra("DUENO", "Alex_Xbox")
-                putExtra("VALORACION", "4.8")
-                putExtra("DESCRIPCION", "Juego de Xbox Series X/One listo para envío inmediato.")
-            }
-            startActivity(intent)
-        }
-
         // Barra inferior (igual que en inicio)
         findViewById<ImageButton>(R.id.navExplore).setOnClickListener { finish() }
         findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
@@ -138,10 +129,19 @@ class PrestamoActivity : AppCompatActivity() {
         }
     }
 
-    // Oculta la tarjeta si no coincide con la consola o con lo escrito en el buscador
+    // Escucha Firestore solo mientras la pantalla está visible
+    override fun onStart() {
+        super.onStart()
+        listaJuegos.empezar()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        listaJuegos.parar()
+    }
+
+    // Filtra la lista por consola y por lo escrito en el buscador
     private fun filtrarJuegos() {
-        val mostrar = (consolaActual == "Todas" || consolaActual == "Xbox") &&
-                "halo infinite".contains(textoBusqueda)
-        findViewById<LinearLayout>(R.id.cardGame3).visibility = if (mostrar) View.VISIBLE else View.GONE
+        listaJuegos.filtrar(consolaActual, textoBusqueda)
     }
 }
