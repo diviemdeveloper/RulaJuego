@@ -245,18 +245,7 @@ class PublicarActivity : AppCompatActivity() {
         }
 
         // Barra de navegación inferior
-        findViewById<ImageButton>(R.id.navExplore).setOnClickListener {
-            finish() // vuelve a la pantalla anterior, como en el resto de pantallas
-        }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
-            // Ya estamos en Publicar
-        }
-        findViewById<ImageButton>(R.id.navShipments).setOnClickListener {
-            startActivity(Intent(this, EnviosActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
-            startActivity(Intent(this, PerfilActivity::class.java))
-        }
+        Navegacion.configurar(this, R.id.navPublish)
     }
 
     // Al volver del login: "Invitado" o el avatar con la inicial
@@ -266,7 +255,7 @@ class PublicarActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvBadgeInvitado).visibility = if (logueado) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.tvUserAvatar).apply {
             visibility = if (logueado) View.VISIBLE else View.GONE
-            if (logueado) text = Sesion.nombreUsuario(this@PublicarActivity).first().uppercase()
+            if (logueado) Sesion.ponerAvatar(this)
         }
     }
 

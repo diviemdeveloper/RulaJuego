@@ -18,6 +18,7 @@ El id del documento es el `uid` de Firebase Auth. Lo puede leer cualquier usuari
 | `valoracion` | number | `4.8` |
 | `numValoraciones` | number | `12` |
 | `fechaRegistro` | timestamp | (lo pone el servidor) |
+| `foto` | string | foto de perfil: JPEG de 480 px como máximo, en Base64 (vacío = se muestra la inicial). Se cambia en Perfil |
 
 ### `usuarios/{uid}/privado/perfil` — datos privados
 Solo los ve y edita el propio usuario.

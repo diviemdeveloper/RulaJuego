@@ -144,16 +144,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 5. Barra de Navegación inferior
-        findViewById<ImageButton>(R.id.navExplore).setOnClickListener { }
-        findViewById<ImageButton>(R.id.navPublish).setOnClickListener {
-            startActivity(Intent(this, PublicarActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navShipments).setOnClickListener {
-            startActivity(Intent(this, EnviosActivity::class.java))
-        }
-        findViewById<ImageButton>(R.id.navProfile).setOnClickListener {
-            startActivity(Intent(this, PerfilActivity::class.java))
-        }
+        Navegacion.configurar(this, R.id.navExplore)
     }
 
     // Se ejecuta cada vez que la pantalla aparece o vuelves a ella desde otra pantalla
@@ -172,7 +163,7 @@ class MainActivity : AppCompatActivity() {
         if (nombreUsuario.isNotEmpty()) {
             btnGuest.visibility = View.GONE
             tvUserAvatar.visibility = View.VISIBLE
-            tvUserAvatar.text = nombreUsuario.first().uppercase()
+            Sesion.ponerAvatar(tvUserAvatar)
         } else {
             btnGuest.visibility = View.VISIBLE
             tvUserAvatar.visibility = View.GONE
