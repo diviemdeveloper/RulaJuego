@@ -24,16 +24,45 @@ service cloud.firestore {
     function esAdmin() {
       return logueado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    // cuenta expulsada o suspendida (lo decide un administrador)
+    function sancionado() {
+      let ruta = /databases/$(database)/documents/usuarios/$(request.auth.uid);
+      return exists(ruta) && (get(ruta).data.get('baneado', false) == true
+        || get(ruta).data.get('suspendidoHasta', request.time) > request.time);
+    }
+    // con sesion y sin sancion: puede publicar, chatear, pedir juegos y reportar
+    function activo() {
+      return logueado() && !sancionado();
+    }
+    // el admin puede leer un chat si hay un reporte entre sus dos participantes
+    function adminConReporte(p) {
+      return esAdmin() && (
+        exists(/databases/$(database)/documents/reportes/$(p[0] + '_' + p[1]))
+        || exists(/databases/$(database)/documents/reportes/$(p[1] + '_' + p[0])));
+    }
     // ninguno de los dos participantes de un chat me ha bloqueado
     function nadieMeBloquea(participantes) {
       return !meHaBloqueado(participantes[0]) && !meHaBloqueado(participantes[1]);
     }
 
     // ---------- usuarios: perfil publico ----------
-    // usuarios/{uid}: username, ciudad, valoracion, numValoraciones, fechaRegistro
+    // usuarios/{uid}: username, ciudad, valoracion, numValoraciones, fechaRegistro, foto
+    // y, si hay sancion o aviso: baneado, suspendidoHasta, motivoSancion, aviso
     match /usuarios/{uid} {
+      function cambia() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
       allow read: if logueado();
-      allow create, update, delete: if soyYo(uid);
+      // nadie puede ponerse ni quitarse una sancion
+      allow create: if soyYo(uid)
+        && !request.resource.data.keys().hasAny(['baneado', 'suspendidoHasta', 'motivoSancion', 'aviso']);
+      // el usuario edita su perfil y solo puede borrar el aviso despues de leerlo;
+      // el admin solo toca los campos de sancion y aviso
+      allow update: if (soyYo(uid)
+        && !cambia().hasAny(['baneado', 'suspendidoHasta', 'motivoSancion'])
+        && (!cambia().hasAny(['aviso']) || !('aviso' in request.resource.data)))
+        || (esAdmin() && cambia().hasOnly(['baneado', 'suspendidoHasta', 'motivoSancion', 'aviso']));
+      allow delete: if false;
 
       // usuarios/{uid}/privado/perfil: email, direccion, notificaciones
       // solo lo ve y lo edita el propio usuario
@@ -72,9 +101,9 @@ service cloud.firestore {
       // quien reporta ve los suyos (sin poder cambiarlos); el admin los ve todos
       allow get: if logueado() && (reporteId.split('_')[0] == request.auth.uid || esAdmin());
       allow list: if logueado() && (resource.data.reportadorId == request.auth.uid || esAdmin());
-      allow create: if logueado() && reporteValido();
+      allow create: if activo() && reporteValido();
       // volver a reportar solo si el anterior ya está cerrado
-      allow update: if (logueado() && reporteValido()
+      allow update: if (activo() && reporteValido()
         && resource.data.estado in ['resuelto', 'descartado'])
         || esAdmin();
       allow delete: if false;
@@ -84,10 +113,11 @@ service cloud.firestore {
     match /juegos/{juegoId} {
       // los invitados pueden explorar el catalogo sin cuenta
       allow read: if true;
-      allow create: if logueado()
+      allow create: if activo()
       && request.resource.data.duenoId == request.auth.uid;
-      // el dueno edita todo; otro usuario solo puede reservar o liberar SU reserva
-      allow update: if logueado() && (
+      // el dueno edita todo; otro usuario solo puede reservar o liberar SU reserva;
+      // el admin puede ocultarlo (disponible) al expulsar a su dueno
+      allow update: if (esAdmin() && cambiaSolo(['disponible'])) || activo() && (
         resource.data.duenoId == request.auth.uid
         || (cambiaSolo(['reservadoPor'])
         && !meHaBloqueado(resource.data.duenoId)
@@ -95,16 +125,19 @@ service cloud.firestore {
         || (resource.data.reservadoPor == request.auth.uid
         && request.resource.data.reservadoPor == null)))
       );
-      allow delete: if logueado() && resource.data.duenoId == request.auth.uid;
+      allow delete: if (logueado() && resource.data.duenoId == request.auth.uid) || esAdmin();
     }
 
     // ---------- operaciones: alquiler, prestamo, intercambio y envio ----------
     match /operaciones/{opId} {
-      allow read, update: if logueado()
+      allow read: if logueado()
+      && (resource.data.duenoId == request.auth.uid
+      || resource.data.solicitanteId == request.auth.uid);
+      allow update: if activo()
       && (resource.data.duenoId == request.auth.uid
       || resource.data.solicitanteId == request.auth.uid);
       // no se puede pedir un juego a alguien que te ha bloqueado
-      allow create: if logueado()
+      allow create: if activo()
       && request.resource.data.solicitanteId == request.auth.uid
       && !meHaBloqueado(request.resource.data.duenoId);
       allow delete: if false;
@@ -112,20 +145,31 @@ service cloud.firestore {
 
     // ---------- chats ----------
     match /chats/{chatId} {
-      allow read: if logueado() && request.auth.uid in resource.data.participantes;
-      // si la otra persona te ha bloqueado no puedes abrir el chat ni escribir
-      allow update: if logueado() && request.auth.uid in resource.data.participantes
-      && nadieMeBloquea(resource.data.participantes);
-      allow create: if logueado() && request.auth.uid in request.resource.data.participantes
-      && nadieMeBloquea(request.resource.data.participantes);
+      // los participantes, o el admin si hay un reporte entre ellos
+      allow read: if logueado() && (request.auth.uid in resource.data.participantes
+        || adminConReporte(resource.data.participantes));
+      // si la otra persona te ha bloqueado no puedes abrir el chat ni escribir;
+      // el chat de moderacion (soporte_{uid}) solo lo escribe el admin
+      allow update: if (activo() && request.auth.uid in resource.data.participantes
+        && resource.data.get('tipo', '') != 'soporte'
+        && nadieMeBloquea(resource.data.participantes))
+        || (esAdmin() && chatId.matches('soporte_.*'));
+      allow create: if (activo() && request.auth.uid in request.resource.data.participantes
+        && request.resource.data.get('tipo', '') != 'soporte'
+        && nadieMeBloquea(request.resource.data.participantes))
+        || (esAdmin() && chatId == 'soporte_' + request.resource.data.interesadoId
+        && request.resource.data.tipo == 'soporte');
 
       match /mensajes/{mensajeId} {
         allow read: if logueado()
-        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes;
-        allow create: if logueado()
+        && (request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes
+        || adminConReporte(get(/databases/$(database)/documents/chats/$(chatId)).data.participantes));
+        allow create: if (activo()
         && request.resource.data.remitenteId == request.auth.uid
+        && !chatId.matches('soporte_.*')
         && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantes
-        && nadieMeBloquea(get(/databases/$(database)/documents/chats/$(chatId)).data.participantes);
+        && nadieMeBloquea(get(/databases/$(database)/documents/chats/$(chatId)).data.participantes))
+        || (esAdmin() && chatId.matches('soporte_.*') && request.resource.data.remitenteId == 'rulajuego');
         allow update, delete: if false;
       }
     }

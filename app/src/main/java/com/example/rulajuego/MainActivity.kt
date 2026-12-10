@@ -151,6 +151,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         actualizarCabecera()
+        // sanciones o avisos del administrador
+        com.example.rulajuego.seguridad.EstadoCuenta.comprobar(this)
     }
 
     // Muestra el botón Invitado o el avatar con la inicial, según haya sesión o no

@@ -117,6 +117,16 @@
                     android:padding="16dp">
 
                     <Button
+                        android:id="@+id/ajustes_boton_admin"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginBottom="8dp"
+                        android:backgroundTint="@color/rula_naranja"
+                        android:text="Panel de administración"
+                        android:textColor="@android:color/white"
+                        android:visibility="gone" />
+
+                    <Button
                         android:id="@+id/ajustes_boton_bloqueados"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="match_parent"

@@ -76,7 +76,8 @@ class ChatsListActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: ChatViewHolder, position: Int) {
             val chat = chats[position]
             holder.b.tvOwner.text = chat.otroNombre(miUid)
-            holder.b.tvGame.text = "${chat.juegoTitulo} (${chat.juegoConsola})"
+            holder.b.tvGame.text = if (chat.juegoConsola.isEmpty()) chat.juegoTitulo
+                else "${chat.juegoTitulo} (${chat.juegoConsola})"
             if (chat.ultimoMensaje.isEmpty()) {
                 holder.b.tvTime.text = ""
                 holder.b.tvLast.text = "Sin mensajes"

@@ -1,6 +1,7 @@
 package com.example.rulajuego.chat
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -85,6 +86,7 @@ class ChatActivity : AppCompatActivity() {
     private fun mostrarChat(nuevo: Chat) {
         val primeraVez = chat == null
         chat = nuevo
+        if (nuevo.esModeracion) return mostrarModeracion(nuevo)
         binding.toolbar.title = nuevo.otroNombre(miUid)
         binding.toolbar.subtitle = if (nuevo.soyDueno(miUid)) "Interesado en tu juego" else "Dueño del juego"
         binding.tvGameTitle.text = nuevo.juegoTitulo
@@ -97,6 +99,20 @@ class ChatActivity : AppCompatActivity() {
             }
         }
         pintarReserva()
+    }
+
+    // Chat de avisos del equipo de RulaJuego: solo lectura, sin juego ni reservas
+    private fun mostrarModeracion(c: Chat) {
+        binding.toolbar.title = c.duenoNombre
+        binding.toolbar.subtitle = "Avisos de moderación"
+        binding.toolbar.menu.clear()
+        binding.tvGameTitle.text = "Mensajes del equipo de RulaJuego"
+        binding.tvGameModality.text = "No se puede responder a este chat"
+        binding.btnReserve.visibility = View.GONE
+        (binding.chipDisponible.parent.parent as View).visibility = View.GONE
+        binding.btnSend.visibility = View.GONE
+        binding.etMessage.isEnabled = false
+        binding.etMessage.hint = "Solo el equipo de RulaJuego puede escribir aquí"
     }
 
     private fun pintarReserva() {
@@ -142,6 +158,7 @@ class ChatActivity : AppCompatActivity() {
         val uid = miUid ?: return
         if (mensaje.isEmpty()) return
         val c = chat
+        if (c != null && c.esModeracion) return
         if (c != null && Bloqueos.estaBloqueado(c.otroId(uid))) {
             return aviso("Has bloqueado a ${c.otroNombre(uid)}. Desbloquéalo para escribirle")
         }

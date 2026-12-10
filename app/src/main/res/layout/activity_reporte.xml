@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Detalle de un reporte y decisión del administrador -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rula_fondo_oscuro"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/reporte_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIconTint="@color/rula_fondo_claro"
+        app:title="Reporte"
+        app:titleTextColor="@color/rula_fondo_claro" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- datos del reporte -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tarjeta_redonda"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvDetalleMotivo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvDetalleEstado"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/rula_turquesa"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvDetalleReportado"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvDetalleTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/rula_naranja"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvDetalleReportador"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvDetalleJuego"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvDetalleDescripcion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnVerChat"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="Ver la conversación"
+                    android:textColor="@color/rula_turquesa" />
+            </LinearLayout>
+
+            <!-- decisión ya tomada (reporte cerrado) -->
+            <TextView
+                android:id="@+id/tvDecisionTomada"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/tarjeta_redonda"
+                android:padding="16dp"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <!-- decidir (reporte abierto) -->
+            <LinearLayout
+                android:id="@+id/layoutDecision"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/tarjeta_redonda"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DECISIÓN"
+                    android:textColor="@color/rula_naranja"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etNotaAdmin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="Nota interna (opcional, no la ve nadie más)"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:maxLength="500"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textColorHint="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnDescartar"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Descartar"
+                    android:textColor="@color/rula_texto_sec_oscuro" />
+
+                <Button
+                    android:id="@+id/btnAvisar"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Enviar un aviso"
+                    android:textColor="@color/rula_dorado" />
+
+                <Button
+                    android:id="@+id/btnRetirarJuego"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Retirar el juego"
+                    android:textColor="@color/rula_dorado" />
+
+                <Button
+                    android:id="@+id/btnSuspender7"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Suspender 7 días"
+                    android:textColor="@color/rula_naranja" />
+
+                <Button
+                    android:id="@+id/btnSuspender30"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Suspender 30 días"
+                    android:textColor="@color/rula_naranja" />
+
+                <Button
+                    android:id="@+id/btnExpulsar"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Expulsar"
+                    android:textColor="@color/rula_rojo_sesion"
+                    app:strokeColor="@color/rula_rojo_sesion" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

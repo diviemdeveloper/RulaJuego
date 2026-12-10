@@ -16,6 +16,8 @@ import com.example.rulajuego.Sesion
 import com.example.rulajuego.seguridad.Bloqueos
 import com.example.rulajuego.seguridad.OpcionesUsuario
 import com.example.rulajuego.seguridad.Reportes
+import com.example.rulajuego.admin.Admin
+import com.example.rulajuego.admin.AdminActivity
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -74,6 +76,10 @@ class AjustesActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.ajustes_boton_mis_reportes).setOnClickListener {
             mostrarMisReportes()
+        }
+
+        findViewById<Button>(R.id.ajustes_boton_admin).setOnClickListener {
+            startActivity(android.content.Intent(this, AdminActivity::class.java))
         }
     }
 
@@ -203,6 +209,12 @@ class AjustesActivity : AppCompatActivity() {
         val conSesion = if (Sesion.estaLogueado(this)) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.ajustes_boton_bloqueados).visibility = conSesion
         findViewById<Button>(R.id.ajustes_boton_mis_reportes).visibility = conSesion
+        // el panel solo se ve si la cuenta es de administrador (admins/{uid} en Firestore)
+        val botonAdmin = findViewById<Button>(R.id.ajustes_boton_admin)
+        botonAdmin.visibility = View.GONE
+        if (Sesion.estaLogueado(this)) Admin.comprobar { esAdmin ->
+            botonAdmin.visibility = if (esAdmin) View.VISIBLE else View.GONE
+        }
         if (Sesion.estaLogueado(this)) {
             botonCerrarSesion.visibility = View.VISIBLE
             botonCrearCuenta.visibility = View.GONE

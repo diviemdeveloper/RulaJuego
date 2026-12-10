@@ -134,6 +134,25 @@ Quien reporta solo ve el estado ("Pendiente", "En revisión" o "Revisado"). El r
 
 Documento vacío (o con `nombre`) creado a mano en la consola de Firebase. Nadie puede crearlo desde la app.
 
+Al resolver un reporte se añaden a `reportes/{id}`: `decision` (`descartado`, `aviso`, `juego_retirado`,
+`suspension_7`, `suspension_30` o `expulsion`), `notaAdmin` (interna), `adminId` y `fechaResolucion`.
+
+### Sanciones en `usuarios/{uid}`
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `aviso` | string | (Antiguo) mensaje del administrador en ventana emergente; ahora los avisos van al chat de moderación |
+| `suspendidoHasta` | timestamp | Suspensión: hasta esa fecha no puede publicar, chatear, pedir juegos ni reportar |
+| `baneado` | boolean | Expulsión permanente; sus juegos pasan a `disponible = false` |
+| `motivoSancion` | string | Motivo que se le muestra al usuario |
+
+Los avisos, juegos retirados, suspensiones y expulsiones se notifican en el chat de moderación
+`chats/soporte_{uid}` (`tipo = "soporte"`, remitente `rulajuego`, nombre "Equipo de RulaJuego"):
+aparece en los chats del usuario y solo el administrador puede escribir en él.
+
+Solo un administrador puede escribir estos campos (salvo borrar `aviso`). Las reglas de Firestore
+impiden escribir a una cuenta sancionada, y la app le muestra el motivo y cierra la sesión.
+
 ## Sesión en el móvil (SharedPreferences)
 
 Archivo **`RulaJuegoPrefs`**. Lo rellena `LoginActivity` al registrarse o iniciar sesión:
