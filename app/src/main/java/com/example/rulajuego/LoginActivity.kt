@@ -2,6 +2,8 @@ package com.example.rulajuego
 
 import android.content.Context
 import android.os.Bundle
+import android.widget.CheckBox
+import com.example.rulajuego.legal.Legal
 import android.util.Patterns
 import android.view.View
 import android.widget.EditText
@@ -31,6 +33,8 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var etAddress: EditText
     private lateinit var btnCreateAccount: MaterialButton
     private lateinit var tvCambiarModo: TextView
+    private lateinit var cbTerminos: CheckBox
+    private lateinit var tvLeerTerminos: TextView
 
     // true = crear cuenta, false = iniciar sesion
     private var modoRegistro = true
@@ -52,6 +56,9 @@ class LoginActivity : AppCompatActivity() {
         etAddress = findViewById(R.id.etAddress)
         btnCreateAccount = findViewById(R.id.btnCreateAccount)
         tvCambiarModo = findViewById(R.id.tvCambiarModo)
+        cbTerminos = findViewById(R.id.cbTerminos)
+        tvLeerTerminos = findViewById(R.id.tvLeerTerminos)
+        tvLeerTerminos.setOnClickListener { Legal.abrir(this) }
 
         btnCreateAccount.setOnClickListener {
             if (modoRegistro) crearCuenta() else iniciarSesion()
@@ -77,6 +84,8 @@ class LoginActivity : AppCompatActivity() {
         etUsername.visibility = visibilidad
         etCity.visibility = visibilidad
         etAddress.visibility = visibilidad
+        cbTerminos.visibility = visibilidad
+        tvLeerTerminos.visibility = visibilidad
         btnCreateAccount.text = if (modoRegistro) "Crear cuenta gratis y entrar" else "Iniciar sesión"
         tvCambiarModo.text = if (modoRegistro) "¿Ya tienes cuenta? Inicia sesión" else "¿No tienes cuenta? Regístrate"
     }
@@ -95,6 +104,10 @@ class LoginActivity : AppCompatActivity() {
         if (password.length < 6) return marcarError(etPassword, "La contraseña debe tener al menos 6 caracteres")
         if (city.isEmpty()) return marcarError(etCity, "Indica tu ciudad")
         if (address.isEmpty()) return marcarError(etAddress, "Indica una dirección para envíos")
+        if (!cbTerminos.isChecked) {
+            Toast.makeText(this, "Para crear la cuenta tienes que tener 18 años o más y aceptar los términos", Toast.LENGTH_LONG).show()
+            return
+        }
 
         cargando(true)
         auth.createUserWithEmailAndPassword(email, password)
@@ -110,11 +123,12 @@ class LoginActivity : AppCompatActivity() {
                     "fechaRegistro" to FieldValue.serverTimestamp()
                 )
                 // perfil privado: solo lo ve el propio usuario
-                val perfilPrivado = hashMapOf(
+                val perfilPrivado = hashMapOf<String, Any>(
                     "email" to email,
                     "direccion" to address,
                     "notificaciones" to false
                 )
+                perfilPrivado.putAll(Legal.datosAceptacion()) // versión y fecha de los términos aceptados
 
                 val usuarioRef = db.collection("usuarios").document(uid)
                 db.batch()

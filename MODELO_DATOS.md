@@ -39,6 +39,15 @@ Solo los ve y edita el propio usuario.
 Solo lo lee y lo edita el propio usuario. Las reglas impiden que alguien bloqueado
 cree o escriba en un chat, pida un juego o reserve un juego del usuario que le bloqueó.
 
+### Términos y cuenta eliminada
+
+- `usuarios/{uid}/privado/perfil.terminosVersion` (number) y `terminosFecha` (timestamp): versión de los
+  Términos y la Política de privacidad aceptada y cuándo. Se guarda al registrarse; si es menor que
+  `Legal.VERSION`, la app pide aceptarlos al abrirla.
+- Al eliminar la cuenta: se borran el usuario de Authentication, `privado/perfil`, sus `juegos` y sus
+  `bloqueados`; `usuarios/{uid}` queda con `username = "Usuario eliminado"`, `ciudad = ""`, sin `foto`
+  y con `eliminado = true`. Chats, operaciones y reportes se conservan.
+
 ### `juegos/{juegoId}` — juegos publicados
 Los puede ver cualquiera, también los invitados. Solo el dueño puede editarlos o borrarlos. Otro usuario solo puede cambiar `reservadoPor` para reservarlo o anular su propia reserva.
 

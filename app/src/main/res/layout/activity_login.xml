@@ -148,6 +148,28 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
+            <!-- aceptar terminos (solo al crear cuenta) -->
+            <CheckBox
+                android:id="@+id/cbTerminos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/rula_turquesa"
+                android:text="Tengo 18 años o más y acepto los Términos de uso y la Política de privacidad"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvLeerTerminos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:paddingVertical="6dp"
+                android:paddingStart="32dp"
+                android:text="Leer términos y privacidad"
+                android:textColor="@color/rula_turquesa"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
             <!-- boton crear cuenta -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCreateAccount"

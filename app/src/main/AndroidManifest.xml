@@ -90,6 +90,12 @@
             android:exported="false"
             android:theme="@style/Theme.RulaJuego.Cacao" />
 
+        <!-- Términos de uso y política de privacidad -->
+        <activity
+            android:name=".legal.TerminosActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RulaJuego.Cacao" />
+
         <!-- Panel de administración: reportes y sanciones -->
         <activity
             android:name=".admin.AdminActivity"

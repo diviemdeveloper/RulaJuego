@@ -78,6 +78,14 @@ class AjustesActivity : AppCompatActivity() {
             mostrarMisReportes()
         }
 
+        findViewById<Button>(R.id.ajustes_boton_terminos).setOnClickListener {
+            com.example.rulajuego.legal.Legal.abrir(this)
+        }
+
+        findViewById<Button>(R.id.ajustes_boton_eliminar_cuenta).setOnClickListener {
+            com.example.rulajuego.seguridad.EliminarCuenta.pedir(this) { actualizarBotonesSesion() }
+        }
+
         findViewById<Button>(R.id.ajustes_boton_admin).setOnClickListener {
             startActivity(android.content.Intent(this, AdminActivity::class.java))
         }
@@ -209,6 +217,7 @@ class AjustesActivity : AppCompatActivity() {
         val conSesion = if (Sesion.estaLogueado(this)) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.ajustes_boton_bloqueados).visibility = conSesion
         findViewById<Button>(R.id.ajustes_boton_mis_reportes).visibility = conSesion
+        findViewById<Button>(R.id.ajustes_boton_eliminar_cuenta).visibility = conSesion
         // el panel solo se ve si la cuenta es de administrador (admins/{uid} en Firestore)
         val botonAdmin = findViewById<Button>(R.id.ajustes_boton_admin)
         botonAdmin.visibility = View.GONE

@@ -117,6 +117,15 @@
                     android:padding="16dp">
 
                     <Button
+                        android:id="@+id/ajustes_boton_terminos"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Términos y privacidad"
+                        android:textColor="@color/rula_texto_sec_oscuro" />
+
+                    <Button
                         android:id="@+id/ajustes_boton_admin"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
@@ -152,6 +161,15 @@
                         android:text="@string/ajustes_boton_cerrar_sesion"
                         android:textColor="@color/rula_rojo_sesion"
                         app:strokeColor="@color/rula_rojo_sesion" />
+
+                    <Button
+                        android:id="@+id/ajustes_boton_eliminar_cuenta"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="4dp"
+                        android:text="Eliminar mi cuenta"
+                        android:textColor="@color/rula_rojo_sesion" />
 
                     <Button
                         android:id="@+id/ajustes_boton_crear_cuenta"

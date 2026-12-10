@@ -34,7 +34,8 @@ object EstadoCuenta {
                         "Tu cuenta está suspendida hasta el " +
                                 SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(hasta) +
                                 "$motivo.\n\nHasta entonces no podrás publicar, chatear ni pedir juegos.")
-                    aviso.isNotEmpty() -> {
+                    aviso.isEmpty() -> com.example.rulajuego.legal.Legal.comprobar(actividad)
+                    else -> {
                         mostrando = true
                         AlertDialog.Builder(actividad)
                             .setTitle("Aviso de RulaJuego")
