@@ -7,6 +7,15 @@
     <string name="ajustes_avisos_titulo">Avisos de paquetería</string>
     <string name="ajustes_avisos_descripcion">Te avisamos cuando tu envío cambie de estado</string>
     <string name="ajustes_boton_restaurar">Restaurar datos de ejemplo</string>
+    <string name="ajustes_boton_ejemplos">Subir juegos de ejemplo al catálogo</string>
+    <string name="ajustes_toast_ejemplos_sesion">Inicia sesión para subir los juegos de ejemplo</string>
+    <string name="ajustes_toast_ejemplos_subiendo">Subiendo juegos de ejemplo…</string>
+    <string name="ajustes_toast_ejemplos_ya">Los juegos de ejemplo ya estaban en el catálogo</string>
+    <string name="ajustes_toast_ejemplos_error">No se pudieron subir los juegos de ejemplo</string>
+    <plurals name="ajustes_toast_ejemplos_creados">
+        <item quantity="one">%d juego de ejemplo subido al catálogo</item>
+        <item quantity="other">%d juegos de ejemplo subidos al catálogo</item>
+    </plurals>
 
     <string name="ajustes_boton_cerrar_sesion">Cerrar sesión (volver a invitado)</string>
     <string name="ajustes_boton_crear_cuenta">Crear cuenta gratuita ahora</string>

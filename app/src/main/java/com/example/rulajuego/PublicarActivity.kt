@@ -3,6 +3,7 @@ package com.example.rulajuego
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.rulajuego.ajustes.AjustesActivity
+import com.example.rulajuego.catalogo.Juego
 import com.example.rulajuego.chat.ChatsListActivity
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -25,7 +27,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 class PublicarActivity : AppCompatActivity() {
 
     private var modalidadSeleccionada = "Cambio"
-    private var fotoAdjuntada = false
+    private var fotoTomada: Bitmap? = null
 
     private lateinit var imgIconoFoto: ImageView
     private lateinit var tvEstadoFoto: TextView
@@ -36,7 +38,7 @@ class PublicarActivity : AppCompatActivity() {
         ActivityResultContracts.TakePicturePreview()
     ) { bitmap ->
         if (bitmap != null) {
-            fotoAdjuntada = true
+            fotoTomada = bitmap
             imgIconoFoto.setPadding(0, 0, 0, 0)
             imgIconoFoto.imageTintList = null
             imgIconoFoto.scaleType = ImageView.ScaleType.CENTER_CROP
@@ -172,7 +174,11 @@ class PublicarActivity : AppCompatActivity() {
                 "precioDia" to precioDia,
                 "duenoId" to Sesion.uid(),
                 "duenoNombre" to Sesion.nombreUsuario(this),
+                "duenoValoracion" to 0.0,
                 "imagenUrl" to "",
+                "caratula" to "",
+                // la foto de la cámara, reducida y en texto (vacío si no se hizo)
+                "foto" to (fotoTomada?.let { Juego.fotoATexto(it) } ?: ""),
                 "disponible" to true,
                 "reservadoPor" to null,
                 "fechaPublicacion" to FieldValue.serverTimestamp()
