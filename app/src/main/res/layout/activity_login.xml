@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: activity_login.xml -->
-<!-- PANTALLA: LoginActivity (crear cuenta, iniciar sesión o seguir como invitado). -->
-<!-- RAÍZ: un ScrollView, para poder desplazar la pantalla cuando sale el teclado -->
-<!-- y tapa los campos. Dentro, una columna (LinearLayout vertical) con todo. -->
-<!-- ========================================================================== -->
+<!-- LAYOUT activity_login.xml: pantalla LoginActivity (crear cuenta, iniciar sesión o seguir como invitado); la raíz es un ScrollView para poder desplazar la pantalla cuando el teclado tapa los campos. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -12,15 +7,14 @@
     android:background="@color/rula_fondo_oscuro"
     android:fillViewport="true">
 
-    <!-- Columna principal con todo el contenido. -->
+    <!-- Columna principal (LinearLayout vertical) con todo el contenido. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- CABECERA: un RelativeLayout coloca a sus hijos respecto al padre -->
-        <!-- (el título a la izquierda y la X a la derecha). -->
+        <!-- CABECERA: un RelativeLayout coloca a sus hijos respecto al padre (el título a la izquierda y la X a la derecha). -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -88,8 +82,7 @@
                 android:textColor="#C7BBB2"
                 android:textSize="13sp" />
 
-            <!-- CAMPOS DEL FORMULARIO (todos con fondo bg_input_field y 50dp de alto). -->
-            <!-- Nombre de usuario (solo en modo registro). -->
+            <!-- CAMPOS DEL FORMULARIO (todos con fondo bg_input_field y 50dp de alto). Nombre de usuario: solo en modo registro. -->
             <EditText
                 android:id="@+id/etUsername"
                 android:layout_width="match_parent"
@@ -159,8 +152,7 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
-            <!-- Casilla obligatoria para registrarse: mayor de 18 años y acepta los términos. -->
-            <!-- buttonTint = color del cuadradito. -->
+            <!-- Casilla obligatoria para registrarse (mayor de 18 y acepta los términos); buttonTint = color del cuadradito. -->
             <CheckBox
                 android:id="@+id/cbTerminos"
                 android:layout_width="match_parent"
@@ -183,9 +175,7 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- BOTÓN PRINCIPAL: "Crear cuenta gratis y entrar" o "Iniciar sesión" según el modo. -->
-            <!-- Es un MaterialButton turquesa con esquinas redondeadas (app:cornerRadius). -->
-            <!-- textAllCaps="false" = que no salga todo en mayúsculas. -->
+            <!-- BOTÓN PRINCIPAL ("Crear cuenta gratis y entrar" o "Iniciar sesión" según el modo): MaterialButton turquesa con esquinas redondeadas y textAllCaps="false" para que no salga en mayúsculas. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCreateAccount"
                 android:layout_width="match_parent"
