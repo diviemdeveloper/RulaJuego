@@ -1,16 +1,5 @@
-// ==========================================================================
-// ARCHIVO: admin/ReporteActivity.kt
-// QUÉ ES: el DETALLE DE UN REPORTE para el administrador:
-//   - datos: motivo, estado, quién reporta y a quién, cuántos reportes acumula,
-//     el juego y la descripción
-//   - "Ver la conversación" (si se reportó desde un chat)
-//   - los botones de decisión: Descartar, Enviar un aviso, Retirar el juego,
-//     Suspender 7 días, Suspender 30 días y Expulsar
-// SU DISEÑO ESTÁ EN: res/layout/activity_reporte.xml
-// ==========================================================================
 package com.example.rulajuego.admin
 
-// IMPORTS: vistas, diálogos, la hora de los chats, los textos de Reportes y Firestore.
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -25,40 +14,38 @@ import com.example.rulajuego.seguridad.Reportes
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.firebase.firestore.ListenerRegistration
 
-// Esta clase es una pantalla.
+// Pantalla de detalle de un reporte que permite al administrador revisar el caso y aplicar sanciones
 class ReporteActivity : AppCompatActivity() {
-    // reporte = los datos del reporte (null hasta que llegan); escucha = su mando; id = su identificador.
+    // Almacena los datos del reporte actual, la suscripción activa de Firestore y su identificador
     private var reporte: ReporteAdmin? = null
     private var escucha: ListenerRegistration? = null
     private var id = ""
 
-    // onCreate = una vez al crear la pantalla.
+    // Inicializa la pantalla de detalle, valida el identificador y configura los botones de acción
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reporte)
 
-        // Leemos el id del reporte; si no hay, cerramos.
+        // Recupera el identificador del reporte recibido y cierra la pantalla si está vacío
         id = intent.getStringExtra(EXTRA_ID) ?: ""
         if (id.isEmpty()) return finish()
 
-        // Flecha de volver.
+        // Configura la flecha superior para volver al listado de reportes
         findViewById<MaterialToolbar>(R.id.reporte_toolbar).setNavigationOnClickListener { finish() }
 
-        // BOTONES:
-        // "Ver la conversación".
+        // Abre el diálogo con el historial de mensajes del chat asociado al reporte
         findViewById<Button>(R.id.btnVerChat).setOnClickListener { verChat() }
 
-        // "Descartar": confirmación y se cierra sin consecuencias.
+        // Solicita confirmación para cerrar el reporte sin aplicar ninguna medida
         findViewById<Button>(R.id.btnDescartar).setOnClickListener {
             confirmar("descartado", "¿Descartar el reporte? No se tomará ninguna medida.")
         }
 
-        // "Enviar un aviso" y "Retirar el juego": el admin escribe el mensaje que recibirá el usuario.
+        // Abre el diálogo de edición de mensaje para enviar un aviso o retirar el juego denunciado
         findViewById<Button>(R.id.btnAvisar).setOnClickListener { pedirAviso("aviso") }
         findViewById<Button>(R.id.btnRetirarJuego).setOnClickListener { pedirAviso("juego_retirado") }
 
-        // "Suspender 7 días", "Suspender 30 días" y "Expulsar": con confirmación.
-        // "reporte?.reportadoNombre" = el nombre, si el reporte ya ha llegado.
+        // Solicita confirmación antes de aplicar suspensiones temporales o la expulsión definitiva
         findViewById<Button>(R.id.btnSuspender7).setOnClickListener {
             confirmar("suspension_7", "¿Suspender a ${reporte?.reportadoNombre} 7 días? No podrá publicar, chatear ni pedir juegos.")
         }
@@ -70,21 +57,21 @@ class ReporteActivity : AppCompatActivity() {
         }
     }
 
-    // onStart: escuchamos el reporte.
+    // Inicia la escucha en tiempo real del reporte y actualiza su estado inicial al abrirlo
     override fun onStart() {
         super.onStart()
         escucha = Admin.escucharReporte(id) { r ->
-            // Cada vez que cambia, lo guardamos y lo pintamos.
+            // Guarda el reporte recibido y actualiza todos los campos visuales en pantalla
             val primeraVez = reporte == null
             reporte = r
             mostrar(r)
 
-            // Solo la primera vez:
+            // Ejecuta tareas iniciales únicamente la primera vez que se carga el reporte
             if (primeraVez) {
-                // - si estaba pendiente, pasa a "en revisión" (ya lo está mirando un admin);
+                // Cambia el estado de pendiente a en revisión al abrir el detalle
                 if (r.estado == "pendiente") Admin.marcarEnRevision(r.id)
 
-                // - contamos cuántos reportes tiene esa persona en total.
+                // Consulta y muestra el total de reportes acumulados por el usuario denunciado
                 Admin.contarReportesDe(r.reportadoId) { total ->
                     findViewById<TextView>(R.id.tvDetalleTotal).text =
                         if (total <= 1) "Es su primer reporte" else "Tiene $total reportes de distintas personas"
@@ -93,41 +80,40 @@ class ReporteActivity : AppCompatActivity() {
         }
     }
 
-    // onStop: dejamos de escuchar.
+    // Detiene la escucha activa de Firestore al ocultarse la pantalla
     override fun onStop() {
         super.onStop()
         escucha?.remove()
         escucha = null
     }
 
-    // PINTAR LOS DATOS DEL REPORTE:
+    // Rellena los campos informativos del reporte y ajusta la visibilidad de acciones según su estado
     private fun mostrar(r: ReporteAdmin) {
-        // motivo; estado ("Pendiente de revisar", "En revisión", "Descartado" o "Resuelto") y fecha;
+        // Muestra el motivo del reporte, su estado actual y la fecha de creación
         findViewById<TextView>(R.id.tvDetalleMotivo).text = r.textoMotivo
         findViewById<TextView>(R.id.tvDetalleEstado).text = "${Reportes.textoEstado(r.estado).let {
             if (r.abierto) it else if (r.estado == "descartado") "Descartado" else "Resuelto"
         }} · ${formatearHora(r.fecha)}"
 
-        // a quién y quién;
+        // Muestra los nombres del usuario reportado y de quien envió la denuncia
         findViewById<TextView>(R.id.tvDetalleReportado).text = "Reportado: ${r.reportadoNombre}"
         findViewById<TextView>(R.id.tvDetalleReportador).text = "Reporta: ${r.reportadorNombre.ifEmpty { "(sin nombre)" }}"
 
-        // el juego (oculto si no hay);
+        // Muestra el título del juego implicado o lo oculta si el reporte no está vinculado a ninguno
         findViewById<TextView>(R.id.tvDetalleJuego).apply {
             text = "Juego: ${r.juegoTitulo}"
             visibility = if (r.juegoTitulo.isEmpty()) View.GONE else View.VISIBLE
         }
 
-        // la descripción (o "Sin descripción").
+        // Muestra la descripción detallada del reporte o un texto por defecto si está vacía
         findViewById<TextView>(R.id.tvDetalleDescripcion).text =
             r.descripcion.ifEmpty { "Sin descripción" }
 
-        // "Ver la conversación" solo si hay chat; "Retirar el juego" solo si hay juego.
+        // Habilita los botones de ver conversación y retirar juego solo si existen sus identificadores
         findViewById<View>(R.id.btnVerChat).visibility = if (r.chatId.isEmpty()) View.GONE else View.VISIBLE
         findViewById<View>(R.id.btnRetirarJuego).visibility = if (r.juegoId.isEmpty()) View.GONE else View.VISIBLE
 
-        // Si el reporte está ABIERTO se ven los botones de decisión;
-        // si está CERRADO se ve la decisión tomada y la nota interna.
+        // Muestra los botones de resolución si sigue abierto o el resumen de la decisión si ya cerró
         findViewById<View>(R.id.layoutDecision).visibility = if (r.abierto) View.VISIBLE else View.GONE
         findViewById<TextView>(R.id.tvDecisionTomada).apply {
             visibility = if (r.abierto) View.GONE else View.VISIBLE
@@ -136,8 +122,7 @@ class ReporteActivity : AppCompatActivity() {
         }
     }
 
-    // VER LA CONVERSACIÓN: la leemos (Admin.leerChat) y la mostramos en un diálogo,
-    // con una línea en blanco entre mensajes ("\n\n").
+    // Recupera los mensajes del chat vinculado y los muestra dentro de un diálogo de lectura
     private fun verChat() {
         val r = reporte ?: return
         Admin.leerChat(r.chatId, { mensajes ->
@@ -149,11 +134,11 @@ class ReporteActivity : AppCompatActivity() {
         }, { e -> aviso("No se pudo leer el chat: ${e.message}") })
     }
 
-    // ESCRIBIR EL AVISO (para "aviso" y "juego_retirado"):
+    // Muestra un diálogo con texto editable para redactar el mensaje oficial que recibirá el usuario
     private fun pedirAviso(decision: String) {
         val r = reporte ?: return
 
-        // Un campo de texto ya rellenado con un mensaje de ejemplo que el admin puede cambiar.
+        // Prepara el campo de texto precargado con una plantilla editable según la medida elegida
         val campo = EditText(this).apply {
             setText(
                 if (decision == "aviso")
@@ -165,7 +150,7 @@ class ReporteActivity : AppCompatActivity() {
             setPadding(margen, margen / 2, margen, margen / 2)
         }
 
-        // Diálogo con el campo. Al confirmar, aplicamos la decisión con ese texto.
+        // Muestra el diálogo modal y aplica la resolución junto con el texto redactado al confirmar
         AlertDialog.Builder(this)
             .setTitle(if (decision == "aviso") "Aviso para ${r.reportadoNombre}" else "Retirar ${r.juegoTitulo}")
             .setMessage("Le llegará al usuario como un mensaje del equipo de RulaJuego en sus chats.")
@@ -177,7 +162,7 @@ class ReporteActivity : AppCompatActivity() {
             .show()
     }
 
-    // CONFIRMAR una decisión (descartar, suspender, expulsar) con "Cancelar / Confirmar".
+    // Muestra un diálogo de confirmación simple antes de ejecutar una sanción o descarte
     private fun confirmar(decision: String, mensaje: String) {
         AlertDialog.Builder(this)
             .setMessage(mensaje)
@@ -186,8 +171,7 @@ class ReporteActivity : AppCompatActivity() {
             .show()
     }
 
-    // APLICAR LA DECISIÓN: cogemos la nota interna y llamamos a Admin.resolver.
-    // Al terminar avisamos ("Hecho: ...") o mostramos el error.
+    // Recoge la nota interna del administrador y ejecuta la resolución del reporte en Firestore
     private fun aplicar(decision: String, textoAviso: String) {
         val r = reporte ?: return
         val nota = findViewById<EditText>(R.id.etNotaAdmin).text.toString().trim()
@@ -196,10 +180,10 @@ class ReporteActivity : AppCompatActivity() {
             alFallar = { e -> aviso("No se pudo aplicar: ${e.message}") })
     }
 
-    // Mensaje flotante (Toast).
+    // Muestra un mensaje flotante prolongado en pantalla
     private fun aviso(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
 
-    // EXTRA_ID = la clave para pasar el id del reporte al abrir esta pantalla.
+    // Define la clave del intent utilizada para recibir el identificador del reporte
     companion object {
         const val EXTRA_ID = "reporte_id"
     }

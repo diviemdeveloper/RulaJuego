@@ -1,16 +1,5 @@
-// ==========================================================================
-// ARCHIVO: MainActivity.kt
-// QUÉ ES: la PANTALLA DE INICIO y del CATÁLOGO. Es la primera que se abre al
-// pulsar el icono de la app (así lo dice el AndroidManifest.xml).
-// QUÉ SE VE: cabecera (logo, chats, ajustes, Invitado/avatar), buscador,
-// filtro de consolas, pestañas (Todos, Intercambio, Alquiler, Préstamo),
-// la lista de juegos y la barra inferior.
-// SU DISEÑO ESTÁ EN: res/layout/activity_main.xml
-// ==========================================================================
 package com.example.rulajuego
 
-// IMPORTS: herramientas de Android (Intent, colores, vistas, diálogos...)
-// y nuestras propias pantallas/clases a las que saltamos desde aquí.
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -30,234 +19,176 @@ import com.example.rulajuego.chat.ChatsListActivity
 import androidx.core.widget.addTextChangedListener
 import com.example.rulajuego.catalogo.ListaJuegos
 
-// "class MainActivity : AppCompatActivity()" = esta clase ES una pantalla de Android
-// (hereda todo lo que sabe hacer una pantalla: abrirse, cerrarse, mostrar vistas...).
 class MainActivity : AppCompatActivity() {
-    // VARIABLES DE LA PANTALLA ("var" = pueden cambiar de valor):
-    // consolaActual = qué consola se ha elegido en el filtro ("TODAS", "PLAYSTATION", "XBOX" o "NINTENDO").
+    // esto lo que hace es que consola se elige sale en todas siempre
     private var consolaActual = "TODAS"
 
-    // textoBusqueda = lo que el usuario ha escrito en el buscador (en minúsculas).
+    // textoBusqueda lo que el usuario ha escrito en el buscador
     private var textoBusqueda = ""
 
-    // listaJuegos = el objeto que se encarga de la lista de juegos (ver catalogo/ListaJuegos.kt).
-    // "lateinit" = se rellenará más tarde (en onCreate), pero nunca estará vacía cuando se use.
+    // listaJuegos el objeto que se encarga de la lista de juegos
+    // lateinit se rellenará más tarde pero nunca estará vacía cuando se use
     private lateinit var listaJuegos: ListaJuegos
 
-    // onCreate = se ejecuta UNA vez, cuando se crea la pantalla.
-    // Aquí conectamos el diseño y decimos qué hace cada botón.
-    // "override" = reescribimos una función que ya existe en AppCompatActivity.
+    // onCreate se ejecuta una sola vez cuando se crea la pantalla.
+    // Aquí conectamos el diseño y decimos qué hace cada botón
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Primero dejamos que Android haga su parte (obligatorio).
         super.onCreate(savedInstanceState)
-
-        // Conectamos este código con su diseño: res/layout/activity_main.xml.
         setContentView(R.layout.activity_main)
 
-        // LOGIN AL ABRIR LA APP:
-        // - savedInstanceState == null -> es la primera vez que se crea la pantalla
-        //   (no es un giro de pantalla ni una recreación).
-        // - !Sesion.estaLogueado(this) -> NO hay sesión ("!" significa "no").
-        // Si se cumplen las dos, abrimos el login encima. Al cerrarlo se vuelve aquí.
+        // Si es la primera carga y no hay sesión iniciada abre la pantalla de login
         if (savedInstanceState == null && !Sesion.estaLogueado(this)) {
             Sesion.abrirLogin(this)
         }
-
-        // Creamos la lista de juegos:
-        // - this = esta pantalla
-        // - rvJuegos = la lista (RecyclerView) del diseño
-        // - tvVacio = el texto que sale si no hay juegos
-        // - null = sin filtro de modalidad (se ven TODOS los juegos)
+        // Inicializa el listado de juegos conectando el RecyclerView y el texto de lista vacía sin filtros
         listaJuegos = ListaJuegos(this, findViewById(R.id.rvJuegos), findViewById(R.id.tvVacio), null)
 
-        // PESTAÑAS:
-        // findViewById busca una vista del diseño por su id; setOnClickListener dice qué hacer al pulsarla.
-        // "Todos" solo se marca a sí misma (ya estamos viendo todos los juegos).
+        // Cambia la categoría activa a Todos al pulsar su pestaña
         findViewById<TextView>(R.id.tabAll).setOnClickListener { cambiarCategoria(R.id.tabAll) }
 
-        // Al abrir la pantalla, marcamos "Todos" en turquesa.
+        // Selecciona por defecto la pestaña Todos al abrir la pantalla
         cambiarCategoria(R.id.tabAll)
 
-        // "Intercambio" abre su propia pantalla (IntercambioActivity).
+        // Abre la pantalla de Intercambio al pulsar su pestaña
         findViewById<TextView>(R.id.tabSwap).setOnClickListener {
             startActivity(Intent(this, IntercambioActivity::class.java))
         }
 
-        // "Alquiler" abre AlquilerActivity.
+        // Abre la pantalla de Alquiler al pulsar su pestaña
         findViewById<TextView>(R.id.tabRent).setOnClickListener {
             startActivity(Intent(this, AlquilerActivity::class.java))
         }
 
-        // "Préstamo" abre PrestamoActivity.
+        // Abre la pantalla de Préstamo al pulsar su pestaña
         findViewById<TextView>(R.id.tabLoan).setOnClickListener {
             startActivity(Intent(this, PrestamoActivity::class.java))
         }
 
-        // BUSCADOR EN TIEMPO REAL: este bloque se ejecuta CADA VEZ que cambia una letra.
+        // Filtra la lista de juegos en tiempo real según el texto escrito en el buscador
         findViewById<EditText>(R.id.etSearch).addTextChangedListener { texto ->
-            // Guardamos el texto sin espacios a los lados (trim) y en minúsculas (lowercase),
-            // para que "HALO" y "halo" encuentren lo mismo.
             textoBusqueda = texto.toString().trim().lowercase()
-
-            // Y volvemos a filtrar la lista.
             filtrarJuegos()
         }
 
-        // BOTONES DE LA CABECERA:
-        // Botón de mensajes -> abre la lista de chats.
+        // Abre la lista de chats al pulsar el botón de mensajes
         findViewById<ImageButton>(R.id.btnChat).setOnClickListener {
             startActivity(Intent(this, ChatsListActivity::class.java))
         }
 
-        // Botón de engranaje -> abre Ajustes.
+        // Abre la pantalla de ajustes al pulsar el botón de engranaje
         findViewById<ImageButton>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, AjustesActivity::class.java))
         }
 
-        // Botón dorado "Invitado" -> abre el login.
+        // Abre el inicio de sesión al pulsar el botón Invitado
         findViewById<TextView>(R.id.btnGuest).setOnClickListener {
             Sesion.abrirLogin(this)
         }
 
-        // Al tocar el avatar (cuando hay sesión) sale un diálogo para cerrar sesión.
+        // Muestra un diálogo de confirmación para cerrar sesión al pulsar el avatar del usuario
         findViewById<TextView>(R.id.tvUserAvatar).setOnClickListener {
-            // AlertDialog.Builder = el "constructor" de una ventanita de diálogo.
-            // setTitle = título; setMessage = texto; setPositiveButton/NegativeButton = botones; show() = mostrarla.
-            // "${...}" mete el valor de una variable dentro de un texto.
             AlertDialog.Builder(this)
                 .setTitle("Sesión de ${Sesion.nombreUsuario(this)}")
                 .setMessage("¿Quieres cerrar sesión?")
-
-                // Si pulsa "Cerrar sesión": cerramos la sesión y repintamos la cabecera (vuelve "Invitado").
-                // "_, _" = dos datos que nos da Android y que no necesitamos.
                 .setPositiveButton("Cerrar sesión") { _, _ ->
                     Sesion.cerrarSesion(this)
                     actualizarCabecera()
                 }
-
-                // "Cancelar" con null = solo cierra el diálogo.
                 .setNegativeButton("Cancelar", null)
                 .show()
         }
 
-        // DESPLEGABLE DE CONSOLAS ("Consolas ⌄"):
-        // Primero guardamos el botón en una variable para usarlo varias veces.
+        // Obtiene la referencia del botón desplegable de consolas
         val btnConsoles = findViewById<TextView>(R.id.btnConsoles)
 
-        // Al pulsarlo creamos y mostramos un menú flotante.
+        // Muestra un menú desplegable para filtrar los juegos por consola al pulsar el botón
         btnConsoles.setOnClickListener { vista ->
-            // Las opciones del menú, en orden.
+            // Define las opciones de consolas disponibles en el menú
             val opciones = listOf("Todas", "PlayStation", "Xbox", "Nintendo")
 
-            // ListPopupWindow = una lista flotante que aparece pegada a un botón.
-            // anchorView = a qué botón se pega; width = ancho; verticalOffset = separación hacia abajo.
+            // Configura la ventana flotante del menú anclada al botón
             val popupConsolas = ListPopupWindow(this)
             popupConsolas.anchorView = vista
             popupConsolas.width = 420
             popupConsolas.verticalOffset = 12
 
-            // Creamos por código un fondo oscuro con esquinas redondeadas para el menú.
-            // "apply { }" = configurar el objeto recién creado.
+            // Crea un fondo oscuro con esquinas redondeadas para el menú
             val fondoMenu = GradientDrawable().apply {
                 setColor(ContextCompat.getColor(this@MainActivity, R.color.rula_superficie_oscuro))
                 cornerRadius = 32f
             }
 
-            // Ponemos ese fondo al menú.
+            // Asigna el fondo personalizado al menú flotante
             popupConsolas.setBackgroundDrawable(fondoMenu)
 
-            // El "adaptador" dice cómo se pinta cada fila del menú.
-            // ArrayAdapter ya sabe pintar textos; con "object :" creamos uno a medida
-            // para cambiar el color y la negrita de la opción elegida.
-            // android.R.layout.simple_list_item_1 = diseño de fila sencillo que trae Android.
+            // Configura el adaptador que personaliza el estilo de cada opción de la lista
             val adaptador = object : ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, opciones) {
-                // getView = se llama para pintar cada fila ("position" = número de fila, empezando en 0).
                 override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                    // Pedimos la fila normal y la tratamos como TextView ("as" = convertir de tipo).
                     val fila = super.getView(position, convertView, parent) as TextView
                     val textoOpcion = opciones[position]
-
-                    // ¿Es esta la consola elegida ahora? (comparamos en mayúsculas).
                     val estaSeleccionada = consolaActual == textoOpcion.uppercase()
 
-                    // Tamaño de letra 14 y márgenes interiores (izquierda, arriba, derecha, abajo).
                     fila.textSize = 14f
                     fila.setPadding(36, 24, 36, 24)
-
-                    // Color: turquesa si es la elegida; claro si no.
                     fila.setTextColor(
                         ContextCompat.getColor(
                             this@MainActivity,
                             if (estaSeleccionada) R.color.rula_turquesa else R.color.rula_fondo_claro
                         )
                     )
-
-                    // Negrita si es la elegida; normal si no.
                     fila.setTypeface(null, if (estaSeleccionada) Typeface.BOLD else Typeface.NORMAL)
 
-                    // Devolvemos la fila ya pintada.
                     return fila
                 }
             }
 
-            // Le damos el adaptador al menú.
+            // Asocia el adaptador al menú desplegable
             popupConsolas.setAdapter(adaptador)
 
-            // Qué pasa al tocar una opción ("position" = cuál se ha tocado).
+            // Actualiza la consola seleccionada, filtra la lista y cierra el menú al elegir una opción
             popupConsolas.setOnItemClickListener { _, _, position, _ ->
-                // 1) Sacamos el texto de la opción tocada.
                 val seleccion = opciones[position]
-
-                // 2) La guardamos en mayúsculas.
                 consolaActual = seleccion.uppercase()
-
-                // 3) Cambiamos el texto del botón ("PlayStation ⌄"...).
                 btnConsoles.text = if (seleccion == "Todas") "Consolas ⌄" else "$seleccion ⌄"
-
-                // 4) Filtramos la lista y 5) cerramos el menú.
                 filtrarJuegos()
                 popupConsolas.dismiss()
             }
 
-            // Mostramos el menú.
+            // Muestra el menú flotante en pantalla
             popupConsolas.show()
         }
 
-        // BARRA INFERIOR: todo lo hace Navegacion.kt.
-        // Le decimos que estamos en la pestaña "Explorar".
+        // Configura la barra de navegación inferior marcando la pestaña Explorar como activa
         Navegacion.configurar(this, R.id.navExplore)
     }
 
-    // onResume = se ejecuta CADA VEZ que esta pantalla vuelve a verse
-    // (al abrirla y al volver de otra pantalla, por ejemplo del login).
+    // Ejecuta las comprobaciones necesarias cada vez que la pantalla vuelve a primer plano
     override fun onResume() {
         super.onResume()
 
-        // Repintamos "Invitado" o el avatar, por si acabamos de iniciar o cerrar sesión.
+        // Actualiza la cabecera segun el estado actual de la sesión del usuario
         actualizarCabecera()
 
-        // Comprobamos si la cuenta está suspendida/expulsada y si ha aceptado los términos.
-        // (ver seguridad/EstadoCuenta.kt)
+        // Verifica si la cuenta está activa y si el usuario ha aceptado los términos legales
         com.example.rulajuego.seguridad.EstadoCuenta.comprobar(this)
     }
 
-    // Muestra el botón "Invitado" o el avatar según haya sesión o no.
+    // Muestra el botón Invitado o el avatar del usuario según si hay sesión iniciada
     private fun actualizarCabecera() {
-        // Si hay sesión cogemos el nombre; si no, texto vacío.
+        // Obtiene el nombre del usuario si tiene sesión iniciada o cadena vacía si no
         val nombreUsuario = if (Sesion.estaLogueado(this)) Sesion.nombreUsuario(this) else ""
 
-        // Buscamos las dos vistas de la cabecera.
+        // Obtiene las referencias del botón Invitado y del avatar en la cabecera
         val btnGuest = findViewById<TextView>(R.id.btnGuest)
         val tvUserAvatar = findViewById<TextView>(R.id.tvUserAvatar)
 
-        // CON SESIÓN: ocultamos "Invitado" (GONE = oculto y sin ocupar sitio),
-        // mostramos el avatar (VISIBLE) y lo pintamos con la foto o la inicial.
+        // Si hay sesión activa oculta el botón Invitado y muestra el avatar del usuario
         if (nombreUsuario.isNotEmpty()) {
             btnGuest.visibility = View.GONE
             tvUserAvatar.visibility = View.VISIBLE
             Sesion.ponerAvatar(tvUserAvatar)
 
-        // SIN SESIÓN: al revés.
+            // Si no hay sesión activa muestra el botón Invitado y oculta el avatar
         } else {
             btnGuest.visibility = View.VISIBLE
             tvUserAvatar.visibility = View.GONE
@@ -265,19 +196,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Pinta la pestaña pulsada en turquesa y las demás en oscuro.
+
+    // Actualiza el estilo visual de las pestañas de categoría y filtra la lista de juegos
     private fun cambiarCategoria(idPestanaPulsada: Int) {
-        // Los ids de las 4 pestañas.
+        // Define la lista con los identificadores de las cuatro pestañas de categoría
         val listaPestanas = listOf(R.id.tabAll, R.id.tabSwap, R.id.tabRent, R.id.tabLoan)
 
-        // Recorremos las 4 pestañas una a una.
+        // Recorre cada pestaña para aplicarle el estilo seleccionado o inactivo
         for (id in listaPestanas) {
             findViewById<TextView>(id).apply {
-                // La pulsada: fondo turquesa (res/drawable/borde_redondo_turquesa.xml) y texto claro.
+                // Si es la pestaña pulsada le aplica fondo turquesa y texto claro
                 if (id == idPestanaPulsada) {
                     setBackgroundResource(R.drawable.borde_redondo_turquesa)
                     setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rula_fondo_claro))
 
-                // Las demás: fondo oscuro y texto gris.
+                    // Si no es la pestaña pulsada le aplica fondo oscuro y texto gris
                 } else {
                     setBackgroundResource(R.drawable.borde_redondo_oscuro)
                     setTextColor(ContextCompat.getColor(this@MainActivity, R.color.rula_gris_mando))
@@ -285,24 +218,23 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Al final, refrescamos la lista.
+        // Actualiza el listado de juegos según la nueva categoría activa
         filtrarJuegos()
     }
 
-    // onStart = la pantalla empieza a verse: EMPEZAMOS a escuchar los juegos de Firestore
-    // (se actualizan solos si alguien publica o borra un juego).
+    // Inicia la escucha en tiempo real de los juegos en Firestore al hacerse visible la pantalla
     override fun onStart() {
         super.onStart()
         listaJuegos.empezar()
     }
 
-    // onStop = la pantalla deja de verse: DEJAMOS de escuchar, para no gastar datos ni batería.
+    // Detiene la escucha de datos en tiempo real al ocultarse la pantalla para ahorrar recursos
     override fun onStop() {
         super.onStop()
         listaJuegos.parar()
     }
 
-    // Pasa a la lista la consola elegida y el texto buscado para que se filtre.
+    // Filtra la lista de juegos aplicando la consola seleccionada y el texto de búsqueda actual
     private fun filtrarJuegos() {
         listaJuegos.filtrar(consolaActual, textoBusqueda)
     }

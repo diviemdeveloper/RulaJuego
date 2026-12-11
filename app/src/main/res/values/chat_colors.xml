@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- RECURSO: values/chat_colors.xml -->
-<!-- QUÉ ES: los colores de las pantallas de chat (empiezan por rj_). -->
-<!-- Casi todos son ALIAS de la paleta oficial (colors.xml): así el chat, que se hizo -->
-<!-- por separado, tiene los mismos colores que el resto sin tocar sus diseños. -->
-<!-- ========================================================================== -->
 <resources>
-
-    <!-- Fondo, superficie, texto, texto apagado, turquesa, turquesa oscuro y dorado: -->
-    <!-- apuntan a los colores rula_ equivalentes. -->
     <color name="rj_bg">@color/rula_fondo_oscuro</color>
     <color name="rj_surface">@color/rula_superficie_oscuro</color>
     <color name="rj_text">@color/rula_fondo_claro</color>
@@ -16,12 +7,7 @@
     <color name="rj_teal">@color/rula_turquesa</color>
     <color name="rj_teal_dark">@color/rula_turquesa_oscuro</color>
     <color name="rj_gold">@color/rula_dorado</color>
-
-    <!-- COLORES PROPIOS DEL CHAT (no existen en la paleta): -->
-    <!-- fondo del campo de escribir, -->
     <color name="rj_input">#362A26</color>
-    <!-- verde del subtítulo y de "Reservado", -->
     <color name="rj_green">#6EE7B7</color>
-    <!-- borde dorado translúcido de burbujas y tarjetas. -->
     <color name="rj_border">#29E8B84B</color>
 </resources>

@@ -1,29 +1,19 @@
-// ==========================================================================
-// ARCHIVO: seguridad/Reportes.kt
-// QUÉ ES: todo lo de REPORTAR a un usuario (colección "reportes" de Firestore):
-//   - OrigenReporte: desde dónde se reporta (un juego o un chat)
-//   - Reporte: un reporte en versión resumida, para "Mis reportes"
-//   - Reportes: los motivos y las funciones para crear y leer reportes
-// Los reportes los revisa un administrador en el panel de administración.
-// ==========================================================================
 package com.example.rulajuego.seguridad
 
-// IMPORTS: Sesion, Firestore y fechas.
 import com.example.rulajuego.Sesion
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import java.util.Date
 
-// DESDE DÓNDE SE REPORTA: el juego (id y título) y/o el chat.
-// Todos valen "" por defecto. El chatId permite al administrador leer esa conversación.
+// Representa el contexto desde el que se realiza un reporte ya sea un juego o un chat
 data class OrigenReporte(
     val juegoId: String = "",
     val juegoTitulo: String = "",
     val chatId: String = ""
 )
 
-// UN REPORTE RESUMIDO para "Mis reportes": a quién, por qué motivo, en qué estado y cuándo.
+// Representa la información resumida de un reporte para mostrar en el historial del usuario
 data class Reporte(
     val id: String,
     val reportadoNombre: String,
@@ -32,11 +22,9 @@ data class Reporte(
     val fecha: Date?
 )
 
-// "object" = solo hay uno en toda la app.
+// Gestiona los motivos, la creación y la consulta en tiempo real de reportes en Firestore
 object Reportes {
-    // LOS MOTIVOS: clave que se guarda en Firestore -> texto que ve el usuario.
-    // linkedMapOf conserva el orden en que se escriben (así salen en este orden en el formulario).
-    // Las mismas claves están en firestore.rules: cualquier otra se rechaza.
+    // Define el mapa ordenado de claves internas y textos visibles para los motivos de reporte
     val MOTIVOS = linkedMapOf(
         "estafa" to "Estafa o intento de fraude",
         "no_devuelto" to "No devolvió el juego",
@@ -48,41 +36,38 @@ object Reportes {
         "otro" to "Otro motivo"
     )
 
-    // QUÉ VE QUIEN REPORTÓ: "Pendiente de revisar", "En revisión" o, si ya está cerrado,
-    // solo "Revisado" (no se le dice qué sanción se puso).
+    // Traduce el estado interno del reporte al texto comprensible para el usuario
     fun textoEstado(estado: String) = when (estado) {
         "pendiente" -> "Pendiente de revisar"
         "en_revision" -> "En revisión"
         else -> "Revisado"
     }
 
-    // ¿El reporte sigue abierto? (pendiente o en revisión)
+    // Indica si el reporte sigue activo pendiente de resolución por un administrador
     fun abierto(estado: String) = estado == "pendiente" || estado == "en_revision"
 
-    // Atajo para la colección "reportes".
+    // Devuelve la referencia a la colección de reportes en Firestore
     private val reportes get() = FirebaseFirestore.getInstance().collection("reportes")
 
-    // CREAR UN REPORTE.
+    // Valida que no exista un reporte abierto duplicado y guarda uno nuevo en Firestore
     fun crear(
         reportadoId: String, reportadoNombre: String, motivo: String, descripcion: String,
         origen: OrigenReporte, alTerminar: () -> Unit, alFallar: (String) -> Unit
     ) {
-        // Hace falta sesión.
+        // Verifica que exista una sesión iniciada antes de continuar
         val miUid = Sesion.uid() ?: return alFallar("Inicia sesión para reportar")
 
-        // EL ID DEL REPORTE es "miUid_uidDelReportado": así solo puede haber UN reporte
-        // por cada pareja (yo -> él). Evita que alguien llene el panel de reportes repetidos.
+        // Construye el identificador único combinando el usuario que reporta y el reportado
         val doc = reportes.document("${miUid}_$reportadoId")
 
-        // 1) Leemos si ya existe ese reporte.
+        // Comprueba si ya existe un reporte previo entre ambos usuarios
         doc.get().addOnSuccessListener { actual ->
-            // Si existe y sigue abierto, no dejamos repetirlo.
+            // Impide enviar un nuevo reporte si el anterior todavía sigue abierto
             if (actual.exists() && abierto(actual.getString("estado") ?: "")) {
                 return@addOnSuccessListener alFallar("Ya tienes un reporte abierto sobre $reportadoNombre. Lo revisaremos pronto.")
             }
 
-            // 2) Preparamos los datos: quién, a quién, motivo, descripción, origen,
-            // estado "pendiente" y la fecha del servidor.
+            // Prepara el mapa de datos del reporte con estado pendiente y fecha del servidor
             val datos = hashMapOf<String, Any>(
                 "reportadorId" to miUid,
                 "reportadoId" to reportadoId,
@@ -96,24 +81,22 @@ object Reportes {
                 "fecha" to FieldValue.serverTimestamp()
             )
 
-            // 3) Leemos mi nombre (para que el administrador sepa quién reporta)...
+            // Obtiene el nombre del usuario que reporta y guarda el documento en Firestore
             FirebaseFirestore.getInstance().collection("usuarios").document(miUid).get()
                 .addOnCompleteListener { usuario ->
                     datos["reportadorNombre"] = usuario.result?.getString("username") ?: ""
 
-                    // ...y guardamos el reporte. Si había uno antiguo ya cerrado, se sustituye
-                    // (las reglas solo lo permiten si el anterior está resuelto o descartado).
+                    // Guarda o sobrescribe el documento del reporte en la base de datos
                     doc.set(datos)
                         .addOnSuccessListener { alTerminar() }
                         .addOnFailureListener { e -> alFallar("No se pudo enviar el reporte: ${e.message}") }
                 }
 
-        // Si algo falla, avisamos con el motivo.
+            // Notifica el error si falla la consulta inicial del reporte
         }.addOnFailureListener { e -> alFallar("No se pudo enviar el reporte: ${e.message}") }
     }
 
-    // LEER MIS REPORTES (los que yo he enviado), del más nuevo al más antiguo.
-    // Devuelve null si no hay sesión.
+    // Escucha en tiempo real los reportes enviados por el usuario actual ordenados por fecha
     fun escucharMios(alCambiar: (List<Reporte>) -> Unit): ListenerRegistration? {
         val miUid = Sesion.uid() ?: return null
         return reportes.whereEqualTo("reportadorId", miUid).addSnapshotListener { resultado, _ ->

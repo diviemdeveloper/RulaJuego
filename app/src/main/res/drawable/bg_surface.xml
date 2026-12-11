@@ -1,17 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: bg_surface.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Superficie oscura con borde y esquinas redondeadas. -->
-<!-- SE USA EN: la tarjeta del juego en el chat, las filas de la lista de chats y el estado vacío. -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Fondo oscuro sólido con borde fino y esquinas redondeadas -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Relleno de un solo color: @color/rj_surface. -->
     <solid android:color="@color/rj_surface" />
-
-    <!-- Esquinas redondeadas con radio 16dp. -->
     <corners android:radius="16dp" />
-
-    <!-- Borde de 1dp de grosor y color @color/rj_border. -->
     <stroke android:width="1dp" android:color="@color/rj_border" />
 </shape>

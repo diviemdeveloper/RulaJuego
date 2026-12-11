@@ -1,18 +1,5 @@
-// ==========================================================================
-// ARCHIVO: FichaTecnicaActivity.kt
-// QUÉ ES: la FICHA de un juego ("Detalle y Envío"). Se abre al tocar un juego del catálogo.
-// QUÉ HACE:
-//   - muestra los datos del juego (foto, título, consola, estado, dueño, precio...)
-//   - botón "Chat / Reservar" para hablar con el dueño
-//   - botón ⋮ para bloquear o reportar al dueño
-//   - formulario de envío por paquetería (empresa, fecha, dirección, días, seguro)
-//   - si el juego es TUYO, los botones cambian a "Editar juego" y "Borrar juego"
-// SU DISEÑO ESTÁ EN: res/layout/activity_fichatecnica.xml
-// ==========================================================================
 package com.example.rulajuego
 
-// IMPORTS: herramientas de Android (calendario, desplegables, barra de días, casillas...),
-// de Firebase y nuestras clases (chat, envíos, bloqueos, reportes...).
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
@@ -47,44 +34,40 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Calendar
 import java.util.Locale
 
-// Esta clase es una pantalla (hereda de AppCompatActivity).
+// Pantalla que muestra los detalles de un juego y permite chatear o solicitar su envío
 class FichaTecnicaActivity : AppCompatActivity() {
-    // VARIABLES DE LA PANTALLA:
-    // precioPorDia = euros por día. En préstamo e intercambio se pone a 0 (solo se paga el seguro).
+    // Almacena el precio por día del juego en euros
     private var precioPorDia = 2.50
 
-    // juegoId = el identificador del juego en Firestore ("String?" = puede ser null).
+    // Almacena el identificador único del juego en Firestore
     private var juegoId: String? = null
 
-    // duenoId = el uid del dueño del juego.
+    // Almacena el identificador del usuario propietario del juego
     private var duenoId = ""
 
-    // reservadoPor = uid de quien lo tiene reservado (null si nadie).
+    // Almacena el identificador del usuario que tiene reservado el juego si existe
     private var reservadoPor: String? = null
 
-    // disponible = si el juego se puede pedir (false si ya está prestado/alquilado).
+    // Indica si el juego está disponible para ser solicitado
     private var disponible = true
 
-    // fechaRecogida = la fecha elegida en el calendario (null hasta que se elige).
+    // Almacena la fecha seleccionada en el calendario para la recogida
     private var fechaRecogida: String? = null
 
-    // seguroSeleccionado = si se ha marcado el seguro anti-rotura.
+    // Indica si el usuario ha marcado la casilla de seguro anti-rotura
     private var seguroSeleccionado = false
 
-    // diasAlquiler = cuántos días se pide el juego (mínimo 1).
+    // Almacena la duración en días seleccionada para el alquiler o préstamo
     private var diasAlquiler = 1
 
-    // onCreate = se ejecuta una vez al crear la pantalla.
+    // Inicializa la pantalla de ficha técnica y configura sus vistas y eventos
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Conectamos con el diseño activity_fichatecnica.xml.
+        // Carga el diseño visual de la ficha técnica
         setContentView(R.layout.activity_fichatecnica)
 
-        // BLOQUE 1: RECIBIR LOS DATOS DEL JUEGO.
-        // La lista del catálogo (catalogo/ListaJuegos.kt -> abrirFicha) nos manda los datos
-        // pegados a la orden de abrir esta pantalla: son los "extras" del intent.
-        // getStringExtra("CLAVE") los lee; "?: """ pone texto vacío si faltara alguno.
+        // Recupera los datos del juego enviados desde el catálogo a través del intent
         val titulo = intent.getStringExtra("TITULO") ?: ""
         val plataforma = intent.getStringExtra("PLATAFORMA") ?: ""
         val tipo = intent.getStringExtra("TIPO") ?: ""
@@ -94,27 +77,25 @@ class FichaTecnicaActivity : AppCompatActivity() {
         juegoId = intent.getStringExtra("JUEGO_ID")
         duenoId = intent.getStringExtra("DUENO_ID") ?: ""
 
-        // El precio llega como número decimal (Double); si faltara, 0.
+        // Recupera el precio diario, la carátula y la descripción del intent
         val precioRecibido = intent.getDoubleExtra("PRECIO_DIA", 0.0)
         val caratula = intent.getStringExtra("CARATULA") ?: ""
         val descripcion = intent.getStringExtra("DESCRIPCION") ?: ""
 
-        // BLOQUE 2: RELLENAR LA FICHA CON ESOS DATOS.
-        // "$variable" dentro de un texto mete su valor. Ejemplo: "PS5 • Alquiler".
+        // Asigna los textos de cabecera y plataforma en la interfaz
         findViewById<TextView>(R.id.tvSubtituloHeader).text = "$plataforma • $tipo"
         findViewById<TextView>(R.id.tvPlataformaBadge).text = plataforma
 
-        // ¿Es préstamo? (con o sin tilde, sin importar mayúsculas). "||" significa "o".
+        // Comprueba si la modalidad del juego es préstamo
         val esPrestamo = tipo.equals("Préstamo", ignoreCase = true) || tipo.equals("Prestamo", ignoreCase = true)
 
-        // ¿Es intercambio?
+        // Comprueba si la modalidad del juego es intercambio
         val esIntercambio = tipo.equals("Intercambio", ignoreCase = true)
 
-        // Préstamo e intercambio no cobran por día.
+        // Establece el precio diario a cero si la operación es préstamo o intercambio
         if (esPrestamo || esIntercambio) precioPorDia = 0.0
 
-        // Etiqueta del tipo, con los mismos colores que en el catálogo:
-        // préstamo -> letra dorada; intercambio -> fondo naranja; alquiler -> se queda turquesa.
+        // Aplica el texto y el color correspondiente a la etiqueta del tipo de operación
         findViewById<TextView>(R.id.tvTipoOperacion).apply {
             text = tipo
             when {
@@ -123,32 +104,26 @@ class FichaTecnicaActivity : AppCompatActivity() {
             }
         }
 
-        // Valoración, título, estado + dueño y "Hablar con ...".
+        // Rellena los campos de valoración, título, estado y contacto con el dueño
         findViewById<TextView>(R.id.tvValoracion).text = valoracion
         findViewById<TextView>(R.id.tvTituloJuego).text = titulo
         findViewById<TextView>(R.id.tvEstadoJuego).text = "$estado • Dueño: $dueno"
         findViewById<TextView>(R.id.tvHablarCon).text = "Hablar con $dueno"
 
-        // La tarjeta de descripción solo se ve si el juego tiene descripción.
-        // isBlank() = está vacía o solo tiene espacios.
+        // Muestra la descripción del juego únicamente si contiene texto
         findViewById<TextView>(R.id.tvDescripcion).apply {
             text = descripcion.trim()
             visibility = if (descripcion.isBlank()) View.GONE else View.VISIBLE
         }
 
-        // BLOQUE 3: LA IMAGEN Y LOS DATOS QUE CAMBIAN.
+        // Obtiene las referencias de la imagen del juego y la etiqueta de precio diario
         val imgJuego = findViewById<ImageView>(R.id.imgJuego)
         val tvPrecioDia = findViewById<TextView>(R.id.tvPrecioDia)
 
-        // Primero ponemos la carátula de ejemplo o, si no tiene, el logo de la app.
+        // Carga inicialmente la imagen de carátula local por defecto
         imgJuego.setImageResource(Juego.caratulaRes(caratula))
 
-        // Si tenemos el id del juego, leemos su documento en Firestore UNA vez para saber:
-        // - si tiene foto propia (y la ponemos en vez de la carátula)
-        // - quién lo tiene reservado y si está disponible
-        // - quién es el dueño (por si no nos llegó)
-        // y después actualizamos los botones.
-        // "?.let { id -> ... }" = solo si no es null, y dentro lo llamamos "id".
+        // Consulta en Firestore la foto real, el estado de reserva y el dueño del juego
         intent.getStringExtra("JUEGO_ID")?.let { id ->
             FirebaseFirestore.getInstance().collection("juegos").document(id).get()
                 .addOnSuccessListener { doc ->
@@ -161,26 +136,25 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 }
         }
 
-        // Texto del precio según el tipo:
+        // Configura el texto y visibilidad del precio según la modalidad de operación
         when {
-            // Intercambio: pone "Cambio" en naranja.
+            // Muestra la palabra Cambio en naranja si es un intercambio
             esIntercambio -> {
                 tvPrecioDia.text = "Cambio"
                 tvPrecioDia.setTextColor(ContextCompat.getColor(this, R.color.rula_naranja))
             }
 
-            // Préstamo: es gratis, se oculta el precio.
+            // Oculta el indicador de precio si es un préstamo gratuito
             esPrestamo -> tvPrecioDia.visibility = View.GONE
 
-            // Alquiler: el precio real con formato español, por ejemplo "2,50€/día".
-            // "%.2f" = número con 2 decimales.
+            // Formatea y muestra el precio por día en euros si es un alquiler
             else -> {
                 precioPorDia = precioRecibido
                 tvPrecioDia.text = String.format(Locale("es", "ES"), "%.2f€/día", precioPorDia)
             }
         }
 
-        // BLOQUE 4: BUSCAMOS LOS BOTONES Y LOS CAMPOS DEL FORMULARIO DE ENVÍO.
+        // Obtiene las referencias de los botones de acción y campos del formulario de envío
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
         val btnRegistrarme = findViewById<TextView>(R.id.btnRegistrarme)
         val btnChatReservar = findViewById<TextView>(R.id.btnChatReservar)
@@ -195,13 +169,12 @@ class FichaTecnicaActivity : AppCompatActivity() {
         val cbSeguroAntiRotura = findViewById<CheckBox>(R.id.cbSeguroAntiRotura)
         val tvPrecioTotal = findViewById<TextView>(R.id.tvPrecioTotal)
 
-        // BLOQUE 5: DESPLEGABLE (Spinner) DE EMPRESAS DE ENVÍO.
+        // Define el listado de empresas de mensajería disponibles
         val empresas = arrayOf("Correos Express", "SEUR", "MRW", "GLS", "InPost")
 
-        // El adaptador dice cómo se pinta cada opción. Lo personalizamos para que
-        // el texto se vea claro sobre el fondo oscuro de la app.
+        // Crea el adaptador personalizado para estilizar las opciones del selector de empresa
         val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, empresas) {
-            // getView = la opción elegida, la que se ve con el desplegable cerrado: texto claro y tamaño 13.
+            // Estiliza el texto de la opción seleccionada en el selector cerrado
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val tv = super.getView(position, convertView, parent) as TextView
                 tv.setTextColor(ContextCompat.getColor(this@FichaTecnicaActivity, R.color.rula_fondo_claro))
@@ -209,7 +182,7 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 return tv
             }
 
-            // getDropDownView = cada fila de la lista abierta: fondo oscuro, texto claro y márgenes.
+            // Estiliza cada fila de la lista desplegable abierta
             override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val tv = super.getDropDownView(position, convertView, parent) as TextView
                 tv.setBackgroundColor(ContextCompat.getColor(this@FichaTecnicaActivity, R.color.rula_superficie_oscuro))
@@ -219,47 +192,46 @@ class FichaTecnicaActivity : AppCompatActivity() {
             }
         }
 
-        // Le damos el adaptador al desplegable.
+        // Asigna el adaptador al selector de empresas de envío
         spinnerEmpresa.adapter = adapter
 
-        // La dirección de entrega empieza rellena con la del perfil (guardada en el móvil al iniciar sesión).
+        // Rellena por defecto el campo de dirección con la guardada en las preferencias del usuario
         etDireccionEntrega.setText(getSharedPreferences(Sesion.PREFS, Context.MODE_PRIVATE).getString("address", ""))
 
-        // Texto inicial de la fecha.
+        // Establece el texto inicial del selector de fecha
         tvFechaRecogida.text = "Elegir fecha"
 
-        // BLOQUE 6: CALENDARIO PARA LA FECHA DE RECOGIDA.
+        // Abre el diálogo de calendario para elegir la fecha de recogida a partir de hoy
         layoutFechaRecogida.setOnClickListener {
-            // Cogemos la fecha de hoy (año, mes y día) para que el calendario empiece en hoy.
+            // Obtiene la fecha actual del sistema como punto de partida
             val calendario = Calendar.getInstance()
             val anio = calendario.get(Calendar.YEAR)
             val mes = calendario.get(Calendar.MONTH)
             val dia = calendario.get(Calendar.DAY_OF_MONTH)
 
-            // Abrimos el calendario. Cuando el usuario elige un día:
+            // Muestra el selector de fecha y formatea el día elegido
             DatePickerDialog(this, { _, year, month, dayOfMonth ->
-                // lo formateamos como dd/MM/aaaa ("%02d" = número con 2 cifras, por ejemplo 05).
-                // "month + 1" porque Android cuenta los meses desde 0 (enero = 0).
+                // Formatea la fecha seleccionada en formato día, mes y año
                 val fechaFormateada = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year)
 
-                // Lo mostramos y lo guardamos.
+                // Muestra y guarda la fecha elegida por el usuario
                 tvFechaRecogida.text = fechaFormateada
                 fechaRecogida = fechaFormateada
             }, anio, mes, dia).apply {
-                // minDate = no se pueden elegir días anteriores a hoy.
+                // Impide seleccionar fechas anteriores al día actual
                 datePicker.minDate = calendario.timeInMillis
             }.show()
         }
 
-        // BLOQUE 7: BARRA DE DURACIÓN (SeekBar). Empieza en 1 día.
+        // Inicializa la barra deslizante de duración en un día
         seekBarDuracion.progress = 1
         tvDuracionDias.text = "1 día"
 
-        // Escuchamos cuando el usuario mueve la barra.
+        // Actualiza los días seleccionados y el precio total al deslizar la barra de duración
         seekBarDuracion.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            // Se llama cada vez que cambia el valor ("progress" = el número de días).
+            // Ajusta el valor mínimo a un día y recalcula el importe total
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                // Si llega a 0, la devolvemos a 1 (mínimo un día).
+                // Fuerza un mínimo de un día si el deslizador llega a cero
                 if (progress < 1) {
                     seekBar?.progress = 1
                     diasAlquiler = 1
@@ -267,110 +239,108 @@ class FichaTecnicaActivity : AppCompatActivity() {
                     diasAlquiler = progress
                 }
 
-                // Texto "1 día" o "N días" y recalculamos el total.
+                // Actualiza la etiqueta de duración y recalcula el precio total
                 tvDuracionDias.text = if (diasAlquiler == 1) "1 día" else "$diasAlquiler días"
                 actualizarPrecioTotal(tvPrecioTotal)
             }
 
-            // Estas dos funciones son obligatorias pero no las necesitamos (vacías).
+            // Métodos vacíos requeridos por la interfaz del deslizador
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // BLOQUE 8: CASILLA DEL SEGURO (+1,50 €). Al marcarla o desmarcarla, recalculamos el total.
+        // Actualiza el estado del seguro anti-rotura y recalcula el precio total al marcar la casilla
         cbSeguroAntiRotura.setOnCheckedChangeListener { _, isChecked ->
             seguroSeleccionado = isChecked
 
-            // Calculamos el total al abrir la pantalla.
+            // Recalcula el importe total tras cambiar el estado del seguro
             actualizarPrecioTotal(tvPrecioTotal)
         }
 
+        // Calcula y muestra el importe total inicial al cargar la pantalla
         actualizarPrecioTotal(tvPrecioTotal)
 
-        // BLOQUE 9: ACCIONES DE LOS BOTONES.
-        // Flecha de volver: cierra la ficha.
+        // Cierra la pantalla actual al pulsar la flecha de retroceso
         btnBack.setOnClickListener {
             finish()
         }
 
-        // "Registrarme" (banner Modo Gratis): abre el login.
+        // Abre la pantalla de inicio de sesión al pulsar el botón Registrarme
         btnRegistrarme.setOnClickListener {
             Sesion.abrirLogin(this)
         }
 
-        // Botón ⋮ junto al dueño: bloquear, desbloquear o reportar (ver seguridad/OpcionesUsuario.kt).
-        // Hace falta sesión. Le pasamos el juego como "origen" del reporte.
+        // Abre el menú de opciones para bloquear o reportar al propietario del juego
         findViewById<TextView>(R.id.btnOpcionesDueno).setOnClickListener {
             if (!requiereSesion("bloquear o reportar usuarios")) return@setOnClickListener
             OpcionesUsuario.mostrar(this, duenoId, dueno, OrigenReporte(juegoId = juegoId ?: "", juegoTitulo = titulo))
         }
 
-        // Botón "Chat / Reservar":
+        // Abre la pantalla de edición si el juego es propio o inicia un chat con el propietario
         btnChatReservar.setOnClickListener {
-            // 1) Si es invitado, le mandamos al login y paramos.
+            // Comprueba que el usuario tenga sesión iniciada antes de chatear
             if (!requiereSesion("chatear con $dueno")) return@setOnClickListener
 
-            // 2) Si tú has bloqueado al dueño, no puedes hablarle.
+            // Impide abrir el chat si el usuario actual ha bloqueado al dueño
             if (Bloqueos.estaBloqueado(duenoId)) return@setOnClickListener aviso("Has bloqueado a $dueno. Desbloquéalo para hablarle")
 
-            // 3) Mi uid y el id del juego; si falta algo, avisamos.
+            // Obtiene los identificadores del usuario y del juego verificando que sean válidos
             val uid = Sesion.uid() ?: return@setOnClickListener
             val id = juegoId
             if (id == null || duenoId.isEmpty()) return@setOnClickListener aviso("No se encuentra este juego")
 
-            // 4) Si el juego es MÍO, este botón sirve para EDITARLO: abre Publicar en modo edición.
+            // Abre la pantalla de publicación en modo edición si el usuario es el dueño del juego
             if (uid == duenoId) {
                 startActivity(Intent(this, PublicarActivity::class.java).putExtra(PublicarActivity.EDITAR_JUEGO_ID, id))
                 finish()
                 return@setOnClickListener
             }
 
-            // 5) Si no es mío: creamos (o reutilizamos) el chat con el dueño y lo abrimos.
-            // Se guardan los datos del juego y de las dos personas.
+            // Crea o recupera la conversación en Firestore entre el interesado y el dueño
             ChatRepository.abrirChat(
                 juegoId = id, juegoTitulo = titulo, juegoConsola = plataforma, juegoTipo = tipo,
                 duenoId = duenoId, duenoNombre = dueno,
                 interesadoId = uid, interesadoNombre = Sesion.nombreUsuario(this),
 
-                // Cuando el chat está listo, abrimos la pantalla del chat con su id.
+                // Abre la pantalla de chat cuando la conversación está lista
                 alTerminar = { chatId ->
                     startActivity(Intent(this, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_CHAT_ID, chatId))
                 },
 
-                // Si falla: si es porque el dueño te ha bloqueado (lo rechazan las reglas), lo decimos claro.
+                // Muestra un aviso si ocurre un error o si existe un bloqueo entre usuarios
                 alFallar = { e ->
                     aviso(if (Bloqueos.esRechazo(e)) "No puedes contactar con este usuario" else "No se pudo abrir el chat: ${e.message}")
                 }
             )
         }
 
-        // Botón "Solicitar envío":
+        // Valida los datos del formulario y registra la solicitud de envío o borra el juego propio
         btnConfirmarEnvio.setOnClickListener {
-            // 1) Hace falta sesión.
+            // Verifica que el usuario haya iniciado sesión
             if (!requiereSesion("solicitar el envío")) return@setOnClickListener
             val uid = Sesion.uid() ?: return@setOnClickListener
             val id = juegoId
             if (id == null || duenoId.isEmpty()) return@setOnClickListener aviso("No se encuentra este juego")
 
-            // 2) Si el juego es MÍO, este botón sirve para BORRARLO (con confirmación).
+            // Solicita confirmación para eliminar el juego si pertenece al usuario actual
             if (uid == duenoId) return@setOnClickListener confirmarBorrar(id, titulo)
 
-            // 3) Comprobaciones: no lo he bloqueado, está disponible y no lo ha reservado otra persona.
+            // Verifica que no haya bloqueos y que el juego siga disponible sin reservas activas
             if (Bloqueos.estaBloqueado(duenoId)) return@setOnClickListener aviso("Has bloqueado a $dueno. Desbloquéalo para pedirle juegos")
             if (!disponible) return@setOnClickListener aviso("Este juego ya no está disponible")
             if (reservadoPor != null && reservadoPor != uid) return@setOnClickListener aviso("Otra persona tiene reservado este juego")
 
-            // 4) La dirección es obligatoria.
+            // Comprueba que el campo de dirección de entrega no esté vacío
             val direccion = etDireccionEntrega.text.toString().trim()
             if (direccion.isEmpty()) {
                 etDireccionEntrega.error = "Introduce una dirección de entrega"
                 return@setOnClickListener
             }
 
-            // 5) La fecha es obligatoria.
+            // Comprueba que se haya seleccionado una fecha de recogida
             val fecha = fechaRecogida ?: return@setOnClickListener aviso("Elige la fecha de recogida")
 
-            // 6) La empresa elegida y la modalidad con el nombre que se guarda en la base de datos.
+            // Obtiene la empresa seleccionada y traduce la modalidad al formato de base de datos
             val empresa = spinnerEmpresa.selectedItem.toString()
             val modalidad = when {
                 esPrestamo -> "prestamo"
@@ -378,11 +348,10 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 else -> "alquiler"
             }
 
-            // 7) Desactivamos el botón para no enviar dos veces...
+            // Desactiva temporalmente el botón para evitar envíos duplicados
             btnConfirmarEnvio.isEnabled = false
 
-            // ...y guardamos la solicitud en Firestore (colección "operaciones", estado "pendiente").
-            // En intercambio los días son 0 (no se devuelve).
+            // Registra la nueva operación de envío en Firestore
             OperacionesRepository.crear(
                 juegoId = id, juegoTitulo = titulo, tipo = modalidad,
                 duenoId = duenoId, duenoNombre = dueno,
@@ -391,57 +360,58 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 seguro = seguroSeleccionado, precioTotal = calcularTotal(),
                 empresaEnvio = empresa, fechaRecogida = fecha, direccionEntrega = direccion
 
-            // Si va bien: avisamos, abrimos la pantalla Envíos y reactivamos el botón.
+                // Notifica el éxito de la solicitud, abre la pantalla de envíos y reactiva el botón
             ).addOnSuccessListener {
                 aviso("Solicitud enviada a $dueno. Puedes seguirla en Envíos.")
                 startActivity(Intent(this, EnviosActivity::class.java))
                 btnConfirmarEnvio.isEnabled = true
 
-            // Si falla: reactivamos el botón y explicamos el error (por ejemplo, si el dueño te ha bloqueado).
+                // Reactiva el botón y muestra el motivo del error si falla el envío
             }.addOnFailureListener { e ->
                 btnConfirmarEnvio.isEnabled = true
                 aviso(if (Bloqueos.esRechazo(e)) "No puedes pedir juegos a este usuario" else "No se pudo enviar la solicitud: ${e.message}")
             }
         }
 
-        // CABECERA: "Invitado" -> login; engranaje -> Ajustes; mensajes -> lista de chats.
+        // Abre el inicio de sesión al pulsar la insignia de Invitado en la cabecera
         findViewById<TextView>(R.id.tvBadgeInvitado).setOnClickListener {
             Sesion.abrirLogin(this)
         }
 
+        // Abre la pantalla de ajustes al pulsar el icono de engranaje superior
         findViewById<ImageButton>(R.id.btnTopSettings).setOnClickListener {
             startActivity(Intent(this, AjustesActivity::class.java))
         }
 
+        // Abre la lista de chats al pulsar el icono de mensajes superior
         findViewById<ImageButton>(R.id.btnTopChat).setOnClickListener {
             startActivity(Intent(this, ChatsListActivity::class.java))
         }
 
-        // BARRA INFERIOR (Navegacion.kt).
+        // Configura la barra de navegación inferior
         Navegacion.configurar(this)
     }
 
-    // onResume = cada vez que la pantalla vuelve a verse (por ejemplo, al volver del login).
+    // Actualiza la visibilidad de los elementos de sesión cada vez que la pantalla vuelve a primer plano
     override fun onResume() {
         super.onResume()
         val logueado = Sesion.estaLogueado(this)
 
-        // El banner "Modo Gratis" solo se ve si NO hay sesión.
+        // Muestra el banner de modo gratuito solo cuando no hay sesión iniciada
         findViewById<View>(R.id.bannerModoGratis).visibility = if (logueado) View.GONE else View.VISIBLE
 
-        // "Invitado" o avatar, como en el resto de pantallas.
+        // Alterna entre la insignia de Invitado y el avatar del usuario según el estado de sesión
         findViewById<TextView>(R.id.tvBadgeInvitado).visibility = if (logueado) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.tvUserAvatar).apply {
             visibility = if (logueado) View.VISIBLE else View.GONE
             if (logueado) Sesion.ponerAvatar(this)
         }
 
-        // Y repasamos los textos de los botones.
+        // Actualiza los textos y estados de los botones principales
         actualizarBotones()
     }
 
-    // Si hay sesión devuelve true (puede seguir).
-    // Si es invitado: avisa "Inicia sesión para ...", abre el login y devuelve false.
+    // Comprueba si el usuario tiene sesión iniciada o lo redirige al login con un aviso
     private fun requiereSesion(accion: String): Boolean {
         if (Sesion.estaLogueado(this)) return true
         Toast.makeText(this, "Inicia sesión para $accion", Toast.LENGTH_SHORT).show()
@@ -449,17 +419,17 @@ class FichaTecnicaActivity : AppCompatActivity() {
         return false
     }
 
-    // Cambia los botones según el caso:
+    // Adapta los textos y visibilidad de los botones según la propiedad y disponibilidad del juego
     private fun actualizarBotones() {
         val uid = Sesion.uid()
         val btnChat = findViewById<TextView>(R.id.btnChatReservar)
         val btnEnvio = findViewById<TextView>(R.id.btnConfirmarEnvio)
 
-        // El ⋮ solo se ve si hay sesión y el juego es de OTRA persona.
+        // Muestra el menú de opciones del dueño solo si hay sesión y el juego es de otro usuario
         findViewById<TextView>(R.id.btnOpcionesDueno).visibility =
             if (uid != null && duenoId.isNotEmpty() && uid != duenoId) View.VISIBLE else View.GONE
         when {
-            // Juego MÍO: "Editar juego", "Borrar juego" en naranja y "Es tu juego".
+            // Cambia las acciones a editar y borrar si el juego pertenece al usuario actual
             uid != null && uid == duenoId -> {
                 btnChat.text = "Editar juego"
                 btnEnvio.text = "Borrar juego"
@@ -467,19 +437,18 @@ class FichaTecnicaActivity : AppCompatActivity() {
                 findViewById<TextView>(R.id.tvHablarCon).text = "Es tu juego"
             }
 
-            // No disponible: lo decimos en el botón.
+            // Indica en el botón que el juego no está disponible
             !disponible -> btnEnvio.text = "No disponible"
 
-            // Reservado por otra persona: también.
+            // Indica en el botón que el juego ya está reservado por otro usuario
             reservadoPor != null && reservadoPor != uid -> btnEnvio.text = "Reservado por otra persona"
         }
     }
 
-    // Muestra un mensaje corto flotante (Toast).
+    // Muestra un mensaje flotante breve en pantalla
     private fun aviso(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_SHORT).show()
 
-    // Pregunta antes de borrar un juego propio. Si confirma, lo borra de Firestore,
-    // avisa y cierra la ficha.
+    // Muestra un diálogo de confirmación y elimina el juego de firestore si el dueño acepta
     private fun confirmarBorrar(id: String, titulo: String) {
         AlertDialog.Builder(this)
             .setTitle("Borrar juego")
@@ -496,16 +465,14 @@ class FichaTecnicaActivity : AppCompatActivity() {
             .show()
     }
 
-    // Calcula el precio total: días x precio por día, más 1,50 € si hay seguro.
-    // En préstamo e intercambio el precio por día es 0, así que solo cuenta el seguro.
+    // Calcula el importe total multiplicando los días por el precio diario y sumando el seguro
     private fun calcularTotal(): Double {
         var total = diasAlquiler * precioPorDia
         if (seguroSeleccionado) total += 1.50
         return total
     }
 
-    // Escribe el total con formato europeo (coma decimal), por ejemplo "3,50 €".
-    // Locale.GERMANY se usa solo para que el decimal salga con coma.
+    // Formatea y muestra el importe total con coma decimal en la interfaz
     private fun actualizarPrecioTotal(tvPrecioTotal: TextView) {
         val total = calcularTotal()
 

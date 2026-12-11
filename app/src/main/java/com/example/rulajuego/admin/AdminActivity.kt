@@ -1,14 +1,5 @@
-// ==========================================================================
-// ARCHIVO: admin/AdminActivity.kt
-// QUÉ ES: el "Panel de administración": la lista de REPORTES con tres pestañas
-// (Pendientes, En revisión y Cerrados), cada una con su número entre paréntesis.
-// Al tocar un reporte se abre su detalle (ReporteActivity).
-// Solo se puede abrir desde Ajustes si la cuenta es de administrador.
-// SU DISEÑO ESTÁ EN: res/layout/activity_admin.xml (cada fila en item_reporte.xml)
-// ==========================================================================
 package com.example.rulajuego.admin
 
-// IMPORTS: vistas, colores, listas, la barra de arriba, la hora de los chats y Firestore.
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -25,24 +16,23 @@ import com.example.rulajuego.chat.formatearHora
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.firebase.firestore.ListenerRegistration
 
-// Esta clase es una pantalla.
+// Pantalla del panel de administración que lista y filtra los reportes de usuarios por estado
 class AdminActivity : AppCompatActivity() {
-    // todos = todos los reportes recibidos.
+    // Almacena el listado completo de reportes recibidos desde Firestore
     private var todos: List<ReporteAdmin> = emptyList()
 
-    // filtro = la pestaña elegida: "pendiente", "en_revision" o "cerrado". Empieza en Pendientes.
+    // Guarda la clave de la pestaña activa inicializada en pendientes
     private var filtro = "pendiente"
 
-    // escucha = el mando de la escucha de Firestore.
+    // Mantiene la referencia de la suscripción en tiempo real a Firestore
     private var escucha: ListenerRegistration? = null
 
-    // El adaptador: al tocar un reporte, abre su detalle pasándole el id.
+    // Gestiona las filas de reportes y abre la vista de detalle al pulsar una
     private val adaptador = ReportesAdapter { r ->
         startActivity(Intent(this, ReporteActivity::class.java).putExtra(ReporteActivity.EXTRA_ID, r.id))
     }
 
-    // Relaciona cada filtro con su pestaña.
-    // "by lazy" = se crea la primera vez que se usa (cuando las vistas ya existen).
+    // Asocia cada estado de filtro con su vista de pestaña correspondiente
     private val pestanas by lazy {
         mapOf(
             "pendiente" to findViewById<TextView>(R.id.tabPendientes),
@@ -51,25 +41,25 @@ class AdminActivity : AppCompatActivity() {
         )
     }
 
-    // onCreate = una vez al crear la pantalla.
+    // Inicializa la pantalla de administración y configura la lista y las pestañas
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Conectamos con el diseño; la flecha de la barra de arriba cierra la pantalla.
+        // Carga el diseño visual y configura la flecha superior para cerrar la pantalla
         setContentView(R.layout.activity_admin)
         findViewById<MaterialToolbar>(R.id.admin_toolbar).setNavigationOnClickListener { finish() }
 
-        // Preparamos la lista.
+        // Configura el listado desplazable con el adaptador de reportes
         findViewById<RecyclerView>(R.id.rvReportes).apply {
             layoutManager = LinearLayoutManager(this@AdminActivity)
             adapter = adaptador
         }
 
-        // Al tocar una pestaña, cambiamos el filtro y repintamos. (";" separa dos órdenes en la misma línea.)
+        // Actualiza el filtro seleccionado y refresca la vista al pulsar cualquier pestaña
         pestanas.forEach { (clave, vista) -> vista.setOnClickListener { filtro = clave; mostrar() } }
     }
 
-    // onStart: escuchamos TODOS los reportes; con cada cambio los guardamos y repintamos.
+    // Inicia la escucha en tiempo real de todos los reportes al hacerse visible la pantalla
     override fun onStart() {
         super.onStart()
         escucha = Admin.escucharReportes({ lista ->
@@ -80,36 +70,36 @@ class AdminActivity : AppCompatActivity() {
         })
     }
 
-    // onStop: dejamos de escuchar.
+    // Detiene la escucha activa de Firestore al ocultarse la pantalla
     override fun onStop() {
         super.onStop()
         escucha?.remove()
         escucha = null
     }
 
-    // PINTAR LA LISTA Y LAS PESTAÑAS.
+    // Filtra los reportes según la pestaña elegida y actualiza los contadores y estilos visuales
     private fun mostrar() {
-        // Nos quedamos con los de la pestaña elegida ("cerrado" = los que ya no están abiertos).
+        // Filtra la lista completa dejando los reportes abiertos o cerrados según la pestaña activa
         val lista = todos.filter {
             if (filtro == "cerrado") !it.abierto else it.estado == filtro
         }
 
-        // Los pintamos y mostramos "No hay reportes" si la lista está vacía.
+        // Refresca el adaptador y muestra el aviso de lista vacía si no hay coincidencias
         adaptador.lista = lista
         adaptador.notifyDataSetChanged()
         findViewById<View>(R.id.tvSinReportes).visibility = if (lista.isEmpty()) View.VISIBLE else View.GONE
 
-        // Para cada pestaña:
+        // Recorre las pestañas para actualizar sus contadores y destacar la seleccionada
         pestanas.forEach { (clave, vista) ->
             val activa = clave == filtro
 
-            // contamos sus reportes,
+            // Cuenta cuántos reportes pertenecen a la categoría de cada pestaña
             val cuantos = todos.count { if (clave == "cerrado") !it.abierto else it.estado == clave }
 
-            // ponemos el número entre paréntesis (substringBefore quita el número anterior),
+            // Actualiza el texto de la pestaña añadiendo el total contabilizado
             vista.text = "${vista.text.toString().substringBefore(" (")} ($cuantos)"
 
-            // y la activa en turquesa con letra blanca; las demás en oscuro.
+            // Aplica el estilo visual activo o inactivo a cada pestaña
             vista.setBackgroundResource(if (activa) R.drawable.bg_pill_turquesa else R.drawable.bg_pill_oscuro)
             vista.setTextColor(
                 if (activa) ContextCompat.getColor(this, android.R.color.white)
@@ -118,26 +108,26 @@ class AdminActivity : AppCompatActivity() {
         }
     }
 
-    // ADAPTADOR DE LA LISTA DE REPORTES (clase dentro de la pantalla).
+    // Adaptador interno que pinta cada fila de reporte en el listado de administración
     private class ReportesAdapter(val alPulsar: (ReporteAdmin) -> Unit) :
         RecyclerView.Adapter<ReportesAdapter.Fila>() {
         var lista: List<ReporteAdmin> = emptyList()
 
-        // Las tres vistas de una fila (item_reporte.xml).
+        // Contiene las referencias a los textos de una fila de reporte
         class Fila(v: View) : RecyclerView.ViewHolder(v) {
             val motivo: TextView = v.findViewById(R.id.tvItemMotivo)
             val personas: TextView = v.findViewById(R.id.tvItemPersonas)
             val estado: TextView = v.findViewById(R.id.tvItemEstado)
         }
 
-        // Crear una fila inflando item_reporte.xml.
+        // Crea una nueva fila inflando su diseño XML correspondiente
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             Fila(LayoutInflater.from(parent.context).inflate(R.layout.item_reporte, parent, false))
 
+        // Devuelve el número total de reportes filtrados
         override fun getItemCount() = lista.size
 
-        // Rellenar una fila: el motivo, "Quien reporta → Reportado" y la fecha
-        // (o la decisión y la fecha si está cerrado). Al tocarla, abrimos el detalle.
+        // Rellena los datos del reporte en la fila y configura su evento de apertura
         override fun onBindViewHolder(fila: Fila, posicion: Int) {
             val r = lista[posicion]
             fila.motivo.text = r.textoMotivo

@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: activity_envios.xml -->
-<!-- PANTALLA: EnviosActivity ("Mis envíos"). -->
-<!-- ESTRUCTURA: cabecera, la lista de solicitudes y la barra inferior. -->
-<!-- ========================================================================== -->
+<!-- Diseño principal de la pantalla de seguimiento de envíos con cabecera, listado de solicitudes y barra inferior -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -13,7 +9,7 @@
     android:fitsSystemWindows="true"
     tools:context=".envios.EnviosActivity">
 
-    <!-- CABECERA: logo, "Mis envíos" / "Lo que pides y lo que te piden", mensajes y ajustes. -->
+    <!-- Cabecera superior con logotipo, título, subtítulo descriptivo y botones de chat y ajustes -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
@@ -25,12 +21,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <!-- Logotipo de la aplicación en la esquina superior izquierda -->
         <ImageView
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:contentDescription="Logo"
             android:src="@drawable/logo_rula_juego" />
 
+        <!-- Columna vertical con el título principal y el subtítulo explicativo -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -54,7 +52,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Botón de mensajes: abre la lista de chats. -->
+        <!-- Botón de acceso directo a la bandeja de mensajes y conversaciones -->
         <ImageButton
             android:id="@+id/btnTopChat"
             android:layout_width="34dp"
@@ -67,7 +65,7 @@
             android:src="@drawable/logo_mensa"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Botón de ajustes (engranaje). -->
+        <!-- Botón de acceso directo a la pantalla de configuración -->
         <ImageButton
             android:id="@+id/btnTopSettings"
             android:layout_width="34dp"
@@ -80,8 +78,7 @@
             app:tint="@color/rula_gris_mando" />
     </LinearLayout>
 
-    <!-- LISTA DE SOLICITUDES (una tarjeta item_envio.xml por cada una). -->
-    <!-- Sujeta entre la cabecera y la barra inferior. -->
+    <!-- Listado desplazable donde se muestran las tarjetas de operaciones solicitadas y recibidas -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvEnvios"
         android:layout_width="0dp"
@@ -94,7 +91,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBar" />
 
-    <!-- Aviso: "Cargando envíos…" o "Todavía no tienes envíos". -->
+    <!-- Mensaje informativo centrado visible durante la carga o cuando no existen envíos -->
     <TextView
         android:id="@+id/tvVacio"
         android:layout_width="0dp"
@@ -109,10 +106,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBar" />
 
-    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
-    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
-    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
-    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
+    <!-- Barra de navegación inferior con cuatro secciones principales y pestaña activa destacada -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -124,7 +118,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <!-- Explorar (icono de casa): vuelve al inicio. -->
+        <!-- Botón de navegación hacia la pantalla principal de exploración -->
         <ImageButton
             android:id="@+id/navExplore"
             android:layout_width="0dp"
@@ -137,7 +131,7 @@
             android:src="@drawable/home"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Publicar: abre el formulario para subir un juego. -->
+        <!-- Botón de navegación hacia el formulario de publicación de juegos -->
         <ImageButton
             android:id="@+id/navPublish"
             android:layout_width="0dp"
@@ -150,7 +144,7 @@
             android:src="@drawable/publica"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Envíos: abre "Mis envíos". -->
+        <!-- Botón de navegación de la sección activa de seguimiento de envíos -->
         <ImageButton
             android:id="@+id/navShipments"
             android:layout_width="0dp"
@@ -163,7 +157,7 @@
             android:src="@drawable/envios"
             app:tint="@color/rula_turquesa" />
 
-        <!-- Perfil: abre "Mi perfil". -->
+        <!-- Botón de navegación hacia el perfil personal del usuario -->
         <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"

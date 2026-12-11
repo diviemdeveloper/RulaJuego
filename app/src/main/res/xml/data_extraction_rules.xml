@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- RECURSO: xml/data_extraction_rules.xml -->
-<!-- QUÉ ES: lo mismo que backup_rules.xml pero para Android 12 o superior: -->
-<!-- qué se copia a la nube de Google y qué se pasa al cambiar de móvil. -->
-<!-- Vacío a propósito: comportamiento por defecto. -->
-<!-- ========================================================================== -->
+<!-- Reglas de extracción de datos y copia de seguridad para dispositivos con Android 12 o superior -->
 <data-extraction-rules>
-    <!-- Copia en la nube: sin reglas especiales. -->
     <cloud-backup>
 
     </cloud-backup>

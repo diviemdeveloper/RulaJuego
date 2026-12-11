@@ -1,12 +1,5 @@
-// ==========================================================================
-// ARCHIVO: seguridad/OpcionesUsuario.kt
-// QUÉ ES: los DIÁLOGOS para actuar sobre otro usuario: bloquear, desbloquear
-// y reportar. Se abren desde el botón ⋮ de la ficha técnica y del chat.
-// Todos los diálogos se construyen por código (no tienen XML).
-// ==========================================================================
 package com.example.rulajuego.seguridad
 
-// IMPORTS: vistas para construir el formulario (grupo de opciones, casilla, campo de texto...) y diálogos.
 import android.app.Activity
 import android.text.InputFilter
 import android.text.InputType
@@ -20,47 +13,42 @@ import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 
-// "object" = solo hay uno en toda la app.
+// Gestiona los diálogos para bloquear, desbloquear o reportar a otro usuario
 object OpcionesUsuario {
-    // MENÚ PRINCIPAL sobre otro usuario.
-    // Parámetros:
-    // - actividad: la pantalla desde la que se abre
-    // - otroUid / otroNombre: la persona sobre la que actuamos
-    // - origen: desde dónde se reporta (juego o chat); por defecto, vacío
-    // - despues: qué hacer si se le bloquea (el chat lo usa para cerrarse); por defecto, nada
+    // Muestra el menú de acciones disponibles sobre otro usuario
     fun mostrar(
         actividad: Activity, otroUid: String, otroNombre: String,
         origen: OrigenReporte = OrigenReporte(), despues: () -> Unit = {}
     ) {
-        // Si no sabemos quién es, no hacemos nada.
+        // Detiene la ejecución si el identificador del usuario está vacío
         if (otroUid.isEmpty()) return
 
-        // ¿Ya está bloqueado? Según eso, la primera opción dice "Bloquear" o "Desbloquear".
+        // Define las opciones del menú según si el usuario ya está bloqueado o no
         val bloqueado = Bloqueos.estaBloqueado(otroUid)
         val opciones = arrayOf(
             if (bloqueado) "Desbloquear a $otroNombre" else "Bloquear a $otroNombre",
             "Reportar a $otroNombre"
         )
 
-        // Diálogo con las dos opciones. setItems muestra una lista; "i" es la posición tocada.
+        // Muestra el diálogo con la lista de opciones y ejecuta la acción seleccionada
         AlertDialog.Builder(actividad)
             .setTitle(otroNombre)
             .setItems(opciones) { _, i ->
                 when {
-                    // Opción 2 (posición 1): reportar.
+                    // Abre el formulario de reporte si se pulsa la segunda opción
                     i == 1 -> reportar(actividad, otroUid, otroNombre, origen, despues)
 
-                    // Opción 1 si ya está bloqueado: desbloquear.
+                    // Desbloquea al usuario si ya estaba bloqueado previamente
                     bloqueado -> desbloquear(actividad, otroUid, otroNombre)
 
-                    // Opción 1 si no: pedir confirmación para bloquear.
+                    // Solicita confirmación antes de bloquear al usuario
                     else -> confirmarBloqueo(actividad, otroUid, otroNombre, despues)
                 }
             }
             .show()
     }
 
-    // CONFIRMAR EL BLOQUEO: explica qué pasa al bloquear y pregunta "Cancelar / Bloquear".
+    // Muestra un diálogo de confirmación explicando las consecuencias de bloquear a un usuario
     fun confirmarBloqueo(actividad: Activity, otroUid: String, otroNombre: String, despues: () -> Unit = {}) {
         AlertDialog.Builder(actividad)
             .setTitle("¿Bloquear a $otroNombre?")
@@ -71,7 +59,7 @@ object OpcionesUsuario {
             .show()
     }
 
-    // BLOQUEAR: lo guarda (Bloqueos.kt); si sale bien, avisa y ejecuta "despues".
+    // Ejecuta el bloqueo en Firestore, muestra un aviso y lanza la acción posterior
     private fun bloquear(actividad: Activity, otroUid: String, otroNombre: String, despues: () -> Unit) {
         Bloqueos.bloquear(otroUid, otroNombre)
             .addOnSuccessListener {
@@ -81,33 +69,33 @@ object OpcionesUsuario {
             .addOnFailureListener { e -> aviso(actividad, "No se pudo bloquear: ${e.message}") }
     }
 
-    // DESBLOQUEAR: lo quita y avisa. También lo usa Ajustes.
+    // Elimina el bloqueo de un usuario y notifica el resultado en pantalla
     fun desbloquear(actividad: Activity, otroUid: String, otroNombre: String) {
         Bloqueos.desbloquear(otroUid)
             .addOnSuccessListener { aviso(actividad, "Has desbloqueado a $otroNombre") }
             .addOnFailureListener { e -> aviso(actividad, "No se pudo desbloquear: ${e.message}") }
     }
 
-    // FORMULARIO DE REPORTE.
+    // Construye y muestra el formulario modal para reportar a un usuario
     fun reportar(
         actividad: Activity, otroUid: String, otroNombre: String,
         origen: OrigenReporte = OrigenReporte(), despues: () -> Unit = {}
     ) {
-        // Margen de 20 dp convertido a píxeles (density = cuántos píxeles tiene un dp en este móvil).
+        // Calcula el margen interior en píxeles a partir de la densidad de pantalla
         val margen = (20 * actividad.resources.displayMetrics.density).toInt()
 
-        // 1) LOS MOTIVOS: la lista de pares (clave, texto) de Reportes.kt.
+        // Obtiene la lista de motivos predefinidos para el reporte
         val motivos = Reportes.MOTIVOS.toList()
 
-        // Un RadioGroup = grupo de opciones donde solo se puede marcar UNA.
+        // Crea el grupo de selección única para los motivos del reporte
         val grupo = RadioGroup(actividad)
 
-        // Un RadioButton por motivo. Le damos id 1, 2, 3... para saber luego cuál se eligió.
+        // Añade un botón de opción por cada motivo asignándole un identificador correlativo
         motivos.forEachIndexed { i, (_, texto) ->
             grupo.addView(RadioButton(actividad).apply { id = i + 1; text = texto })
         }
 
-        // 2) LA DESCRIPCIÓN: campo de varias líneas, empieza con mayúscula y como mucho 500 caracteres.
+        // Crea el campo de texto multilínea opcional para detallar lo ocurrido
         val descripcion = EditText(actividad).apply {
             hint = "Cuéntanos qué ha pasado (opcional)"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
@@ -117,7 +105,7 @@ object OpcionesUsuario {
             filters = arrayOf(InputFilter.LengthFilter(500))
         }
 
-        // 3) LA CASILLA "Bloquear también": desmarcada por defecto y oculta si ya está bloqueado.
+        // Crea la casilla opcional para bloquear también al usuario si aún no lo está
         val yaBloqueado = Bloqueos.estaBloqueado(otroUid)
         val bloquearTambien = CheckBox(actividad).apply {
             text = "Bloquear también a $otroNombre"
@@ -125,7 +113,7 @@ object OpcionesUsuario {
             visibility = if (yaBloqueado) android.view.View.GONE else android.view.View.VISIBLE
         }
 
-        // 4) Juntamos todo en una columna con margen...
+        // Agrupa los elementos del formulario dentro de una columna con márgenes
         val contenido = LinearLayout(actividad).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(margen, margen / 2, margen, 0)
@@ -134,14 +122,12 @@ object OpcionesUsuario {
             addView(bloquearTambien)
         }
 
-        // ...dentro de un ScrollView, por si no cabe en la pantalla.
+        // Envuelve el formulario en un contenedor desplazable para pantallas pequeñas
         val scroll = ScrollView(actividad).apply {
             addView(contenido, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
-        // 5) EL DIÁLOGO. El botón "Enviar reporte" se crea sin acción (null) a propósito:
-        // así podemos comprobar los datos SIN que el diálogo se cierre solo.
-        // create() lo construye pero todavía no lo muestra.
+        // Construye el diálogo sin acción automática en el botón de envío para validar antes de cerrar
         val dialogo = AlertDialog.Builder(actividad)
             .setTitle("Reportar a $otroNombre")
             .setView(scroll)
@@ -149,36 +135,36 @@ object OpcionesUsuario {
             .setPositiveButton("Enviar reporte", null)
             .create()
 
-        // Cuando el diálogo ya se ve, cogemos su botón "Enviar reporte" y le damos la acción:
+        // Configura la validación y el envío del reporte una vez mostrado el diálogo
         dialogo.setOnShowListener {
             val enviar = dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
             enviar.setOnClickListener {
-                // a) ¿Qué motivo se ha marcado? -1 = ninguno -> avisamos y no cerramos.
+                // Verifica que el usuario haya seleccionado al menos un motivo
                 val elegido = grupo.checkedRadioButtonId
                 if (elegido == -1) return@setOnClickListener aviso(actividad, "Elige un motivo")
 
-                // b) La clave del motivo elegido (los ids empezaban en 1, la lista en 0).
+                // Extrae la clave del motivo seleccionado y el texto descriptivo
                 val motivo = motivos[elegido - 1].first
                 val texto = descripcion.text.toString().trim()
 
-                // c) Si el motivo es "Otro", la descripción es obligatoria.
+                // Exige rellenar la descripción si el motivo elegido es otro
                 if (motivo == "otro" && texto.isEmpty()) {
                     descripcion.error = "Explica el motivo"
                     return@setOnClickListener
                 }
 
-                // d) Desactivamos el botón y enviamos el reporte (Reportes.kt).
+                // Desactiva el botón de envío y registra el reporte en Firestore
                 enviar.isEnabled = false
                 Reportes.crear(otroUid, otroNombre, motivo, texto, origen,
 
-                    // Si va bien: cerramos el diálogo, avisamos y, si se marcó la casilla, bloqueamos.
+                    // Cierra el diálogo, avisa al usuario y ejecuta el bloqueo si se marcó la casilla
                     alTerminar = {
                         dialogo.dismiss()
                         aviso(actividad, "Reporte enviado. Lo revisará un administrador.")
                         if (bloquearTambien.isChecked && !yaBloqueado) bloquear(actividad, otroUid, otroNombre, despues)
                     },
 
-                    // Si falla (o ya había un reporte abierto): reactivamos el botón y mostramos el motivo.
+                    // Reactiva el botón y muestra el motivo del error si falla el envío
                     alFallar = { mensaje ->
                         enviar.isEnabled = true
                         aviso(actividad, mensaje)
@@ -186,11 +172,11 @@ object OpcionesUsuario {
             }
         }
 
-        // Mostramos el diálogo.
+        // Muestra el diálogo de reporte en pantalla
         dialogo.show()
     }
 
-    // Mensaje flotante (Toast).
+    // Muestra un mensaje flotante prolongado en pantalla
     private fun aviso(actividad: Activity, texto: String) =
         Toast.makeText(actividad, texto, Toast.LENGTH_LONG).show()
 }

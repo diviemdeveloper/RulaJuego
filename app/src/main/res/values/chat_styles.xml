@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- RECURSO: values/chat_styles.xml -->
-<!-- QUÉ ES: el estilo RjChip, que agrupa los atributos comunes de los tres chips -->
-<!-- de respuesta rápida del chat. En el layout basta con style="@style/RjChip" -->
-<!-- en vez de repetir los 9 atributos en cada chip. -->
-<!-- ========================================================================== -->
+<!-- Estilo reutilizable para etiquetas o chips pequeños -->
 <resources>
-    <!-- Tamaño justo al contenido, margen a la derecha, fondo bg_chip, relleno, -->
-    <!-- color, tamaño de letra y negrita. -->
     <style name="RjChip">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

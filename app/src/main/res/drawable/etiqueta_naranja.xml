@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: etiqueta_naranja.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Etiqueta naranja con esquinas redondeadas. -->
-<!-- SE USA EN: la etiqueta "Intercambio" y la de "Cámara". -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Fondo naranja sólido con esquinas redondeadas -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Relleno de un solo color: @color/rula_naranja. -->
     <solid android:color="@color/rula_naranja" />
-
-    <!-- Esquinas redondeadas con radio 12dp. -->
     <corners android:radius="12dp" />
 </shape>

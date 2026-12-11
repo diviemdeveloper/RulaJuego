@@ -1,19 +1,5 @@
-// ==========================================================================
-// ARCHIVO: ajustes/AjustesActivity.kt
-// QUÉ ES: la pantalla "Configuración" (Ajustes). Desde aquí se puede:
-//   - activar los avisos de paquetería (notificaciones)
-//   - restaurar las preferencias
-//   - leer los términos y la privacidad
-//   - entrar en el panel de administración (solo administradores)
-//   - ver y desbloquear usuarios bloqueados
-//   - ver el estado de mis reportes
-//   - cerrar sesión, eliminar la cuenta o crear una cuenta (si eres invitado)
-// SU DISEÑO ESTÁ EN: res/layout/activity_ajustes.xml
-// LOS TEXTOS ESTÁN EN: res/values/textos_ajustes.xml (por eso se usa R.string.ajustes_...)
-// ==========================================================================
 package com.example.rulajuego.ajustes
 
-// IMPORTS: permisos, versión de Android, vistas, diálogos, nuestras clases y Firestore.
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -36,109 +22,107 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
 
-// Esta clase es una pantalla.
+// Pantalla de configuración que gestiona notificaciones, privacidad, bloqueos, reportes y sesión
 class AjustesActivity : AppCompatActivity() {
-    // VARIABLES: el interruptor de avisos y algunos botones que se usan en varias funciones.
+    // Almacena las referencias al interruptor de notificaciones y los botones principales de sesión
     private lateinit var switchNotificaciones: MaterialSwitch
     private lateinit var botonRestaurar: Button
     private lateinit var botonCerrarSesion: Button
     private lateinit var botonCrearCuenta: Button
 
-    // LANZADOR para pedir el permiso de notificaciones (obligatorio desde Android 13).
+    // Gestiona la respuesta del usuario al solicitar el permiso de notificaciones del sistema
     private val pedirPermiso =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
-            // Si lo concede: guardamos "activado", avisamos y lanzamos una notificación de prueba.
+            // Guarda la preferencia activa y envía un aviso de prueba si el permiso fue concedido
             if (concedido) {
                 guardarAvisos(true)
                 Toast.makeText(this, R.string.ajustes_toast_permiso_concedido, Toast.LENGTH_SHORT).show()
                 Notificaciones.enviarAvisoPrueba(this)
 
-            // Si lo deniega: desmarcamos el interruptor y explicamos cómo activarlo en el móvil.
+                // Desmarca el interruptor y notifica al usuario si el permiso fue denegado
             } else {
                 switchNotificaciones.isChecked = false
                 Toast.makeText(this, R.string.ajustes_toast_permiso_denegado, Toast.LENGTH_LONG).show()
             }
         }
 
-    // onCreate = una vez al crear la pantalla.
+    // Inicializa la pantalla de configuración, vincula las vistas y asigna las acciones de cada botón
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Conectamos con el diseño activity_ajustes.xml.
+        // Carga el diseño visual de la pantalla de ajustes
         setContentView(R.layout.activity_ajustes)
 
-        // Buscamos la barra de arriba, el interruptor y los botones.
+        // Obtiene las referencias de la barra superior, el interruptor y los botones de acción
         val toolbar = findViewById<MaterialToolbar>(R.id.ajustes_toolbar)
         switchNotificaciones = findViewById(R.id.ajustes_switch_notificaciones)
         botonRestaurar = findViewById(R.id.ajustes_boton_restaurar)
         botonCerrarSesion = findViewById(R.id.ajustes_boton_cerrar_sesion)
         botonCrearCuenta = findViewById(R.id.ajustes_boton_crear_cuenta)
 
-        // Flecha de volver: cierra Ajustes.
+        // Cierra la pantalla de ajustes al pulsar la flecha de navegación superior
         toolbar.setNavigationOnClickListener {
             finish()
         }
 
-        // Preparamos el interruptor y mostramos los botones que tocan según haya sesión.
+        // Inicializa el estado del interruptor de avisos y la visibilidad según la sesión
         configurarNotificaciones()
         actualizarBotonesSesion()
 
-        // "Restaurar datos de ejemplo": pregunta antes de borrar las preferencias.
+        // Muestra el diálogo de confirmación para restablecer las preferencias locales
         botonRestaurar.setOnClickListener {
             mostrarDialogoRestaurar()
         }
 
-        // "Cerrar sesión": pregunta antes.
+        // Muestra el diálogo de confirmación antes de cerrar la sesión actual
         botonCerrarSesion.setOnClickListener {
             mostrarDialogoCerrarSesion()
         }
 
-        // "Crear cuenta" (solo invitados): abre el login.
+        // Abre la pantalla de inicio de sesión y registro cuando el usuario es invitado
         botonCrearCuenta.setOnClickListener {
             Sesion.abrirLogin(this)
         }
 
-        // "Usuarios bloqueados": lista para desbloquear.
+        // Abre el diálogo con la lista de usuarios bloqueados para poder desbloquearlos
         findViewById<Button>(R.id.ajustes_boton_bloqueados).setOnClickListener {
             mostrarBloqueados()
         }
 
-        // "Mis reportes": estado de los reportes que he enviado.
+        // Abre el diálogo que muestra el estado de los reportes enviados por el usuario
         findViewById<Button>(R.id.ajustes_boton_mis_reportes).setOnClickListener {
             mostrarMisReportes()
         }
 
-        // "Términos y privacidad": abre los textos legales.
+        // Abre la pantalla de lectura de los términos de uso y la política de privacidad
         findViewById<Button>(R.id.ajustes_boton_terminos).setOnClickListener {
             com.example.rulajuego.legal.Legal.abrir(this)
         }
 
-        // "Eliminar mi cuenta": todo el proceso está en seguridad/EliminarCuenta.kt.
-        // Al terminar, repintamos los botones (ya sin sesión).
+        // Inicia el flujo de eliminación de cuenta y actualiza la interfaz al finalizar
         findViewById<Button>(R.id.ajustes_boton_eliminar_cuenta).setOnClickListener {
             com.example.rulajuego.seguridad.EliminarCuenta.pedir(this) { actualizarBotonesSesion() }
         }
 
-        // "Panel de administración" (solo admins): abre AdminActivity.
+        // Abre el panel de administración cuando la cuenta tiene permisos de administrador
         findViewById<Button>(R.id.ajustes_boton_admin).setOnClickListener {
             startActivity(android.content.Intent(this, AdminActivity::class.java))
         }
     }
 
-    // onResume = cada vez que vuelve a verse (por ejemplo, al volver del login):
-    // repintamos los botones según haya sesión.
+    // Actualiza la visibilidad de las opciones de sesión cada vez que la pantalla vuelve a primer plano
     override fun onResume() {
         super.onResume()
         actualizarBotonesSesion()
     }
 
-    // PREPARA EL INTERRUPTOR DE AVISOS.
+    // Sincroniza el estado inicial del interruptor de notificaciones y escucha sus cambios
     private fun configurarNotificaciones() {
-        // Empieza marcado solo si estaba activado Y tenemos permiso.
+        // Marca el interruptor solo si las notificaciones están activadas y tienen permiso del sistema
         val activadas = PreferenciasApp.notificacionesActivadas(this)
         switchNotificaciones.isChecked = activadas && tienePermiso()
 
-        // Al tocarlo: si se activa, intentamos activar los avisos; si se desactiva, lo guardamos.
+        // Activa o desactiva las notificaciones según el cambio realizado en el interruptor
         switchNotificaciones.setOnCheckedChangeListener { _, activado ->
             if (activado) {
                 activarNotificaciones()
@@ -148,8 +132,7 @@ class AjustesActivity : AppCompatActivity() {
         }
     }
 
-    // ACTIVAR AVISOS: con permiso, guardamos y mandamos una notificación de prueba;
-    // sin permiso (Android 13 = TIRAMISU o superior), lo pedimos.
+    // Activa los avisos directamente o solicita el permiso del sistema en Android 13 o superior
     private fun activarNotificaciones() {
         if (tienePermiso()) {
             guardarAvisos(true)
@@ -159,8 +142,7 @@ class AjustesActivity : AppCompatActivity() {
         }
     }
 
-    // GUARDAR LA PREFERENCIA: en el móvil y, si hay sesión, también en
-    // usuarios/{uid}/privado/perfil (campo "notificaciones").
+    // Guarda la preferencia de notificaciones en el dispositivo y en el perfil privado de Firestore
     private fun guardarAvisos(activadas: Boolean) {
         PreferenciasApp.guardarNotificaciones(this, activadas)
         val uid = Sesion.uid() ?: return
@@ -170,7 +152,7 @@ class AjustesActivity : AppCompatActivity() {
             .update("notificaciones", activadas)
     }
 
-    // ¿Tenemos permiso de notificaciones? Antes de Android 13 no hacía falta (true).
+    // Comprueba si la aplicación dispone del permiso del sistema para mostrar notificaciones
     private fun tienePermiso(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return true
@@ -179,7 +161,7 @@ class AjustesActivity : AppCompatActivity() {
         return estado == PackageManager.PERMISSION_GRANTED
     }
 
-    // Diálogo "¿Restaurar datos de ejemplo?" con Cancelar / Restaurar.
+    // Muestra un diálogo de confirmación antes de restablecer las preferencias locales
     private fun mostrarDialogoRestaurar() {
         val dialogo = AlertDialog.Builder(this)
         dialogo.setTitle(R.string.ajustes_dialogo_restaurar_titulo)
@@ -191,7 +173,7 @@ class AjustesActivity : AppCompatActivity() {
         dialogo.show()
     }
 
-    // Borra las preferencias de Ajustes (no la sesión), desmarca el interruptor y avisa.
+    // Borra las preferencias almacenadas localmente sin cerrar la sesión y actualiza la interfaz
     private fun restaurarDatos() {
         PreferenciasApp.borrarTodo(this)
         switchNotificaciones.isChecked = false
@@ -199,7 +181,7 @@ class AjustesActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.ajustes_toast_restaurado, Toast.LENGTH_SHORT).show()
     }
 
-    // Diálogo "¿Cerrar sesión?" con Cancelar / Cerrar sesión.
+    // Muestra un diálogo de confirmación antes de cerrar la sesión del usuario
     private fun mostrarDialogoCerrarSesion() {
         val dialogo = AlertDialog.Builder(this)
         dialogo.setTitle(R.string.ajustes_dialogo_sesion_titulo)
@@ -211,16 +193,16 @@ class AjustesActivity : AppCompatActivity() {
         dialogo.show()
     }
 
-    // Cierra la sesión, repinta los botones y avisa (modo invitado).
+    // Cierra la sesión activa, cambia la interfaz a modo invitado y muestra una confirmación
     private fun cerrarSesion() {
         Sesion.cerrarSesion(this)
         actualizarBotonesSesion()
         Toast.makeText(this, R.string.ajustes_toast_sesion_cerrada, Toast.LENGTH_SHORT).show()
     }
 
-    // LISTA DE USUARIOS BLOQUEADOS:
+    // Muestra la lista de usuarios bloqueados permitiendo seleccionar uno para desbloquearlo
     private fun mostrarBloqueados() {
-        // Pares (uid, nombre) de los bloqueados. Si no hay ninguno, lo decimos y salimos.
+        // Obtiene la lista ordenada de bloqueados y avisa si está vacía
         val bloqueados = Bloqueos.lista()
         if (bloqueados.isEmpty()) {
             Toast.makeText(this, "No has bloqueado a nadie", Toast.LENGTH_SHORT).show()
@@ -229,8 +211,7 @@ class AjustesActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Usuarios bloqueados")
 
-            // Mostramos sus nombres ("second" = el segundo valor del par).
-            // Al tocar uno (posición i), preguntamos si desbloquearlo.
+            // Muestra los nombres bloqueados y abre una confirmación al pulsar sobre cualquiera
             .setItems(bloqueados.map { it.second }.toTypedArray()) { _, i ->
                 val (uid, nombre) = bloqueados[i]
                 AlertDialog.Builder(this)
@@ -243,21 +224,20 @@ class AjustesActivity : AppCompatActivity() {
             .show()
     }
 
-    // MIS REPORTES: los leemos una vez y los mostramos con su estado.
+    // Consulta una vez los reportes enviados por el usuario y los muestra con su estado actual
     private fun mostrarMisReportes() {
-        // Abrimos la escucha y, en cuanto llega la primera respuesta, la cerramos (solo queremos leer una vez).
+        // Inicia una lectura puntual en Firestore y cierra la suscripción al recibir los datos
         var escucha: com.google.firebase.firestore.ListenerRegistration? = null
         escucha = Reportes.escucharMios { reportes ->
             escucha?.remove()
 
-            // Si no hay reportes, lo decimos.
+            // Notifica mediante un mensaje si el usuario no ha enviado ningún reporte
             if (reportes.isEmpty()) {
                 Toast.makeText(this, "No has enviado ningún reporte", Toast.LENGTH_SHORT).show()
                 return@escucharMios
             }
 
-            // Cada línea: "Nombre · Motivo" y debajo el estado ("Pendiente de revisar", "En revisión" o "Revisado").
-            // Quien reporta NO ve qué sanción se aplicó.
+            // Formatea cada fila con el usuario reportado, el motivo y el estado de revisión
             val lineas = reportes.map { r ->
                 "${r.reportadoNombre} · ${Reportes.MOTIVOS[r.motivo] ?: r.motivo}\n${Reportes.textoEstado(r.estado)}"
             }
@@ -269,23 +249,22 @@ class AjustesActivity : AppCompatActivity() {
         }
     }
 
-    // MUESTRA U OCULTA BOTONES SEGÚN HAYA SESIÓN:
+    // Ajusta la visibilidad de los botones según si el usuario tiene sesión iniciada o es administrador
     private fun actualizarBotonesSesion() {
-        // Bloqueados, Mis reportes y Eliminar cuenta: solo con sesión.
+        // Muestra los botones de bloqueados, reportes y eliminar cuenta solo si hay sesión activa
         val conSesion = if (Sesion.estaLogueado(this)) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.ajustes_boton_bloqueados).visibility = conSesion
         findViewById<Button>(R.id.ajustes_boton_mis_reportes).visibility = conSesion
         findViewById<Button>(R.id.ajustes_boton_eliminar_cuenta).visibility = conSesion
 
-        // Panel de administración: oculto, y solo se muestra si Admin.comprobar
-        // confirma que existe admins/{mi uid} en Firestore.
+        // Verifica en Firestore si el usuario es administrador para mostrar el acceso al panel
         val botonAdmin = findViewById<Button>(R.id.ajustes_boton_admin)
         botonAdmin.visibility = View.GONE
         if (Sesion.estaLogueado(this)) Admin.comprobar { esAdmin ->
             botonAdmin.visibility = if (esAdmin) View.VISIBLE else View.GONE
         }
 
-        // Con sesión: "Cerrar sesión". Sin sesión: "Crear cuenta".
+        // Alterna entre el botón de cerrar sesión y el de crear cuenta según el estado de acceso
         if (Sesion.estaLogueado(this)) {
             botonCerrarSesion.visibility = View.VISIBLE
             botonCrearCuenta.visibility = View.GONE

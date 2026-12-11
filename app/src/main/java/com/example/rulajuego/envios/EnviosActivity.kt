@@ -1,12 +1,5 @@
-// ==========================================================================
-// ARCHIVO: envios/EnviosActivity.kt
-// QUÉ ES: la pestaña "Mis envíos": las solicitudes que HAGO y las que ME HACEN,
-// en tiempo real, con botones para aceptar, rechazar, marcar enviado, etc.
-// SU DISEÑO ESTÁ EN: res/layout/activity_envios.xml (cada tarjeta en item_envio.xml)
-// ==========================================================================
 package com.example.rulajuego.envios
 
-// IMPORTS: la barra inferior, vistas, diálogos, listas, nuestras clases y Firestore.
 import com.example.rulajuego.Navegacion
 import android.content.Intent
 import android.os.Bundle
@@ -24,21 +17,25 @@ import com.example.rulajuego.ajustes.AjustesActivity
 import com.example.rulajuego.chat.ChatsListActivity
 import com.google.firebase.firestore.ListenerRegistration
 
-// Esta clase es una pantalla.
+// Pantalla que muestra y gestiona en tiempo real las solicitudes de envío enviadas y recibidas
 class EnviosActivity : AppCompatActivity() {
-    // VARIABLES: el adaptador de la lista, el texto de "lista vacía" y los mandos de las escuchas.
+    // Gestiona los elementos de la lista de operaciones de envío
     private lateinit var adaptador: OperacionesAdapter
+
+    // Muestra el mensaje informativo cuando no existen envíos o ocurre un error
     private lateinit var tvVacio: TextView
+
+    // Almacena las suscripciones activas de Firestore para cerrarlas al salir
     private var escuchas: List<ListenerRegistration> = emptyList()
 
-    // onCreate = una vez al crear la pantalla.
+    // Inicializa la pantalla de envíos, verifica la sesión y configura la lista
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Conectamos con el diseño activity_envios.xml.
+        // Carga el diseño visual de la pantalla de envíos
         setContentView(R.layout.activity_envios)
 
-        // Sin sesión no hay envíos: avisamos, abrimos el login y cerramos esta pantalla.
+        // Comprueba que haya sesión iniciada o redirige al login cerrando esta pantalla
         val uid = Sesion.uid()
         if (uid == null || !Sesion.estaLogueado(this)) {
             Toast.makeText(this, "Inicia sesión para ver tus envíos", Toast.LENGTH_SHORT).show()
@@ -47,7 +44,7 @@ class EnviosActivity : AppCompatActivity() {
             return
         }
 
-        // Preparamos la lista. Al pulsar un botón de una tarjeta se llama a confirmarCambio.
+        // Inicializa el adaptador y vincula el listado desplazable de envíos
         tvVacio = findViewById(R.id.tvVacio)
         adaptador = OperacionesAdapter(uid) { op, nuevoEstado -> confirmarCambio(op, nuevoEstado, uid) }
         findViewById<RecyclerView>(R.id.rvEnvios).apply {
@@ -55,48 +52,49 @@ class EnviosActivity : AppCompatActivity() {
             adapter = adaptador
         }
 
-        // CABECERA: mensajes -> chats; engranaje -> Ajustes.
+        // Abre la lista de chats al pulsar el icono de mensajes
         findViewById<ImageButton>(R.id.btnTopChat).setOnClickListener {
             startActivity(Intent(this, ChatsListActivity::class.java))
         }
+
+        // Abre la pantalla de ajustes al pulsar el icono de engranaje
         findViewById<ImageButton>(R.id.btnTopSettings).setOnClickListener {
             startActivity(Intent(this, AjustesActivity::class.java))
         }
 
-        // BARRA INFERIOR (Navegacion.kt). Estamos en la pestaña "Envíos".
+        // Configura la barra de navegación inferior marcando la pestaña Envíos como activa
         Navegacion.configurar(this, R.id.navShipments)
     }
 
-    // onStart = la pantalla empieza a verse: escuchamos mis solicitudes.
+    // Inicia la escucha en tiempo real de las solicitudes del usuario al hacerse visible la pantalla
     override fun onStart() {
         super.onStart()
         val uid = Sesion.uid() ?: return
 
-        // Cada vez que cambian: las pasamos al adaptador, repintamos y mostramos
-        // un texto de ayuda si no hay ninguna ("\n" = salto de línea).
+        // Actualiza la lista cada vez que cambian los envíos en Firestore o muestra un aviso si está vacía
         escuchas = OperacionesRepository.escucharMias(uid, { lista ->
             adaptador.operaciones = lista
             adaptador.notifyDataSetChanged()
             tvVacio.visibility = if (lista.isEmpty()) View.VISIBLE else View.GONE
             tvVacio.text = "Todavía no tienes envíos.\nPide uno desde la ficha de un juego."
 
-        // Si falla, mostramos el error.
+            // Muestra un mensaje de error si falla la carga de datos
         }, { e ->
             tvVacio.visibility = View.VISIBLE
             tvVacio.text = "No se pudieron cargar los envíos: ${e.message}"
         })
     }
 
-    // onStop = deja de verse: cerramos las dos escuchas.
+    // Detiene las escuchas activas de Firestore al ocultarse la pantalla
     override fun onStop() {
         super.onStop()
         escuchas.forEach { it.remove() }
         escuchas = emptyList()
     }
 
-    // Pregunta antes de cambiar el estado de una solicitud.
+    // Muestra un diálogo de confirmación antes de cambiar el estado de una solicitud de envío
     private fun confirmarCambio(op: Operacion, nuevoEstado: String, uid: String) {
-        // El texto de la pregunta según la acción.
+        // Selecciona el mensaje de confirmación adecuado según el nuevo estado solicitado
         val pregunta = when (nuevoEstado) {
             "aceptada" -> "¿Aceptar la solicitud de ${op.solicitanteNombre}? El juego dejará de verse en el catálogo."
             "enviada" -> "¿Marcar ${op.juegoTitulo} como enviado?"
@@ -104,8 +102,7 @@ class EnviosActivity : AppCompatActivity() {
             else -> "¿Cancelar esta solicitud?"
         }
 
-        // Diálogo "Sí / No". Si dice que sí, cambiamos el estado (le decimos si soy el dueño)
-        // y, si falla, avisamos.
+        // Ejecuta la actualización del estado en firestore si el usuario confirma la acción
         AlertDialog.Builder(this)
             .setMessage(pregunta)
             .setNegativeButton("No", null)

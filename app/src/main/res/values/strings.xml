@@ -1,10 +1,5 @@
-<!-- ========================================================================== -->
-<!-- RECURSO: values/strings.xml -->
-<!-- QUÉ ES: textos generales de la app. Se usan con @string/nombre o R.string.nombre. -->
-<!-- ========================================================================== -->
+<!-- Textos generales de la aplicación nombre de la app y enlace subrayado para entrar como invitado -->
 <resources>
-    <!-- El nombre de la app (el que se ve debajo del icono). Lo usa el AndroidManifest.xml. -->
     <string name="app_name">RulaJuego</string>
-    <!-- "Seguir explorando como invitado" del login. <u>...</u> lo subraya. -->
     <string name="guest_continue"><u>Seguir explorando como invitado</u></string>
 </resources>

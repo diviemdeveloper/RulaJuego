@@ -1,33 +1,22 @@
-// ==========================================================================
-// ARCHIVO: envios/OperacionesRepository.kt
-// QUÉ ES: el único sitio que habla con la colección "operaciones" (las solicitudes
-// de envío): crearlas, escucharlas y cambiar su estado.
-// ==========================================================================
 package com.example.rulajuego.envios
 
-// IMPORTS: el repositorio de juegos (para ocultar/mostrar el juego), Task y Firestore.
 import com.example.rulajuego.catalogo.JuegosRepository
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 
-// "object" = solo hay uno en toda la app.
+// Gestiona la creación, escucha en tiempo real y actualización de estado de las operaciones de envío
 object OperacionesRepository {
-    // Atajo para la colección "operaciones".
+    // Devuelve la referencia a la colección de operaciones en Firestore
     private val operaciones get() = FirebaseFirestore.getInstance().collection("operaciones")
 
-    // CREAR UNA SOLICITUD nueva en estado "pendiente".
-    // La crea siempre quien pide el juego (las reglas de seguridad lo exigen).
-    // "Task<*>" = una tarea que terminará más tarde (para saber si salió bien o mal).
+    // Crea una nueva solicitud de envío en estado pendiente con la marca de tiempo del servidor
     fun crear(
         juegoId: String, juegoTitulo: String, tipo: String,
         duenoId: String, duenoNombre: String, solicitanteId: String, solicitanteNombre: String,
         dias: Int, seguro: Boolean, precioTotal: Double,
         empresaEnvio: String, fechaRecogida: String, direccionEntrega: String
-
-    // add() crea un documento con id automático con todos estos campos.
-    // La fecha la pone el servidor (serverTimestamp).
     ): Task<*> = operaciones.add(hashMapOf(
         "juegoId" to juegoId,
         "juegoTitulo" to juegoTitulo,
@@ -46,26 +35,20 @@ object OperacionesRepository {
         "fechaCreacion" to FieldValue.serverTimestamp()
     ))
 
-    // ESCUCHAR MIS SOLICITUDES: las que YO pido y las que ME piden.
-    // Las reglas solo dejan leer las operaciones donde eres dueño o solicitante,
-    // y Firestore no deja hacer una consulta "A o B" así. Por eso abrimos
-    // DOS escuchas y juntamos los resultados.
-    // Devuelve una lista con los dos "mandos" para poder cerrarlas.
+    // Escucha en tiempo real las solicitudes enviadas y recibidas por el usuario combinando dos consultas
     fun escucharMias(
         uid: String, alCambiar: (List<Operacion>) -> Unit, alFallar: (Exception) -> Unit
     ): List<ListenerRegistration> {
-        // Dos "cajones": las que pido y las que recibo (clave = id de la operación).
+        // Almacena por separado las solicitudes realizadas y recibidas indexadas por su identificador
         val pedidas = HashMap<String, Operacion>()
         val recibidas = HashMap<String, Operacion>()
 
-        // avisar() junta los dos cajones, quita repetidas (distinctBy) y ordena
-        // de la más nueva a la más antigua. Luego se lo entrega a la pantalla.
+        // Combina ambas colecciones, elimina duplicados, ordena por fecha descendente y notifica a la vista
         fun avisar() = alCambiar((pedidas.values + recibidas.values)
             .distinctBy { it.id }
             .sortedByDescending { it.fechaCreacion?.time ?: Long.MAX_VALUE })
 
-        // Escucha 1: las que PIDO yo (solicitanteId = mi uid). Cada vez que cambian,
-        // vaciamos su cajón, lo rellenamos y avisamos.
+        // Escucha los cambios en las solicitudes donde el usuario participa como solicitante
         val a = operaciones.whereEqualTo("solicitanteId", uid).addSnapshotListener { r, e ->
             if (e != null) return@addSnapshotListener alFallar(e)
             pedidas.clear()
@@ -73,7 +56,7 @@ object OperacionesRepository {
             avisar()
         }
 
-        // Escucha 2: las que ME PIDEN (duenoId = mi uid). Igual.
+        // Escucha los cambios en las solicitudes donde el usuario participa como propietario del juego
         val b = operaciones.whereEqualTo("duenoId", uid).addSnapshotListener { r, e ->
             if (e != null) return@addSnapshotListener alFallar(e)
             recibidas.clear()
@@ -83,19 +66,19 @@ object OperacionesRepository {
         return listOf(a, b)
     }
 
-    // CAMBIAR EL ESTADO de una solicitud.
+    // Actualiza el estado de la solicitud y sincroniza la disponibilidad del juego si actúa el dueño
     fun cambiarEstado(op: Operacion, nuevoEstado: String, soyDueno: Boolean): Task<Void> {
-        // 1) Guardamos el nuevo estado.
+        // Guarda el nuevo estado de la operación en Firestore
         val tarea = operaciones.document(op.id).update("estado", nuevoEstado)
 
-        // 2) Si lo hace el DUEÑO, además actualizamos el juego en el catálogo:
+        // Actualiza la disponibilidad del juego en el catálogo cuando la acción la realiza el propietario
         if (soyDueno) {
             when {
-                // - al ACEPTAR: el juego deja de estar disponible y queda reservado para quien lo pidió;
+                // Oculta el juego del catálogo y lo marca como reservado al aceptar la solicitud
                 nuevoEstado == "aceptada" ->
                     JuegosRepository.cambiarDisponible(op.juegoId, false, op.solicitanteId)
 
-                // - al DEVOLVERSE, o al CANCELAR una que ya estaba aceptada: vuelve a estar disponible.
+                // Restaura la disponibilidad del juego al marcarlo como devuelto o cancelar una reserva aceptada
                 nuevoEstado == "devuelta" ||
                         (nuevoEstado == "cancelada" && op.estado == "aceptada") ->
                     JuegosRepository.cambiarDisponible(op.juegoId, true, null)

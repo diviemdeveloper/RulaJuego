@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: etiqueta_turquesa_oscura.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Etiqueta turquesa oscuro con esquinas redondeadas. -->
-<!-- SE USA EN: las etiquetas "Alquiler" y "Préstamo". -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Fondo turquesa oscuro sólido con esquinas redondeadas-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Relleno de un solo color: @color/rula_turquesa_oscuro. -->
     <solid android:color="@color/rula_turquesa_oscuro" />
-
-    <!-- Esquinas redondeadas con radio 12dp. -->
     <corners android:radius="12dp" />
 </shape>

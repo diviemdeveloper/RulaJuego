@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: circulo_turquesa.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Círculo turquesa oscuro. -->
-<!-- SE USA EN: el avatar con la inicial y la forma de la foto de perfil. -->
-<!-- <shape> dibuja una forma: aquí un óvalo (círculo). Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Círculo o óvalo sólido de color turquesa oscuro -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <!-- Relleno de un solo color: @color/rula_turquesa_oscuro. -->
     <solid android:color="@color/rula_turquesa_oscuro" />
 </shape>

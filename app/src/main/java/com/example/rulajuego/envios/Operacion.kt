@@ -1,53 +1,42 @@
-// ==========================================================================
-// ARCHIVO: envios/Operacion.kt
-// QUÉ ES: el "molde" de una SOLICITUD de alquiler, préstamo o intercambio con
-// envío por paquetería (colección "operaciones" de Firestore).
-// CICLO DE ESTADOS:
-//   pendiente -> aceptada -> enviada -> devuelta   (alquiler y préstamo)
-//   pendiente -> aceptada -> enviada               (intercambio: no se devuelve)
-//   pendiente -> cancelada                         (rechazada o cancelada)
-// ==========================================================================
 package com.example.rulajuego.envios
 
-// IMPORTS: el documento de Firestore, fechas y formato de números.
 import com.google.firebase.firestore.DocumentSnapshot
 import java.util.Date
 import java.util.Locale
 
-// "data class" = clase solo para guardar datos. Cada "val" es un campo:
+// Modelo de datos que representa una solicitud de alquiler, préstamo o intercambio con envío
 data class Operacion(
-    // id = identificador de la solicitud; juegoId y juegoTitulo = el juego pedido.
+    // Identificador de la operación y datos básicos del juego solicitado
     val id: String,
     val juegoId: String,
     val juegoTitulo: String,
 
-    // tipo = "alquiler", "prestamo" o "intercambio".
+    // Modalidad de la operación ya sea alquiler, préstamo o intercambio
     val tipo: String,
 
-    // dueño = quien presta el juego; solicitante = quien lo pide (id y nombre de cada uno).
+    // Identificadores y nombres del propietario del juego y del usuario solicitante
     val duenoId: String,
     val duenoNombre: String,
     val solicitanteId: String,
     val solicitanteNombre: String,
 
-    // estado = pendiente, aceptada, enviada, devuelta o cancelada.
+    // Estado actual de la solicitud en su ciclo de vida
     val estado: String,
 
-    // dias = días pedidos (Int = número entero); seguro = si lleva seguro; precioTotal = total en euros.
+    // Duración solicitada, contratación de seguro anti-rotura e importe total
     val dias: Int,
     val seguro: Boolean,
     val precioTotal: Double,
 
-    // Datos del envío: empresa, fecha de recogida (dd/MM/aaaa) y dirección de entrega.
+    // Datos logísticos de empresa de mensajería, fecha de recogida y dirección de entrega
     val empresaEnvio: String,
     val fechaRecogida: String,
     val direccionEntrega: String,
 
-    // fechaCreacion = cuándo se hizo la solicitud.
+    // Fecha y hora en que se creó la solicitud en el servidor
     val fechaCreacion: Date?
 ) {
-    // PROPIEDADES CALCULADAS (se calculan al pedirlas):
-    // tipoTexto = el tipo con mayúscula y tilde, para mostrarlo.
+    // Devuelve el nombre de la modalidad formateado con mayúscula inicial y tilde
     val tipoTexto: String
         get() = when (tipo) {
             "alquiler" -> "Alquiler"
@@ -55,7 +44,7 @@ data class Operacion(
             else -> "Intercambio"
         }
 
-    // estadoTexto = el estado con mayúscula, para mostrarlo.
+    // Devuelve el estado actual formateado con mayúscula inicial para mostrar en pantalla
     val estadoTexto: String
         get() = when (estado) {
             "pendiente" -> "Pendiente"
@@ -65,14 +54,14 @@ data class Operacion(
             else -> "Cancelada"
         }
 
-    // seDevuelve = el alquiler y el préstamo se devuelven; el intercambio no.
+    // Indica si la modalidad requiere devolver el juego al finalizar el plazo
     val seDevuelve: Boolean get() = tipo == "alquiler" || tipo == "prestamo"
 
-    // totalTexto = el total con formato español, por ejemplo "8,00 €".
+    // Formatea el precio total con dos decimales y símbolo de euro según el estándar español
     val totalTexto: String get() = String.format(Locale("es", "ES"), "%.2f €", precioTotal)
 
     companion object {
-        // Convierte un documento de Firestore en una Operacion (con valores por defecto si falta algo).
+        // Construye una instancia de Operacion a partir de un documento obtenido de Firestore
         fun desde(doc: DocumentSnapshot): Operacion = Operacion(
             id = doc.id,
             juegoId = doc.getString("juegoId") ?: "",
@@ -84,7 +73,7 @@ data class Operacion(
             solicitanteNombre = doc.getString("solicitanteNombre") ?: "",
             estado = doc.getString("estado") ?: "pendiente",
 
-            // Firestore guarda los enteros como Long (número grande); lo pasamos a Int.
+            // Convierte el número entero almacenado como Long en Firestore a tipo Int
             dias = (doc.getLong("dias") ?: 0L).toInt(),
             seguro = doc.getBoolean("seguro") ?: false,
             precioTotal = doc.getDouble("precioTotal") ?: 0.0,

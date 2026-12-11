@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: item_chat.xml -->
-<!-- QUÉ ES: una FILA de la lista de chats. La rellena ChatsListActivity (ChatsAdapter). -->
-<!-- ESTRUCTURA: [icono "J"] [columna: nombre y hora / juego / último mensaje] [etiqueta Reservado] -->
-<!-- ========================================================================== -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -13,7 +9,7 @@
     android:orientation="horizontal"
     android:padding="14dp">
 
-    <!-- Icono cuadrado con degradado (bg_game_icon) y una "J" de juego. -->
+    <!-- icono cuadrado con degradado -->
     <TextView
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -22,7 +18,7 @@
         android:text="J"
         android:textSize="20sp" />
 
-    <!-- Columna central (layout_weight="1" = ocupa el ancho libre). -->
+    <!-- Columna central -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"

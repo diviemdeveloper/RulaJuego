@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: bg_input.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Rectángulo redondeado del color del campo de escribir del chat. -->
-<!-- SE USA EN: el campo de mensaje del chat y el icono del estado vacío. -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Fondo sólido de color para campos de texto con esquinas redondeadas -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Relleno de un solo color: @color/rj_input. -->
     <solid android:color="@color/rj_input" />
-
-    <!-- Esquinas redondeadas con radio 16dp. -->
     <corners android:radius="16dp" />
 </shape>
