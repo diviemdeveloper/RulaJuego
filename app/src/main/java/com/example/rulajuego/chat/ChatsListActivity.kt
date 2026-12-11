@@ -1,14 +1,5 @@
-// ==========================================================================
-// ARCHIVO: chat/ChatsListActivity.kt
-// QUÉ ES: la pantalla "Chats Abiertos": la lista de MIS CONVERSACIONES,
-// actualizada en tiempo real. Al tocar una, se abre la conversación.
-// SU DISEÑO ESTÁ EN: res/layout/activity_chats_list.xml (y cada fila en item_chat.xml)
-// USA "VIEW BINDING": en vez de findViewById, Android genera una clase
-// (ActivityChatsListBinding) con una propiedad por cada id: binding.rvChats...
-// ==========================================================================
 package com.example.rulajuego.chat
 
-// IMPORTS: vistas, listas, las clases de binding generadas y Firestore.
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -23,122 +14,123 @@ import com.example.rulajuego.databinding.ActivityChatsListBinding
 import com.example.rulajuego.databinding.ItemChatBinding
 import com.google.firebase.firestore.ListenerRegistration
 
-// Esta clase es una pantalla.
+// Esta es la pantalla donde aparecen todos los chats que tiene abiertos el usuario
 class ChatsListActivity : AppCompatActivity() {
-    // binding = acceso directo a todas las vistas del diseño.
+
+    // Esto sirve para acceder a los elementos de la pantalla
     private lateinit var binding: ActivityChatsListBinding
 
-    // El adaptador de la lista: al tocar un chat, abre ChatActivity con su id.
+    // Aqui abrimos la conversacion cuando pulsamos sobre un chat
     private val adapter = ChatsAdapter { chat ->
         startActivity(Intent(this, ChatActivity::class.java).putExtra(ChatActivity.EXTRA_CHAT_ID, chat.id))
     }
 
-    // El "mando" de la escucha de Firestore.
+    // Esto sirve para escuchar los cambios de Firebase
     private var escucha: ListenerRegistration? = null
 
-    // onCreate = una vez al crear la pantalla.
+    // Esto se ejecuta cuando se crea la pantalla
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // "Inflamos" el diseño con binding y lo ponemos en pantalla.
         binding = ActivityChatsListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Flecha de volver de la barra de arriba: cierra la pantalla.
+        // Esto es para volver a la pantalla anterior
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        // La lista: una fila debajo de otra, con nuestro adaptador.
+        // Aqui configuramos la lista donde van a aparecer los chats
         binding.rvChats.layoutManager = LinearLayoutManager(this)
         binding.rvChats.adapter = adapter
 
-        // "Ir al catálogo" (sale cuando no hay chats): vuelve atrás.
+        // Este boton sirve para volver al catalogo
         binding.btnGoCatalog.setOnClickListener { finish() }
     }
 
-    // onStart = la pantalla empieza a verse.
+    // Esto se ejecuta cuando la pantalla empieza a verse
     override fun onStart() {
         super.onStart()
         val uid = Sesion.uid()
 
-        // Sin sesión no hay chats: mostramos la lista vacía y avisamos.
+        // Aqui comprobamos si el usuario ha iniciado sesion
         if (uid == null || !Sesion.estaLogueado(this)) {
             mostrar(emptyList())
             Toast.makeText(this, "Inicia sesión para ver tus chats", Toast.LENGTH_SHORT).show()
             return
         }
 
-        // Con sesión: le decimos al adaptador quién soy y escuchamos mis chats.
-        // "::mostrar" = la función mostrar (se llamará con cada lista nueva).
+        // Si tiene sesion cargamos sus chats y mostramos un aviso si hay algun error
         adapter.miUid = uid
         escucha = ChatRepository.escucharMisChats(uid, ::mostrar) { e ->
             Toast.makeText(this, "No se pudieron cargar los chats: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
-    // onStop = deja de verse: dejamos de escuchar.
+    // Esto sirve para dejar de escuchar los cambios cuando salimos de la pantalla
     override fun onStop() {
         super.onStop()
         escucha?.remove()
         escucha = null
     }
 
-    // Pinta la lista:
+    // Esta funcion se encarga de mostrar los chats del usuario
     private fun mostrar(chats: List<Chat>) {
-        // el contador ("1 chat" / "3 chats"),
+
+        // Aqui mostramos la cantidad de chats que tiene abiertos
         binding.tvCount.text = if (chats.size == 1) "1 chat" else "${chats.size} chats"
 
-        // la tarjeta de "No tienes chats abiertos" (solo si no hay ninguno) o la lista,
+        // Si no tiene ningun chat mostramos un aviso en vez de la lista
         binding.emptyState.visibility = if (chats.isEmpty()) View.VISIBLE else View.GONE
         binding.rvChats.visibility = if (chats.isEmpty()) View.GONE else View.VISIBLE
 
-        // y los chats en el adaptador, que repinta todo.
+        // Esto sirve para actualizar la lista de conversaciones
         adapter.chats = chats
         adapter.notifyDataSetChanged()
     }
 
-    // ADAPTADOR DE LA LISTA DE CHATS (clase dentro de la pantalla).
+    // Este es el adaptador que se encarga de mostrar cada chat en la lista
     class ChatsAdapter(private val alPulsar: (Chat) -> Unit) : RecyclerView.Adapter<ChatsAdapter.ChatViewHolder>() {
-        // La lista de chats y mi uid (para saber quién es "la otra persona").
+
+        // Aqui guardamos los chats y el id de nuestro usuario
         var chats: List<Chat> = emptyList()
         var miUid: String? = null
 
-        // Cada fila guarda su "binding" (acceso a las vistas de item_chat.xml).
+        // Esto sirve para acceder a los elementos del diseño de cada chat
         class ChatViewHolder(val b: ItemChatBinding) : RecyclerView.ViewHolder(b.root)
 
-        // Crear una fila nueva inflando item_chat.xml.
+        // Aqui creamos el diseño de cada fila de la lista
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChatViewHolder =
             ChatViewHolder(ItemChatBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
-        // Rellenar una fila con su chat:
+        // Esto sirve para rellenar cada fila con los datos de la conversacion
         override fun onBindViewHolder(holder: ChatViewHolder, position: Int) {
             val chat = chats[position]
 
-            // nombre de la otra persona;
+            // Aqui mostramos el nombre de la otra persona
             holder.b.tvOwner.text = chat.otroNombre(miUid)
 
-            // el juego, con la consola entre paréntesis si la hay (el chat de moderación no tiene);
+            // Esto muestra el nombre del juego y la consola si tiene
             holder.b.tvGame.text = if (chat.juegoConsola.isEmpty()) chat.juegoTitulo
-                else "${chat.juegoTitulo} (${chat.juegoConsola})"
+            else "${chat.juegoTitulo} (${chat.juegoConsola})"
 
-            // si no hay mensajes: "Sin mensajes" y sin hora;
+            // Si todavia no hay mensajes mostramos Sin mensajes
             if (chat.ultimoMensaje.isEmpty()) {
                 holder.b.tvTime.text = ""
                 holder.b.tvLast.text = "Sin mensajes"
 
-            // si los hay: la hora y el último mensaje ("Tú: ..." si lo envié yo);
+                // Si hay mensajes mostramos el ultimo y la hora a la que se envio
             } else {
                 holder.b.tvTime.text = formatearHora(chat.fechaUltimoMensaje)
                 holder.b.tvLast.text = if (chat.ultimoRemitenteId == miUid) "Tú: ${chat.ultimoMensaje}" else chat.ultimoMensaje
             }
 
-            // la etiqueta "Reservado" si el juego está reservado;
+            // Aqui mostramos la etiqueta de reservado si el juego esta reservado
             holder.b.tvReserved.visibility = if (chat.reservado) View.VISIBLE else View.GONE
 
-            // y al tocar la fila, abrimos el chat.
+            // Esto sirve para abrir la conversacion cuando pulsamos sobre ella
             holder.b.root.setOnClickListener { alPulsar(chat) }
         }
 
-        // Cuántas filas hay.
+        // Esto devuelve la cantidad de chats que hay en la lista
         override fun getItemCount(): Int = chats.size
     }
 }
