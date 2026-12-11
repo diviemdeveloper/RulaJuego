@@ -1,26 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- RECURSO: values/colors.xml -->
-<!-- QUÉ ES: la PALETA DE COLORES oficial de RulaJuego. -->
-<!-- Se usan con @color/nombre en los XML y con R.color.nombre en Kotlin. -->
-<!-- Si cambias un color aquí, cambia en TODA la app. -->
-<!-- Formato: #RRGGBB (rojo, verde, azul en hexadecimal). -->
-<!-- ========================================================================== -->
+
 <resources>
-    <!-- color principal: pestaña marcada, botones principales, precio del alquiler -->
+
     <color name="rula_turquesa">#169E9A</color>
-    <!-- avatar con la inicial y etiquetas de Alquiler y Préstamo -->
+
     <color name="rula_turquesa_oscuro">#0D6462</color>
-    <!-- Intercambio, avisos y "Borrar juego" -->
+
     <color name="rula_naranja">#D96828</color>
-    <!-- Préstamo, botón "Invitado" y estado pendiente -->
+
     <color name="rula_dorado">#E8B84B</color>
-    <!-- texto principal (claro, porque el fondo es oscuro) -->
+
     <color name="rula_fondo_claro">#FAF7F2</color>
-    <!-- texto secundario e iconos no marcados de la barra inferior -->
+
     <color name="rula_gris_mando">#EAECEF</color>
-    <!-- fondo de las pantallas -->
+
     <color name="rula_fondo_oscuro">#1A1412</color>
-    <!-- fondo de tarjetas, campos y barra inferior -->
+
     <color name="rula_superficie_oscuro">#29201D</color>
 </resources>

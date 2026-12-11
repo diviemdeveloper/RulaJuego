@@ -1,20 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: boton_dorado.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Píldora marrón con borde dorado. -->
-<!-- SE USA EN: el botón "Invitado" de las cabeceras. -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Fondo marrón oscuro con borde dorado y forma de pastilla -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Relleno de un solo color: #382C14. -->
     <solid android:color="#382C14" />
-
-    <!-- Borde de 1.5dp de grosor y color @color/rula_dorado. -->
     <stroke
         android:width="1.5dp"
         android:color="@color/rula_dorado" />
-
-    <!-- Esquinas redondeadas con radio 50dp. Con un radio tan grande sale forma de píldora. -->
     <corners android:radius="50dp" />
 </shape>

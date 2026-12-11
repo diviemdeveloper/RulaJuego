@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: circulo_oscuro.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Círculo oscuro. -->
-<!-- SE USA EN: los botones redondos de mensajes, ajustes y volver. -->
-<!-- <shape> dibuja una forma: aquí un óvalo (círculo). Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Círculo o óvalo sólido de color oscuro -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <!-- Relleno de un solo color: @color/rula_superficie_oscuro. -->
     <solid android:color="@color/rula_superficie_oscuro" />
 </shape>

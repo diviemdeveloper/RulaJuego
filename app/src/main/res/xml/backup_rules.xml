@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- RECURSO: xml/backup_rules.xml -->
-<!-- QUÉ ES: reglas de la COPIA DE SEGURIDAD automática de Android (Android 11 o anterior). -->
-<!-- Está vacío a propósito: se usa el comportamiento por defecto (se copian las -->
-<!-- preferencias y archivos de la app). Lo enlaza el AndroidManifest.xml. -->
-<!-- ========================================================================== -->
+<!-- Reglas de copia de seguridad automática en la nube para dispositivos con Android 11 o inferior -->
 <full-backup-content>
 
 </full-backup-content>

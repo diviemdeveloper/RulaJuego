@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: activity_terminos.xml -->
-<!-- PANTALLA: TerminosActivity ("Términos y privacidad"). -->
-<!-- ESTRUCTURA: barra de arriba, dos pestañas y el texto con scroll. -->
-<!-- ========================================================================== -->
-
+<!-- Diseño principal de la pantalla de textos legales con barra superior, pestañas y área de lectura -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -13,7 +8,7 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- BARRA DE ARRIBA: flecha de volver y título. -->
+    <!-- Barra superior de navegación con flecha de retroceso y título de la pantalla -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/terminos_toolbar"
         android:layout_width="match_parent"
@@ -23,6 +18,7 @@
         app:title="Términos y privacidad"
         app:titleTextColor="@color/rula_fondo_claro" />
 
+    <!-- Contenedor horizontal para las dos pestañas de selección de documento legal -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,7 +26,7 @@
         android:paddingHorizontal="16dp"
         android:paddingBottom="8dp">
 
-        <!-- PESTAÑAS: "Términos de uso" (marcada al abrir) ... -->
+        <!-- Pestaña para mostrar los términos de uso seleccionada por defecto -->
         <TextView
             android:id="@+id/tabTerminos"
             android:layout_width="0dp"
@@ -44,7 +40,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- ... y "Privacidad". -->
+        <!-- Pestaña para cambiar a la lectura de la política de privacidad -->
         <TextView
             android:id="@+id/tabPrivacidad"
             android:layout_width="0dp"
@@ -58,14 +54,13 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Contenedor con scroll para el texto largo. -->
+    <!-- Contenedor desplazable verticalmente para leer textos legales extensos -->
     <ScrollView
         android:id="@+id/scrollLegal"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- El texto legal (viene de legal/Legal.kt). -->
-        <!-- textIsSelectable="true" = se puede seleccionar y copiar; lineSpacingExtra = más espacio entre líneas. -->
+        <!-- Tarjeta de texto seleccionable donde se carga dinámicamente el contenido legal -->
         <TextView
             android:id="@+id/tvTextoLegal"
             android:layout_width="match_parent"

@@ -1,14 +1,5 @@
-// ==========================================================================
-// ARCHIVO: catalogo/Juego.kt
-// QUÉ ES: el "molde" de un JUEGO del catálogo. Cada juego que leemos de la
-// colección "juegos" de Firestore se convierte en un objeto Juego.
-// También tiene funciones de ayuda para las FOTOS (pasarlas a texto y al revés)
-// y para elegir la imagen de cada juego.
-// ==========================================================================
 package com.example.rulajuego.catalogo
 
-// IMPORTS: imágenes (Bitmap, BitmapFactory), Base64 (convertir bytes en texto),
-// ImageView, el documento de Firestore, un "flujo" de bytes y Locale (formato de números).
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
@@ -18,50 +9,48 @@ import com.google.firebase.firestore.DocumentSnapshot
 import java.io.ByteArrayOutputStream
 import java.util.Locale
 
-// "data class" = una clase pensada SOLO para guardar datos.
-// Cada "val" es un dato del juego (val = no cambia una vez creado):
+// Modelo de datos que representa un juego del catálogo y gestiona la conversión de sus imágenes
 data class Juego(
-    // id = el identificador del documento en Firestore.
+    // Identificador único del documento del juego en Firestore
     val id: String,
 
-    // titulo = el nombre del juego.
+    // Nombre comercial del videojuego publicado
     val titulo: String,
 
-    // plataforma = la familia: PlayStation, Xbox, Nintendo o PC (la usa el filtro "Consolas").
+    // Familia general de hardware utilizada para el filtrado por plataformas
     val plataforma: String,
 
-    // consola = la consola concreta: PlayStation 5, Nintendo Switch...
+    // Modelo específico de consola al que pertenece el juego
     val consola: String,
 
-    // modalidad = "alquiler", "prestamo" o "intercambio".
+    // Modalidad de transacción ya sea alquiler, préstamo o intercambio
     val modalidad: String,
 
-    // estado = estado físico (Como nuevo, Buen estado...). descripcion = texto libre.
+    // Estado físico de conservación y descripción detallada del anuncio
     val estado: String,
     val descripcion: String,
 
-    // precioDia = euros por día (solo en alquiler). Double = número con decimales.
+    // Importe diario en euros aplicable únicamente en la modalidad de alquiler
     val precioDia: Double,
 
-    // Datos del dueño: su uid, su nombre y su valoración.
+    // Identificador, nombre y puntuación media del usuario propietario
     val duenoId: String,
     val duenoNombre: String,
     val duenoValoracion: Double,
 
-    // caratula = nombre de una imagen de ejemplo (call, kart, halo...). Vacío en los juegos publicados.
+    // Nombre del recurso de carátula predefinida para juegos de ejemplo
     val caratula: String,
 
-    // foto = la foto de la cámara convertida en texto (Base64). Vacío si no tiene.
+    // Fotografía capturada por el usuario codificada en cadena de texto Base64
     val foto: String,
 
-    // disponible = si se ve en el catálogo (true/false).
+    // Indica si el juego está visible y disponible para recibir solicitudes
     val disponible: Boolean,
 
-    // fecha = segundos de la fecha de publicación (para ordenar de más nuevo a más viejo).
+    // Marca de tiempo en segundos utilizada para ordenar cronológicamente el catálogo
     val fecha: Long
 ) {
-    // PROPIEDADES CALCULADAS: no se guardan, se calculan cada vez que se piden ("get()").
-    // tipo = el nombre bonito de la modalidad para mostrar en pantalla.
+    // Devuelve el nombre de la modalidad formateado con mayúscula inicial y tilde
     val tipo: String
         get() = when (modalidad) {
             "alquiler" -> "Alquiler"
@@ -69,8 +58,7 @@ data class Juego(
             else -> "Intercambio"
         }
 
-    // consolaCorta = la etiqueta pequeña sobre la carátula:
-    // "PlayStation 5" -> "PS5"; cualquier Switch -> "SWITCH"; cualquier Xbox -> "XBOX".
+    // Genera una etiqueta abreviada de la consola para superponer en la tarjeta
     val consolaCorta: String
         get() = when {
             consola.startsWith("PlayStation ") -> "PS" + consola.removePrefix("PlayStation ")
@@ -79,9 +67,7 @@ data class Juego(
             else -> consola.uppercase()
         }
 
-    // valoracionTexto = la valoración como texto:
-    // 0 -> "Nuevo"; número entero (5.0) -> "5"; con decimales -> "4.9".
-    // "% 1.0 == 0.0" = el resto de dividir entre 1 es 0, o sea, no tiene decimales.
+    // Formatea la valoración numérica del propietario o muestra Nuevo si no tiene reseñas
     val valoracionTexto: String
         get() = when {
             duenoValoracion <= 0.0 -> "Nuevo"
@@ -89,20 +75,17 @@ data class Juego(
             else -> String.format(Locale.US, "%.1f", duenoValoracion)
         }
 
-    // precioTexto = el precio con formato español, por ejemplo "2,50€/día".
+    // Formatea el precio diario con dos decimales y símbolo de euro según el estándar español
     val precioTexto: String
         get() = String.format(Locale("es", "ES"), "%.2f€/día", precioDia)
 
-    // companion object = funciones que se usan con el nombre de la clase: Juego.desde(...), Juego.fotoATexto(...)...
     companion object {
-        // Convierte un documento de Firestore en un Juego.
-        // Devuelve null si el documento no tiene título (lo descartamos).
+        // Convierte un documento de Firestore en una instancia de Juego descartando registros sin título
         fun desde(doc: DocumentSnapshot): Juego? {
-            // Si no hay título, salimos devolviendo null.
+            // Cancela la conversión si el documento carece de título válido
             val titulo = doc.getString("titulo") ?: return null
 
-            // Creamos el Juego campo a campo. Cada "?: valor" es el valor por defecto
-            // si el campo no existe en el documento (así un campo que falte no rompe la app).
+            // Construye el objeto asignando valores predeterminados a los campos opcionales ausentes
             return Juego(
                 id = doc.id,
                 titulo = titulo,
@@ -119,41 +102,37 @@ data class Juego(
                 foto = doc.getString("foto") ?: "",
                 disponible = doc.getBoolean("disponible") ?: true,
 
-                // Un juego recién publicado aún no tiene la fecha del servidor:
-                // le damos el número más grande posible para que salga el PRIMERO de la lista.
+                // Asigna el valor máximo temporal para priorizar juegos recién publicados sin sello del servidor
                 fecha = doc.getTimestamp("fechaPublicacion")?.seconds ?: Long.MAX_VALUE
             )
         }
 
-        // Medida máxima (en píxeles) del lado más largo de las fotos que guardamos.
-        // Pequeña a propósito: Firestore admite como mucho 1 MB por documento.
+        // Define el tamaño máximo en píxeles del lado mayor para limitar el peso en Firestore
         private const val LADO_MAXIMO_FOTO = 480
 
-        // Convierte una foto en TEXTO para poder guardarla dentro de un documento de Firestore.
-        // (Guardar archivos en Firebase Storage exige el plan de pago, por eso lo hacemos así.)
+        // Redimensiona, comprime en JPEG y codifica una imagen Bitmap a cadena Base64
         fun fotoATexto(foto: Bitmap): String {
-            // PASO 1: calculamos cuánto hay que encogerla (1 = no hace falta encoger).
+            // Calcula el factor de reducción proporcional respetando el límite máximo permitido
             val escala = minOf(1f, LADO_MAXIMO_FOTO.toFloat() / maxOf(foto.width, foto.height))
 
-            // PASO 2: si es más grande que 480, la encogemos manteniendo la proporción.
+            // Escala la imagen si supera las dimensiones máximas establecidas
             val reducida = if (escala < 1f) Bitmap.createScaledBitmap(
                 foto, (foto.width * escala).toInt(), (foto.height * escala).toInt(), true
             ) else foto
 
-            // PASO 3: la comprimimos en JPEG con calidad 75 (de 100) dentro de una lista de bytes.
+            // Comprime la imagen resultante en formato JPEG dentro de un flujo de bytes
             val bytes = ByteArrayOutputStream()
             reducida.compress(Bitmap.CompressFormat.JPEG, 75, bytes)
 
-            // PASO 4: convertimos esos bytes en texto Base64 (NO_WRAP = sin saltos de línea).
+            // Convierte el arreglo de bytes comprimidos en texto Base64 sin saltos de línea
             return Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
         }
 
-        // El camino contrario: convierte el texto Base64 en una imagen.
-        // Devuelve null si el texto está vacío o roto.
+        // Decodifica una cadena de texto Base64 en una imagen Bitmap o devuelve null si falla
         fun textoAFoto(texto: String): Bitmap? {
             if (texto.isEmpty()) return null
 
-            // "try / catch" = intenta hacerlo; si da error, en vez de cerrarse la app devuelve null.
+            // Captura posibles errores de formato al decodificar cadenas corruptas o inválidas
             return try {
                 val bytes = Base64.decode(texto, Base64.NO_WRAP)
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
@@ -162,15 +141,14 @@ data class Juego(
             }
         }
 
-        // Pone en una imagen de la pantalla: la foto si la tiene; si no, la carátula de ejemplo o el logo.
+        // Carga en un ImageView la foto personalizada del usuario o la carátula predefinida
         fun ponerImagen(vista: ImageView, foto: String, caratula: String) {
             val bitmap = textoAFoto(foto)
             if (bitmap != null) vista.setImageBitmap(bitmap)
             else vista.setImageResource(caratulaRes(caratula))
         }
 
-        // Traduce el nombre de la carátula a la imagen de res/drawable que le corresponde.
-        // Si no coincide con ninguna, devuelve el logo de RulaJuego.
+        // Asocia el identificador textual de carátula con su recurso gráfico correspondiente
         fun caratulaRes(caratula: String): Int = when (caratula) {
             "call" -> R.drawable.call
             "kart" -> R.drawable.kart

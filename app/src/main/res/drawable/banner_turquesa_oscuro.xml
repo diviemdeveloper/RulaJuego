@@ -1,19 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: banner_turquesa_oscuro.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Píldora verde oscuro con borde turquesa. -->
-<!-- SE USA EN: banner "Modo Gratis", botón de modalidad elegido y "Publicar", "Guardar cambios", botón principal de Envíos. -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Recurso grafico con fondo verde oscuro, borde turquesa y esquinas completamente redondeadas -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Relleno de un solo color: #163231. -->
     <solid android:color="#163231" />
-
-    <!-- Borde de 1dp de grosor y color @color/rula_turquesa. -->
     <stroke
         android:width="1dp"
         android:color="@color/rula_turquesa" />
-
-    <!-- Esquinas redondeadas con radio 50dp. Con un radio tan grande sale forma de píldora. -->
     <corners android:radius="50dp" />
 </shape>

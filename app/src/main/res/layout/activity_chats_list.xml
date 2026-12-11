@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: activity_chats_list.xml -->
-<!-- PANTALLA: ChatsListActivity ("Chats Abiertos"). -->
-<!-- ESTRUCTURA (columna vertical): barra de arriba, fila con el contador, -->
-<!-- tarjeta de "no hay chats" (solo si no hay) y la lista de chats. -->
-<!-- Usa los colores rj_... de res/values/chat_colors.xml. -->
-<!-- ========================================================================== -->
+<!-- Diseño principal de la pantalla de listado de conversaciones activas con barra superior, contador y vista vacía -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -14,8 +8,7 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- BARRA DE ARRIBA (MaterialToolbar): flecha de volver, título "Chats Abiertos" y subtítulo. -->
-    <!-- La flecha (abc_ic_ab_back_material) es un icono que trae la librería AppCompat. -->
+    <!-- Barra superior de navegación con flecha de retroceso, título y subtítulo descriptivo -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
@@ -27,6 +20,7 @@
         app:title="Chats Abiertos"
         app:titleTextColor="@color/rj_text" />
 
+    <!-- Fila horizontal con el encabezado de sección y la insignia del total de conversaciones -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -34,7 +28,6 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <!-- Fila con el texto "CONVERSACIONES ACTIVAS" y el contador a la derecha. -->
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -44,7 +37,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- Contador ("0 chats"), con fondo dorado (bg_badge_gold). -->
+        <!-- Insignia dorada que muestra el número actual de chats abiertos -->
         <TextView
             android:id="@+id/tvCount"
             android:layout_width="wrap_content"
@@ -58,8 +51,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- TARJETA DE "NO HAY CHATS": solo se ve si la lista está vacía. -->
-    <!-- Icono, texto, explicación y botón para ir al catálogo. -->
+    <!-- Tarjeta informativa visible únicamente cuando el usuario no tiene conversaciones activas -->
     <LinearLayout
         android:id="@+id/emptyState"
         android:layout_width="match_parent"
@@ -70,6 +62,7 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- Insignia decorativa superior con etiqueta de chat -->
         <TextView
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -78,6 +71,7 @@
             android:text="Chat"
             android:textSize="12sp" />
 
+        <!-- Mensaje principal indicando la ausencia de conversaciones -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -87,6 +81,7 @@
             android:textSize="13sp"
             android:textStyle="bold" />
 
+        <!-- Texto explicativo sobre cómo iniciar una conversación desde el catálogo -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -96,7 +91,7 @@
             android:textColor="@color/rj_text_muted"
             android:textSize="12sp" />
 
-        <!-- Botón "Ir al catálogo": vuelve atrás. -->
+        <!-- Botón de acción para regresar al catálogo principal de videojuegos -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGoCatalog"
             android:layout_width="wrap_content"
@@ -107,7 +102,7 @@
             android:textColor="@color/rj_text" />
     </LinearLayout>
 
-    <!-- LISTA DE CHATS (una fila item_chat.xml por conversación). -->
+    <!-- Listado desplazable donde se renderizan las tarjetas individuales de cada chat -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvChats"
         android:layout_width="match_parent"

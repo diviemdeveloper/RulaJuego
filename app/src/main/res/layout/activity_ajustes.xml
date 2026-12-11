@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: activity_ajustes.xml -->
-<!-- PANTALLA: AjustesActivity ("Configuración"). -->
-<!-- ESTRUCTURA: barra de arriba y, dentro de un ScrollView, dos tarjetas -->
-<!-- (MaterialCardView): notificaciones y cuenta/seguridad. -->
-<!-- Casi todos los textos vienen de res/values/textos_ajustes.xml (@string/ajustes_...). -->
-<!-- ========================================================================== -->
+<!-- Diseño principal de la pantalla de configuración con barra superior y tarjetas de opciones -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -16,8 +10,7 @@
     android:orientation="vertical"
     tools:context=".ajustes.AjustesActivity">
 
-    <!-- BARRA DE ARRIBA (MaterialToolbar): flecha de volver, "Configuración" y "Ajustes de la aplicación". -->
-    <!-- navigationIconTint = color de la flecha. -->
+    <!-- Barra superior de navegación con flecha de retroceso, título y subtítulo de configuración -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/ajustes_toolbar"
         android:layout_width="match_parent"
@@ -29,7 +22,7 @@
         app:title="@string/ajustes_titulo"
         app:titleTextColor="@color/rula_fondo_claro" />
 
-    <!-- Contenido desplazable. -->
+    <!-- Contenedor desplazable verticalmente para las tarjetas de ajustes -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -40,8 +33,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- TARJETA 1: NOTIFICACIONES Y SISTEMA. -->
-            <!-- MaterialCardView = tarjeta con esquinas redondeadas (cardCornerRadius) y borde fino (strokeColor/strokeWidth). -->
+            <!-- Tarjeta superior dedicada a la gestión de notificaciones y preferencias locales -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -57,7 +49,7 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <!-- Título de la sección. -->
+                    <!-- Encabezado de la sección de notificaciones -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -67,6 +59,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
+                    <!-- Fila horizontal que agrupa los textos informativos y el interruptor de avisos -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -80,7 +73,7 @@
                             android:layout_weight="1"
                             android:orientation="vertical">
 
-                            <!-- "Avisos de paquetería" y su descripción. -->
+                            <!-- Título y descripción explicativa de los avisos de paquetería -->
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -97,14 +90,14 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <!-- Interruptor (MaterialSwitch) para activar o desactivar los avisos. -->
+                        <!-- Interruptor deslizante para activar o desactivar las notificaciones -->
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/ajustes_switch_notificaciones"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
                     </LinearLayout>
 
-                    <!-- Botón con borde (estilo OutlinedButton) "Restaurar datos de ejemplo". -->
+                    <!-- Botón secundario para restablecer las preferencias locales de la aplicación -->
                     <Button
                         android:id="@+id/ajustes_boton_restaurar"
                         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -116,7 +109,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- TARJETA 2: CUENTA Y SEGURIDAD. -->
+            <!-- Tarjeta inferior dedicada a la información legal, seguridad y gestión de cuenta -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -133,7 +126,7 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <!-- "Términos y privacidad". -->
+                    <!-- Botón para abrir la lectura de términos de uso y política de privacidad -->
                     <Button
                         android:id="@+id/ajustes_boton_terminos"
                         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -143,7 +136,7 @@
                         android:text="Términos y privacidad"
                         android:textColor="@color/rula_texto_sec_oscuro" />
 
-                    <!-- "Panel de administración" (naranja). Oculto (gone): solo se muestra a administradores. -->
+                    <!-- Botón destacado en naranja visible únicamente para cuentas con rol administrador -->
                     <Button
                         android:id="@+id/ajustes_boton_admin"
                         android:layout_width="match_parent"
@@ -154,7 +147,7 @@
                         android:textColor="@android:color/white"
                         android:visibility="gone" />
 
-                    <!-- "Usuarios bloqueados" (solo con sesión). -->
+                    <!-- Botón para consultar y desbloquear usuarios bloqueados por el perfil activo -->
                     <Button
                         android:id="@+id/ajustes_boton_bloqueados"
                         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -164,7 +157,7 @@
                         android:text="Usuarios bloqueados"
                         android:textColor="@color/rula_texto_sec_oscuro" />
 
-                    <!-- "Mis reportes" (solo con sesión). -->
+                    <!-- Botón para revisar el estado de los reportes enviados por el usuario -->
                     <Button
                         android:id="@+id/ajustes_boton_mis_reportes"
                         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -174,7 +167,7 @@
                         android:text="Mis reportes"
                         android:textColor="@color/rula_texto_sec_oscuro" />
 
-                    <!-- "Cerrar sesión" con borde rojo (solo con sesión). -->
+                    <!-- Botón con borde rojo para cerrar la sesión activa del usuario -->
                     <Button
                         android:id="@+id/ajustes_boton_cerrar_sesion"
                         style="@style/Widget.Material3.Button.OutlinedButton"
@@ -184,7 +177,7 @@
                         android:textColor="@color/rula_rojo_sesion"
                         app:strokeColor="@color/rula_rojo_sesion" />
 
-                    <!-- "Eliminar mi cuenta": botón de solo texto (estilo TextButton) en rojo. -->
+                    <!-- Botón de acción destructiva para solicitar la eliminación definitiva de la cuenta -->
                     <Button
                         android:id="@+id/ajustes_boton_eliminar_cuenta"
                         style="@style/Widget.Material3.Button.TextButton"
@@ -194,7 +187,7 @@
                         android:text="Eliminar mi cuenta"
                         android:textColor="@color/rula_rojo_sesion" />
 
-                    <!-- "Crear cuenta" turquesa: solo para invitados (oculto al principio). -->
+                    <!-- Botón principal en turquesa visible solo cuando se navega en modo invitado -->
                     <Button
                         android:id="@+id/ajustes_boton_crear_cuenta"
                         android:layout_width="match_parent"

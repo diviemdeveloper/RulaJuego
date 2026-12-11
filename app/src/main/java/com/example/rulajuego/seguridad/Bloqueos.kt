@@ -1,64 +1,47 @@
-// ==========================================================================
-// ARCHIVO: seguridad/Bloqueos.kt
-// QUÉ ES: la lista de usuarios que YO he bloqueado.
-// Se guarda en Firestore en usuarios/{miUid}/bloqueados/{suUid}
-// y además tenemos una COPIA EN MEMORIA para filtrar al instante el catálogo
-// y los chats (sin esperar a la base de datos).
-// LAS DOS CARAS DEL BLOQUEO:
-//   - si YO bloqueo: la app oculta sus juegos y su chat y no me deja escribirle.
-//   - si ÉL me bloquea: las reglas de Firestore rechazan que le escriba, le pida
-//     o le reserve un juego (esto se comprueba en el servidor y no se puede saltar).
-// ==========================================================================
 package com.example.rulajuego.seguridad
 
-// IMPORTS: Sesion, Task y herramientas de Firestore (incluido el tipo de error).
 import com.example.rulajuego.Sesion
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
-
-// "object" = solo hay uno en toda la app.
+// Gestiona la lista de usuarios bloqueados en memoria y sincroniza los cambios con Firestore
 object Bloqueos {
-    // ids = mis bloqueados en memoria: uid -> nombre.
+    // Almacena en memoria los usuarios bloqueados asociando su identificador con su nombre
     private var ids: Map<String, String> = emptyMap()
 
-    // uidEscuchado = de qué usuario estamos escuchando los bloqueos (cambia si se cierra sesión).
+    // Guarda el identificador del usuario cuyos bloqueos se están escuchando actualmente
     private var uidEscuchado: String? = null
 
-    // escucha = el mando de la escucha de Firestore.
+    // Mantiene la referencia de la suscripción activa en Firestore para poder detenerla
     private var escucha: ListenerRegistration? = null
 
-    // observadores = funciones a las que avisamos cuando cambian los bloqueos
-    // (las listas del catálogo y de los chats, para volver a filtrarse).
-    // "() -> Unit" = una función sin parámetros que no devuelve nada.
+    // Lista de funciones que se ejecutan automáticamente cuando cambia el estado de los bloqueos
     private val observadores = mutableListOf<() -> Unit>()
 
-    // Atajo para la subcolección usuarios/{uid}/bloqueados.
+    // Devuelve la referencia a la subcolección de bloqueados de un usuario en Firestore
     private fun coleccion(uid: String) =
         FirebaseFirestore.getInstance().collection("usuarios").document(uid).collection("bloqueados")
 
-    // EMPEZAR A ESCUCHAR MIS BLOQUEOS (o cambiar de usuario).
-    // Todas las demás funciones la llaman primero, así que se pone en marcha sola.
+    // Inicia o reinicia la escucha en tiempo real de los bloqueos del usuario con sesión activa
     fun empezar() {
         val uid = Sesion.uid()
 
-        // Si ya estamos escuchando a este mismo usuario, no hacemos nada.
+        // Evita reiniciar la escucha si ya corresponde al usuario actual
         if (uid == uidEscuchado) return
 
-        // Si ha cambiado el usuario: cerramos la escucha anterior, vaciamos la lista y avisamos.
+        // Detiene la escucha anterior, limpia los datos en memoria y notifica a los observadores
         escucha?.remove()
         escucha = null
         uidEscuchado = uid
         ids = emptyMap()
         avisar()
 
-        // Si ahora es un invitado, no hay nada que escuchar.
+        // Detiene el proceso si no hay ningún usuario con sesión iniciada
         if (uid == null) return
 
-        // Escuchamos sus bloqueados: cada vez que cambian, rehacemos el mapa uid -> nombre
-        // ("associate" convierte la lista de documentos en un mapa) y avisamos.
+        // Escucha los cambios en Firestore y actualiza el mapa de bloqueados en tiempo real
         escucha = coleccion(uid).addSnapshotListener { resultado, _ ->
             if (resultado == null) return@addSnapshotListener
             ids = resultado.documents.associate { it.id to (it.getString("nombre") ?: "Usuario") }
@@ -66,33 +49,33 @@ object Bloqueos {
         }
     }
 
-    // ¿He bloqueado a este uid? ("in" = está dentro de)
+    // Comprueba si un identificador de usuario se encuentra en la lista de bloqueados
     fun estaBloqueado(uid: String): Boolean {
         empezar()
         return uid in ids
     }
 
-    // Mis bloqueados como lista de pares (uid, nombre), ordenada por nombre. La usa Ajustes.
+    // Devuelve la lista de usuarios bloqueados ordenada alfabéticamente por nombre
     fun lista(): List<Pair<String, String>> {
         empezar()
         return ids.toList().sortedBy { it.second.lowercase() }
     }
 
-    // BLOQUEAR a alguien:
+    // Añade un usuario a la lista de bloqueados en memoria y guarda el registro en Firestore
     fun bloquear(otroUid: String, otroNombre: String): Task<Void> {
-        // Hace falta sesión (si no la hay, "error" lanza un fallo).
+        // Verifica que exista una sesión iniciada antes de realizar el bloqueo
         val miUid = Sesion.uid() ?: error("Sin sesión")
 
-        // 1) Lo añadimos YA a la lista en memoria y avisamos: la pantalla cambia al instante.
+        // Actualiza inmediatamente la memoria local y notifica para reflejar el cambio al instante
         ids = ids + (otroUid to otroNombre)
         avisar()
 
-        // 2) Lo guardamos en Firestore con su nombre y la fecha.
+        // Guarda el bloqueo con el nombre y la fecha en la base de datos
         return coleccion(miUid).document(otroUid)
             .set(hashMapOf("nombre" to otroNombre, "fecha" to FieldValue.serverTimestamp()))
     }
 
-    // DESBLOQUEAR: lo quitamos de la memoria, avisamos y borramos su documento.
+    // Elimina un usuario de la lista de bloqueados en memoria y borra su documento en Firestore
     fun desbloquear(otroUid: String): Task<Void> {
         val miUid = Sesion.uid() ?: error("Sin sesión")
         ids = ids - otroUid
@@ -100,19 +83,17 @@ object Bloqueos {
         return coleccion(miUid).document(otroUid).delete()
     }
 
-    // APUNTARSE A LOS CAMBIOS: guarda la función y devuelve otra función para desapuntarse.
+    // Registra una función observadora y devuelve otra función para cancelar la suscripción
     fun observar(alCambiar: () -> Unit): () -> Unit {
         empezar()
         observadores += alCambiar
         return { observadores -= alCambiar }
     }
 
-    // Llama a todos los observadores. (toList() hace una copia por si alguno se desapunta mientras.)
+    // Ejecuta todas las funciones observadoras registradas sobre una copia segura de la lista
     private fun avisar() = observadores.toList().forEach { it() }
 
-    // ¿El error es porque las REGLAS de Firestore lo han prohibido (PERMISSION_DENIED)?
-    // Normalmente significa que la otra persona me ha bloqueado. Sirve para mostrar
-    // un mensaje claro en vez del error técnico.
+    // Comprueba si una excepción corresponde a un permiso denegado por bloqueo en Firestore
     fun esRechazo(e: Exception) =
         e is FirebaseFirestoreException && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
 }

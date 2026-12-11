@@ -1,21 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: borde_discontinuo_turquesa.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Caja con borde turquesa a guiones (discontinuo). -->
-<!-- SE USA EN: la caja para hacer la foto en Publicar. -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Caja oscura con esquinas redondeadas y borde turquesa discontinuo -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Relleno de un solo color: @color/rula_fondo_oscuro. -->
     <solid android:color="@color/rula_fondo_oscuro" />
-
-    <!-- Borde de 1.5dp de grosor y color @color/rula_turquesa. Discontinuo: guiones de 8dp con huecos de 6dp. -->
     <stroke
         android:width="1.5dp"
         android:color="@color/rula_turquesa"
         android:dashWidth="8dp"
         android:dashGap="6dp" />
-
-    <!-- Esquinas redondeadas con radio 16dp. -->
     <corners android:radius="16dp" />
 </shape>

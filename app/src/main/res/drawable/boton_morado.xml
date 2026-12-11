@@ -1,20 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- DRAWABLE: boton_morado.xml -->
-<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Píldora morada oscura con borde morado. -->
-<!-- SE USA EN: los botones "Chat / Reservar" y "Solicitar envío" de la ficha. -->
-<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
-<!-- ========================================================================== -->
+<!-- Fondo morado oscuro con borde lila y forma de pastilla -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Relleno de un solo color: #261C38. -->
     <solid android:color="#261C38" />
-
-    <!-- Borde de 1.5dp de grosor y color #9C7CF4. -->
     <stroke
         android:width="1.5dp"
         android:color="#9C7CF4" />
-
-    <!-- Esquinas redondeadas con radio 50dp. Con un radio tan grande sale forma de píldora. -->
     <corners android:radius="50dp" />
 </shape>

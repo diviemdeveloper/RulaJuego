@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: item_reporte.xml -->
-<!-- QUÉ ES: una FILA de la lista del panel de administración (un reporte). -->
-<!-- ========================================================================== -->
-
+<!-- Diseño de la tarjeta para mostrar cada reporte o incidencia en un listado  -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -12,7 +8,7 @@
     android:orientation="vertical"
     android:padding="14dp">
 
-    <!-- Motivo del reporte, en negrita. -->
+
     <TextView
         android:id="@+id/tvItemMotivo"
         android:layout_width="wrap_content"
@@ -21,7 +17,6 @@
         android:textSize="14sp"
         android:textStyle="bold" />
 
-    <!-- "Quien reporta → Reportado". -->
     <TextView
         android:id="@+id/tvItemPersonas"
         android:layout_width="wrap_content"
@@ -30,7 +25,6 @@
         android:textColor="@color/rula_gris_mando"
         android:textSize="12sp" />
 
-    <!-- Fecha, o la decisión y la fecha si ya está cerrado (en turquesa). -->
     <TextView
         android:id="@+id/tvItemEstado"
         android:layout_width="wrap_content"
