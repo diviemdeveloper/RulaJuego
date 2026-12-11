@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_terminos.xml -->
+<!-- PANTALLA: TerminosActivity ("Términos y privacidad"). -->
+<!-- ESTRUCTURA: barra de arriba, dos pestañas y el texto con scroll. -->
+<!-- ========================================================================== -->
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rula_fondo_oscuro"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- BARRA DE ARRIBA: flecha de volver y título. -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/terminos_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIconTint="@color/rula_fondo_claro"
+        app:title="Términos y privacidad"
+        app:titleTextColor="@color/rula_fondo_claro" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp">
+
+        <!-- PESTAÑAS: "Términos de uso" (marcada al abrir) ... -->
+        <TextView
+            android:id="@+id/tabTerminos"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_pill_turquesa"
+            android:gravity="center"
+            android:text="Términos de uso"
+            android:textColor="@android:color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- ... y "Privacidad". -->
+        <TextView
+            android:id="@+id/tabPrivacidad"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_pill_oscuro"
+            android:gravity="center"
+            android:text="Privacidad"
+            android:textColor="@color/rula_texto_sec_oscuro"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Contenedor con scroll para el texto largo. -->
+    <ScrollView
+        android:id="@+id/scrollLegal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- El texto legal (viene de legal/Legal.kt). -->
+        <!-- textIsSelectable="true" = se puede seleccionar y copiar; lineSpacingExtra = más espacio entre líneas. -->
+        <TextView
+            android:id="@+id/tvTextoLegal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:background="@drawable/tarjeta_redonda"
+            android:lineSpacingExtra="4dp"
+            android:padding="16dp"
+            android:textColor="@color/rula_fondo_claro"
+            android:textIsSelectable="true"
+            android:textSize="13sp" />
+    </ScrollView>
+</LinearLayout>

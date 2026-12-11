@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_perfil.xml -->
+<!-- PANTALLA: PerfilActivity ("Mi perfil"). -->
+<!-- ESTRUCTURA: cabecera, contenido desplazable (tarjeta de datos, tarjeta de cuenta, -->
+<!-- mis juegos y cerrar sesión) y barra inferior. -->
+<!-- ========================================================================== -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rula_fondo_oscuro"
+    android:fitsSystemWindows="true"
+    tools:context=".perfil.PerfilActivity">
+
+    <!-- CABECERA: logo, "Mi perfil" / "Tus datos y tus juegos", mensajes y ajustes. -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="Logo"
+            android:src="@drawable/logo_rula_juego" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mi perfil"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tus datos y tus juegos"
+                android:textColor="@color/rula_gris_mando"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Botón de mensajes: abre la lista de chats. -->
+        <ImageButton
+            android:id="@+id/btnTopChat"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circulo_oscuro"
+            android:contentDescription="Chats"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_mensa"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Botón de ajustes (engranaje). -->
+        <ImageButton
+            android:id="@+id/btnTopSettings"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/circulo_oscuro"
+            android:contentDescription="Ajustes"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_confi"
+            app:tint="@color/rula_gris_mando" />
+    </LinearLayout>
+
+    <!-- CONTENIDO DESPLAZABLE. -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:paddingHorizontal="16dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tarjeta_redonda"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- TARJETA DE DATOS. Foto de perfil: un FrameLayout de 64dp con dos capas apiladas. -->
+                    <!-- Al tocarlo se abre el menú de la foto. -->
+                    <FrameLayout
+                        android:id="@+id/layoutFotoPerfil"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp">
+
+                        <!-- Capa 1: la inicial sobre un círculo turquesa (se ve si no hay foto). -->
+                        <TextView
+                            android:id="@+id/tvAvatarGrande"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/circulo_turquesa"
+                            android:gravity="center"
+                            android:text="S"
+                            android:textColor="@color/rula_fondo_claro"
+                            android:textSize="24sp"
+                            android:textStyle="bold" />
+
+                        <!-- Capa 2: la foto (oculta si no hay). Su fondo circulo_turquesa da la forma redonda -->
+                        <!-- al recortarla (el código usa clipToOutline). -->
+                        <ImageView
+                            android:id="@+id/imgFotoPerfil"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/circulo_turquesa"
+                            android:contentDescription="Foto de perfil"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <!-- Nombre, correo, valoración y el enlace "Cambiar foto". -->
+                        <TextView
+                            android:id="@+id/tvNombrePerfil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Usuario"
+                            android:textColor="@color/rula_fondo_claro"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvEmailPerfil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="correo@ejemplo.com"
+                            android:textColor="@color/rula_gris_mando"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/tvValoracionPerfil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="★ Nuevo"
+                            android:textColor="@color/rula_dorado"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvCambiarFoto"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Cambiar foto"
+                            android:textColor="@color/rula_turquesa"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Nombre de usuario"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="11sp" />
+
+                <!-- Campo del nombre de usuario (como mucho 30 caracteres: maxLength). -->
+                <EditText
+                    android:id="@+id/etNombrePerfil"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/campo_borde_blanco"
+                    android:hint="Tu nombre en RulaJuego"
+                    android:inputType="text"
+                    android:maxLength="30"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textColorHint="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Ciudad"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="11sp" />
+
+                <!-- Campo de la ciudad. -->
+                <EditText
+                    android:id="@+id/etCiudadPerfil"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/campo_borde_blanco"
+                    android:hint="Ej: Sevilla"
+                    android:inputType="textCapWords"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textColorHint="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Dirección de envío"
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="11sp" />
+
+                <!-- Campo de la dirección de envío. -->
+                <EditText
+                    android:id="@+id/etDireccionPerfil"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/campo_borde_blanco"
+                    android:hint="Calle, número, código postal"
+                    android:inputType="textPostalAddress|textCapSentences"
+                    android:paddingHorizontal="12dp"
+                    android:textColor="@color/rula_fondo_claro"
+                    android:textColorHint="@color/rula_gris_mando"
+                    android:textSize="13sp" />
+
+                <!-- Botón "Guardar cambios". -->
+                <TextView
+                    android:id="@+id/btnGuardarPerfil"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/banner_turquesa_oscuro"
+                    android:gravity="center"
+                    android:text="Guardar cambios"
+                    android:textColor="@color/rula_turquesa"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/tarjeta_redonda"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- TARJETA DE CUENTA: explicación y los botones para cambiar correo y contraseña. -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CUENTA"
+                    android:textColor="@color/rula_turquesa"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Para cambiar el correo o la contraseña se pide la contraseña actual."
+                    android:textColor="@color/rula_gris_mando"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <!-- Cambiar correo. -->
+                    <TextView
+                        android:id="@+id/btnCambiarEmail"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/borde_redondo_oscuro"
+                        android:gravity="center"
+                        android:text="Cambiar correo"
+                        android:textColor="@color/rula_fondo_claro"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <!-- Cambiar contraseña. -->
+                    <TextView
+                        android:id="@+id/btnCambiarPassword"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/borde_redondo_oscuro"
+                        android:gravity="center"
+                        android:text="Cambiar contraseña"
+                        android:textColor="@color/rula_fondo_claro"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- MIS JUEGOS PUBLICADOS: título, aviso si no hay ninguno y la lista. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="10dp"
+                android:text="Mis juegos publicados"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Aviso "Todavía no has publicado ningún juego". -->
+            <TextView
+                android:id="@+id/tvSinJuegos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="Todavía no has publicado ningún juego. Usa el botón + de abajo."
+                android:textColor="@color/rula_gris_mando"
+                android:textSize="13sp" />
+
+            <!-- Lista de mis juegos (tarjetas item_juego.xml). -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMisJuegos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <!-- Botón "Cerrar sesión". -->
+            <TextView
+                android:id="@+id/btnCerrarSesionPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/borde_redondo_oscuro"
+                android:gravity="center"
+                android:text="Cerrar sesión"
+                android:textColor="@color/rula_naranja"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
+    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
+    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
+    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:background="@color/rula_superficie_oscuro"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Explorar (icono de casa): vuelve al inicio. -->
+        <ImageButton
+            android:id="@+id/navExplore"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Explorar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/home"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Publicar: abre el formulario para subir un juego. -->
+        <ImageButton
+            android:id="@+id/navPublish"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Publicar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/publica"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Envíos: abre "Mis envíos". -->
+        <ImageButton
+            android:id="@+id/navShipments"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Envíos"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/envios"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Perfil: abre "Mi perfil". -->
+        <ImageButton
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Perfil"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/usuario"
+            app:tint="@color/rula_turquesa" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_bubble_me.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Burbuja de MIS mensajes: degradado turquesa con la esquina de abajo a la derecha casi recta (el "pico"). -->
+<!-- SE USA EN: item_message_me.xml. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Degradado de @color/rj_teal a @color/rj_teal_dark con ángulo 0 (0 = de izquierda a derecha). -->
+    <gradient android:startColor="@color/rj_teal" android:endColor="@color/rj_teal_dark" android:angle="0" />
+
+    <!-- Cada esquina con su radio: arriba-izq 16dp, arriba-der 16dp, abajo-izq 16dp, abajo-der 4dp. -->
+    <corners android:topLeftRadius="16dp" android:topRightRadius="16dp"
+        android:bottomLeftRadius="16dp" android:bottomRightRadius="4dp" />
+</shape>

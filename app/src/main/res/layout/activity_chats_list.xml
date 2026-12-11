@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_chats_list.xml -->
+<!-- PANTALLA: ChatsListActivity ("Chats Abiertos"). -->
+<!-- ESTRUCTURA (columna vertical): barra de arriba, fila con el contador, -->
+<!-- tarjeta de "no hay chats" (solo si no hay) y la lista de chats. -->
+<!-- Usa los colores rj_... de res/values/chat_colors.xml. -->
+<!-- ========================================================================== -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rj_bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- BARRA DE ARRIBA (MaterialToolbar): flecha de volver, título "Chats Abiertos" y subtítulo. -->
+    <!-- La flecha (abc_ic_ab_back_material) es un icono que trae la librería AppCompat. -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/rj_bg"
+        app:navigationIcon="@drawable/abc_ic_ab_back_material"
+        app:subtitle="Mensajes y reservas con dueños"
+        app:subtitleTextColor="@color/rj_text_muted"
+        app:title="Chats Abiertos"
+        app:titleTextColor="@color/rj_text" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <!-- Fila con el texto "CONVERSACIONES ACTIVAS" y el contador a la derecha. -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="CONVERSACIONES ACTIVAS"
+            android:textColor="@color/rj_text_muted"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- Contador ("0 chats"), con fondo dorado (bg_badge_gold). -->
+        <TextView
+            android:id="@+id/tvCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_badge_gold"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:text="0 chats"
+            android:textColor="@color/rj_gold"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- TARJETA DE "NO HAY CHATS": solo se ve si la lista está vacía. -->
+    <!-- Icono, texto, explicación y botón para ir al catálogo. -->
+    <LinearLayout
+        android:id="@+id/emptyState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:background="@drawable/bg_surface"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_input"
+            android:gravity="center"
+            android:text="Chat"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="No tienes chats abiertos"
+            android:textColor="@color/rj_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Entra en cualquier videojuego del catálogo y pulsa «Chat / Reservar» para hablar con su dueño."
+            android:textColor="@color/rj_text_muted"
+            android:textSize="12sp" />
+
+        <!-- Botón "Ir al catálogo": vuelve atrás. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGoCatalog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/rj_teal"
+            android:text="Ir al catálogo"
+            android:textColor="@color/rj_text" />
+    </LinearLayout>
+
+    <!-- LISTA DE CHATS (una fila item_chat.xml por conversación). -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvChats"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp" />
+</LinearLayout>

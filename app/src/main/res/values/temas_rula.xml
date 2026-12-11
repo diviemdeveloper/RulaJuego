@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- RECURSO: values/temas_rula.xml -->
+<!-- QUÉ ES: el tema "Cacao", oscuro y con la paleta de RulaJuego. Lo usan Ajustes, -->
+<!-- Términos y el panel de administración (se asigna en el AndroidManifest.xml). -->
+<!-- Asigna nuestros colores a los "roles" de Material 3, que es lo que usan -->
+<!-- automáticamente los botones, interruptores, tarjetas y diálogos. -->
+<!-- ========================================================================== -->
+<resources>
+
+    <!-- Hereda del tema oscuro de Material 3 sin barra de acción. -->
+    <style name="Theme.RulaJuego.Cacao" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Primario = turquesa (interruptor activado, botones rellenos); encima, blanco. -->
+        <item name="colorPrimary">@color/rula_turquesa</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <!-- Secundario = naranja; terciario = dorado. -->
+        <item name="colorSecondary">@color/rula_naranja</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorTertiary">@color/rula_dorado</item>
+        <!-- Fondo de la pantalla y colores del texto encima. -->
+        <item name="android:colorBackground">@color/rula_fondo_oscuro</item>
+        <item name="colorOnBackground">@color/rula_fondo_claro</item>
+        <!-- Superficie (tarjetas, diálogos) y texto encima, también el secundario. -->
+        <item name="colorSurface">@color/rula_superficie_oscuro</item>
+        <item name="colorOnSurface">@color/rula_fondo_claro</item>
+        <item name="colorOnSurfaceVariant">@color/rula_texto_sec_oscuro</item>
+        <!-- Color de los bordes de los botones con contorno. -->
+        <item name="colorOutline">@color/rula_borde_oscuro</item>
+    </style>
+
+</resources>

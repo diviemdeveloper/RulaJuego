@@ -1,13 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
--->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- RECURSO: xml/backup_rules.xml -->
+<!-- QUÉ ES: reglas de la COPIA DE SEGURIDAD automática de Android (Android 11 o anterior). -->
+<!-- Está vacío a propósito: se usa el comportamiento por defecto (se copian las -->
+<!-- preferencias y archivos de la app). Lo enlaza el AndroidManifest.xml. -->
+<!-- ========================================================================== -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+
 </full-backup-content>

@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_login.xml -->
+<!-- PANTALLA: LoginActivity (crear cuenta, iniciar sesión o seguir como invitado). -->
+<!-- RAÍZ: un ScrollView, para poder desplazar la pantalla cuando sale el teclado -->
+<!-- y tapa los campos. Dentro, una columna (LinearLayout vertical) con todo. -->
+<!-- ========================================================================== -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rula_fondo_oscuro"
+    android:fillViewport="true">
+
+    <!-- Columna principal con todo el contenido. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- CABECERA: un RelativeLayout coloca a sus hijos respecto al padre -->
+        <!-- (el título a la izquierda y la X a la derecha). -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp">
+
+            <!-- Título pequeño de la cabecera. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:text="Rula Juego Account"
+                android:textColor="@color/rula_turquesa"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Botón X: cierra el login y sigue como invitado. Icono vectorial ic_close sobre un círculo oscuro. -->
+            <ImageButton
+                android:id="@+id/btnCloseLogin"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_close_circle"
+                android:contentDescription="Cerrar"
+                android:padding="8dp"
+                android:src="@drawable/ic_close"
+                app:tint="#C7BBB2" />
+        </RelativeLayout>
+
+        <!-- BLOQUE CENTRAL: logo, títulos, campos y botones, centrados. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="24dp">
+
+            <!-- Logo grande de la app (115dp). -->
+            <ImageView
+                android:id="@+id/ivAppLogo"
+                android:layout_width="115dp"
+                android:layout_height="115dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="Logo Rula Juego"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo_rula_juego" />
+
+            <!-- Título y subtítulo de bienvenida. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Únete a Rula Juego"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="24dp"
+                android:text="Intercambia, alquila y chatea con otros jugadores"
+                android:textColor="#C7BBB2"
+                android:textSize="13sp" />
+
+            <!-- CAMPOS DEL FORMULARIO (todos con fondo bg_input_field y 50dp de alto). -->
+            <!-- Nombre de usuario (solo en modo registro). -->
+            <EditText
+                android:id="@+id/etUsername"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Nombre de usuario (ej. MarioDAM)"
+                android:inputType="textPersonName"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/rula_fondo_claro"
+                android:textColorHint="#9E9289"
+                android:textSize="14sp" />
+
+            <!-- Correo. inputType="textEmailAddress" saca el teclado con la @. -->
+            <EditText
+                android:id="@+id/etEmail"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Correo electrónico"
+                android:inputType="textEmailAddress"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/rula_fondo_claro"
+                android:textColorHint="#9E9289"
+                android:textSize="14sp" />
+
+            <!-- Contraseña. inputType="textPassword" oculta lo que se escribe con puntos. -->
+            <EditText
+                android:id="@+id/etPassword"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Contraseña (mínimo 6 caracteres)"
+                android:inputType="textPassword"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/rula_fondo_claro"
+                android:textColorHint="#9E9289"
+                android:textSize="14sp" />
+
+            <!-- Ciudad (solo en modo registro). -->
+            <EditText
+                android:id="@+id/etCity"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Ciudad (ej. Sevilla)"
+                android:inputType="textCapWords"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/rula_fondo_claro"
+                android:textColorHint="#9E9289"
+                android:textSize="14sp" />
+
+            <!-- Dirección para recibir paquetes (solo en modo registro). -->
+            <EditText
+                android:id="@+id/etAddress"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Dirección para recibir paquetes"
+                android:inputType="textPostalAddress"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/rula_fondo_claro"
+                android:textColorHint="#9E9289"
+                android:textSize="14sp" />
+
+            <!-- Casilla obligatoria para registrarse: mayor de 18 años y acepta los términos. -->
+            <!-- buttonTint = color del cuadradito. -->
+            <CheckBox
+                android:id="@+id/cbTerminos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/rula_turquesa"
+                android:text="Tengo 18 años o más y acepto los Términos de uso y la Política de privacidad"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="12sp" />
+
+            <!-- Enlace que abre la pantalla de términos y privacidad. -->
+            <TextView
+                android:id="@+id/tvLeerTerminos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:paddingVertical="6dp"
+                android:paddingStart="32dp"
+                android:text="Leer términos y privacidad"
+                android:textColor="@color/rula_turquesa"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- BOTÓN PRINCIPAL: "Crear cuenta gratis y entrar" o "Iniciar sesión" según el modo. -->
+            <!-- Es un MaterialButton turquesa con esquinas redondeadas (app:cornerRadius). -->
+            <!-- textAllCaps="false" = que no salga todo en mayúsculas. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCreateAccount"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:backgroundTint="@color/rula_turquesa"
+                android:text="Crear cuenta gratis y entrar"
+                android:textAllCaps="false"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:cornerRadius="16dp" />
+
+            <!-- Texto para cambiar entre registrarse e iniciar sesión. -->
+            <TextView
+                android:id="@+id/tvCambiarModo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:padding="8dp"
+                android:text="¿Ya tienes cuenta? Inicia sesión"
+                android:textColor="@color/rula_turquesa"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- "Seguir explorando como invitado" (subrayado, viene de res/values/strings.xml). -->
+        <TextView
+            android:id="@+id/tvGuestMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:padding="8dp"
+            android:text="@string/guest_continue"
+            android:textColor="#C7BBB2"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>

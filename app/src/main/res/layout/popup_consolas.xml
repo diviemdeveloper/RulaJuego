@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: popup_consolas.xml -->
+<!-- QUÉ ES: el MENÚ FLOTANTE del filtro de consolas de Alquiler, Intercambio y -->
+<!-- Préstamo. El código lo convierte en vistas ("inflar") y lo muestra en un PopupWindow. -->
+<!-- Es una columna de 170dp de ancho con fondo de tarjeta redondeada y 4 opciones. -->
+<!-- ========================================================================== -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="170dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/tarjeta_redonda"
+    android:elevation="8dp"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <!-- Opción "Todas" (marcada en turquesa por defecto; el código marca la que esté elegida). -->
+    <TextView
+        android:id="@+id/optTodas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/borde_redondo_turquesa"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:text="Todas"
+        android:textColor="@color/rula_fondo_claro"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <!-- Opción "Xbox". -->
+    <TextView
+        android:id="@+id/optXbox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:text="Xbox"
+        android:textColor="@color/rula_gris_mando"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <!-- Opción "PlayStation". -->
+    <TextView
+        android:id="@+id/optPlayStation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:text="PlayStation"
+        android:textColor="@color/rula_gris_mando"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <!-- Opción "Nintendo". -->
+    <TextView
+        android:id="@+id/optNintendo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:text="Nintendo"
+        android:textColor="@color/rula_gris_mando"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

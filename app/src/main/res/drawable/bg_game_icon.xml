@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_game_icon.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Cuadrado redondeado con degradado de turquesa a marrón. -->
+<!-- SE USA EN: el icono "J" del chat y de la lista de chats. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Degradado de @color/rj_teal a #3B1A13 con ángulo 315 (0 = de izquierda a derecha). -->
+    <gradient android:startColor="@color/rj_teal" android:endColor="#3B1A13" android:angle="315" />
+
+    <!-- Esquinas redondeadas con radio 12dp. -->
+    <corners android:radius="12dp" />
+</shape>

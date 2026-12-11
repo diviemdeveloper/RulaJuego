@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_envios.xml -->
+<!-- PANTALLA: EnviosActivity ("Mis envíos"). -->
+<!-- ESTRUCTURA: cabecera, la lista de solicitudes y la barra inferior. -->
+<!-- ========================================================================== -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rula_fondo_oscuro"
+    android:fitsSystemWindows="true"
+    tools:context=".envios.EnviosActivity">
+
+    <!-- CABECERA: logo, "Mis envíos" / "Lo que pides y lo que te piden", mensajes y ajustes. -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="Logo"
+            android:src="@drawable/logo_rula_juego" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mis envíos"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lo que pides y lo que te piden"
+                android:textColor="@color/rula_gris_mando"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Botón de mensajes: abre la lista de chats. -->
+        <ImageButton
+            android:id="@+id/btnTopChat"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/circulo_oscuro"
+            android:contentDescription="Chats"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_mensa"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Botón de ajustes (engranaje). -->
+        <ImageButton
+            android:id="@+id/btnTopSettings"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/circulo_oscuro"
+            android:contentDescription="Ajustes"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/logo_confi"
+            app:tint="@color/rula_gris_mando" />
+    </LinearLayout>
+
+    <!-- LISTA DE SOLICITUDES (una tarjeta item_envio.xml por cada una). -->
+    <!-- Sujeta entre la cabecera y la barra inferior. -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvEnvios"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="4dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar" />
+
+    <!-- Aviso: "Cargando envíos…" o "Todavía no tienes envíos". -->
+    <TextView
+        android:id="@+id/tvVacio"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="48dp"
+        android:gravity="center"
+        android:text="Cargando envíos…"
+        android:textColor="@color/rula_gris_mando"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar" />
+
+    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
+    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
+    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
+    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:background="@color/rula_superficie_oscuro"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Explorar (icono de casa): vuelve al inicio. -->
+        <ImageButton
+            android:id="@+id/navExplore"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Explorar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/home"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Publicar: abre el formulario para subir un juego. -->
+        <ImageButton
+            android:id="@+id/navPublish"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Publicar"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/publica"
+            app:tint="@color/rula_gris_mando" />
+
+        <!-- Envíos: abre "Mis envíos". -->
+        <ImageButton
+            android:id="@+id/navShipments"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Envíos"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/envios"
+            app:tint="@color/rula_turquesa" />
+
+        <!-- Perfil: abre "Mi perfil". -->
+        <ImageButton
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Perfil"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/usuario"
+            app:tint="@color/rula_gris_mando" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

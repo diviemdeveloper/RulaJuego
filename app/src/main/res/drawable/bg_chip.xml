@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_chip.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Píldora oscura con borde dorado translúcido. -->
+<!-- SE USA EN: las respuestas rápidas del chat (estilo RjChip). -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Relleno de un solo color: @color/rj_surface. -->
+    <solid android:color="@color/rj_surface" />
+
+    <!-- Borde de 1dp de grosor y color @color/rj_border. -->
+    <stroke android:width="1dp" android:color="@color/rj_border" />
+
+    <!-- Esquinas redondeadas con radio 999dp. Con un radio tan grande sale forma de píldora. -->
+    <corners android:radius="999dp" />
+</shape>

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: item_juego.xml -->
+<!-- QUÉ ES: la TARJETA de UN juego en las listas (catálogo y "Mis juegos"). -->
+<!-- La rellena catalogo/JuegosAdapter.kt. Los textos de ejemplo que hay aquí -->
+<!-- (Call of Duty, 2,50€/día...) solo sirven para la vista previa de Android Studio: -->
+<!-- en la app se sustituyen por los datos reales. -->
+<!-- ESTRUCTURA: [imagen con la consola encima] [columna con tipo, precio, título, estado y valoración] -->
+<!-- ========================================================================== -->
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cardJuego"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/tarjeta_redonda"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!-- IZQUIERDA: un FrameLayout (78x96dp) APILA sus hijos uno encima de otro: -->
+    <!-- la imagen del juego y, encima, la etiqueta de la consola. -->
+    <FrameLayout
+        android:layout_width="78dp"
+        android:layout_height="96dp"
+        android:background="@drawable/tarjeta_redonda"
+        android:clipToOutline="true">
+
+        <!-- Imagen del juego (foto, carátula de ejemplo o logo). scaleType centerCrop = rellena recortando. -->
+        <ImageView
+            android:id="@+id/imgCaratula"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Carátula"
+            android:scaleType="centerCrop"
+            android:src="@drawable/call" />
+
+        <!-- Etiqueta pequeña de la consola ("PS5", "SWITCH"...), abajo sobre la imagen. -->
+        <TextView
+            android:id="@+id/tvConsola"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/borde_redondo_oscuro"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:text="PS5"
+            android:textColor="@color/rula_fondo_claro"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <!-- DERECHA: columna con los datos. layout_weight="1" = ocupa el resto del ancho. -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Etiqueta del tipo (Alquiler / Préstamo / Intercambio). El color lo cambia el código. -->
+            <TextView
+                android:id="@+id/tvTipo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/etiqueta_turquesa_oscura"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
+                android:text="Alquiler"
+                android:textColor="@color/rula_fondo_claro"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <!-- Space = hueco invisible que empuja el precio hacia la derecha. -->
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <!-- Precio ("2,50€/día"), "Cambio" en intercambio, u oculto en préstamo. -->
+            <TextView
+                android:id="@+id/tvPrecio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2,50€/día"
+                android:textColor="@color/rula_turquesa"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Título del juego (en negrita). -->
+        <TextView
+            android:id="@+id/tvTitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Call of Duty: Modern Warfare 4"
+            android:textColor="@color/rula_fondo_claro"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- "Estado • Dueño: nombre". -->
+        <TextView
+            android:id="@+id/tvEstadoDueno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Como nuevo • Dueño: Carlos_PS"
+            android:textColor="@color/rula_gris_mando"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Fila de abajo: estrella, valoración del dueño y el texto fijo "Ver ficha →". -->
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="4dp"
+                android:contentDescription="Valoración"
+                android:src="@drawable/estrella" />
+
+            <!-- Valoración ("4.9", "5" o "Nuevo"). -->
+            <TextView
+                android:id="@+id/tvValoracion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="4.9"
+                android:textColor="@color/rula_dorado"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ver ficha →"
+                android:textColor="@color/rula_turquesa"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

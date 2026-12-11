@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: tarjeta_redonda.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Superficie oscura con esquinas redondeadas. -->
+<!-- SE USA EN: casi todas las tarjetas de la app. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Relleno de un solo color: @color/rula_superficie_oscuro. -->
+    <solid android:color="@color/rula_superficie_oscuro" />
+
+    <!-- Esquinas redondeadas con radio 16dp. -->
+    <corners android:radius="16dp" />
+</shape>

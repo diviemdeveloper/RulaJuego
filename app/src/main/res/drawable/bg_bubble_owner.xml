@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_bubble_owner.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Burbuja de los mensajes de la OTRA persona: oscura con borde y la esquina de abajo a la izquierda casi recta. -->
+<!-- SE USA EN: item_message_owner.xml. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Relleno de un solo color: @color/rj_surface. -->
+    <solid android:color="@color/rj_surface" />
+
+    <!-- Borde de 1dp de grosor y color @color/rj_border. -->
+    <stroke android:width="1dp" android:color="@color/rj_border" />
+
+    <!-- Cada esquina con su radio: arriba-izq 16dp, arriba-der 16dp, abajo-izq 4dp, abajo-der 16dp. -->
+    <corners android:topLeftRadius="16dp" android:topRightRadius="16dp"
+        android:bottomLeftRadius="4dp" android:bottomRightRadius="16dp" />
+</shape>
