@@ -1,16 +1,5 @@
-// ==========================================================================
-// ARCHIVO: PrestamoActivity.kt
-// QUÉ ES: la pantalla del catálogo filtrada SOLO por juegos de PRÉSTAMO.
-// Se abre desde la pestaña "Préstamo" de la pantalla de inicio.
-// Es casi igual que MainActivity (inicio). Hay tres pantallas gemelas:
-// AlquilerActivity, IntercambioActivity y PrestamoActivity; solo cambian
-// el diseño que cargan, la modalidad que muestran y a qué pestañas saltan.
-// SU DISEÑO ESTÁ EN: res/layout/activity_prestamo.xml
-// ==========================================================================
 package com.example.rulajuego
 
-// IMPORTS: herramientas de Android (vistas, ventanas flotantes, márgenes del sistema)
-// y nuestras clases (pantallas de chats y ajustes, y la lista de juegos).
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -30,41 +19,34 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
 import com.example.rulajuego.catalogo.ListaJuegos
 
-// Esta clase es una pantalla (hereda de AppCompatActivity).
+// Esta clase es una pantalla, hereda de AppCompatActivity.
 class PrestamoActivity : AppCompatActivity() {
-    // consolaActual = consola elegida en el filtro ("Todas", "Xbox", "PlayStation" o "Nintendo").
+    // consolaActual = consola elegida en el filtro
     private var consolaActual = "Todas"
 
     // textoBusqueda = lo escrito en el buscador.
     private var textoBusqueda = ""
 
-    // listaJuegos = el objeto que gestiona la lista de juegos (catalogo/ListaJuegos.kt).
+    // listaJuegos = el objeto que gestiona la lista de juegos
     private lateinit var listaJuegos: ListaJuegos
 
     // onCreate = se ejecuta una vez al crear la pantalla.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // La app se dibuja de borde a borde, también por debajo de la barra de estado
-        // (la hora y la batería) y de la barra de gestos de abajo.
         enableEdgeToEdge()
 
         // Conectamos con el diseño activity_prestamo.xml.
         setContentView(R.layout.activity_prestamo)
 
-        // Como dibujamos de borde a borde, añadimos un margen interior (padding) del
-        // tamaño de las barras del sistema para que nada quede tapado.
-        // "insets" = las medidas de esas barras; "systemBars" = barra de estado + barra de navegación.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        // Creamos la lista de juegos con el filtro "prestamo": solo se verán esos juegos.
+        // Creamos la lista de juegos con el filtro prestamo: solo se verán esos juegos.
         listaJuegos = ListaJuegos(this, findViewById(R.id.rvJuegos), findViewById(R.id.tvVacio), "prestamo")
 
-        // CABECERA (igual que en el inicio):
         // mensajes -> lista de chats.
         findViewById<ImageButton>(R.id.btnChat).setOnClickListener {
             startActivity(Intent(this, ChatsListActivity::class.java))

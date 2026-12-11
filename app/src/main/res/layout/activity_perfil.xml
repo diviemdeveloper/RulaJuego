@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ========================================================================== -->
-<!-- LAYOUT: activity_perfil.xml -->
-<!-- PANTALLA: PerfilActivity ("Mi perfil"). -->
-<!-- ESTRUCTURA: cabecera, contenido desplazable (tarjeta de datos, tarjeta de cuenta, -->
-<!-- mis juegos y cerrar sesión) y barra inferior. -->
-<!-- ========================================================================== -->
+<!-- LAYOUT activity_perfil.xml: pantalla "Mi perfil" (PerfilActivity) con cabecera, contenido desplazable (datos, cuenta, mis juegos y cerrar sesión) y barra inferior. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -81,7 +76,7 @@
             app:tint="@color/rula_gris_mando" />
     </LinearLayout>
 
-    <!-- CONTENIDO DESPLAZABLE. -->
+    <!-- CONTENIDO DESPLAZABLE (entre la cabecera y la barra inferior). -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -110,8 +105,7 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <!-- TARJETA DE DATOS. Foto de perfil: un FrameLayout de 64dp con dos capas apiladas. -->
-                    <!-- Al tocarlo se abre el menú de la foto. -->
+                    <!-- TARJETA DE DATOS: foto de perfil (FrameLayout de 64dp con dos capas apiladas); al tocarla se abre el menú de la foto. -->
                     <FrameLayout
                         android:id="@+id/layoutFotoPerfil"
                         android:layout_width="64dp"
@@ -129,8 +123,7 @@
                             android:textSize="24sp"
                             android:textStyle="bold" />
 
-                        <!-- Capa 2: la foto (oculta si no hay). Su fondo circulo_turquesa da la forma redonda -->
-                        <!-- al recortarla (el código usa clipToOutline). -->
+                        <!-- Capa 2: la foto (oculta si no hay); su fondo circulo_turquesa la recorta en redondo con clipToOutline. -->
                         <ImageView
                             android:id="@+id/imgFotoPerfil"
                             android:layout_width="match_parent"
@@ -300,7 +293,7 @@
                     android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
-                    <!-- Cambiar correo. -->
+                    <!-- Botón "Cambiar correo". -->
                     <TextView
                         android:id="@+id/btnCambiarEmail"
                         android:layout_width="0dp"
@@ -314,7 +307,7 @@
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
-                    <!-- Cambiar contraseña. -->
+                    <!-- Botón "Cambiar contraseña". -->
                     <TextView
                         android:id="@+id/btnCambiarPassword"
                         android:layout_width="0dp"
@@ -373,10 +366,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
-    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
-    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
-    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
+    <!-- BARRA INFERIOR (60dp, Navegacion.kt): 4 botones de un cuarto de ancho cada uno (layout_weight="1"), con onda al pulsar; turquesa = pestaña actual, gris = las demás. -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -427,7 +417,7 @@
             android:src="@drawable/envios"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Perfil: abre "Mi perfil". -->
+        <!-- Perfil: abre "Mi perfil" (en turquesa porque es la pestaña actual). -->
         <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"

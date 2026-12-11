@@ -1,14 +1,5 @@
-// ==========================================================================
-// ARCHIVO: PublicarActivity.kt
-// QUÉ ES: la pantalla para PUBLICAR un juego en el catálogo:
-// foto con la cámara, título, consola, estado, modalidad, precio y descripción.
-// TAMBIÉN SIRVE PARA EDITAR: si se abre con el extra EDITAR_JUEGO_ID, carga
-// un juego tuyo, rellena el formulario y "Publicar" pasa a "Guardar cambios".
-// SU DISEÑO ESTÁ EN: res/layout/activity_publicar.xml
-// ==========================================================================
 package com.example.rulajuego
 
-// IMPORTS: permisos y cámara de Android, vistas, Firebase y nuestras clases.
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -36,8 +27,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 // Esta clase es una pantalla (hereda de AppCompatActivity).
 class PublicarActivity : AppCompatActivity() {
-    // VARIABLES:
-    // modalidadSeleccionada = "Cambio", "Alquiler" o "Préstamo" (empieza en Cambio).
+
     private var modalidadSeleccionada = "Cambio"
 
     // fotoTomada = la foto hecha con la cámara (null si no se ha hecho ninguna).
@@ -144,14 +134,14 @@ class PublicarActivity : AppCompatActivity() {
             // 2) El campo "Precio por día" solo se ve en Alquiler.
             layoutPrecio.visibility = if (seleccion == "Alquiler") View.VISIBLE else View.GONE
 
-            // 3) Emparejamos cada nombre con su botón...
+            // 3) Emparejamos cada nombre con su botón
             val botones = listOf(
                 "Cambio" to btnModCambio,
                 "Alquiler" to btnModAlquiler,
                 "Préstamo" to btnModPrestamo
             )
 
-            // ...y los recorremos: el elegido en turquesa, los demás en oscuro.
+            // los recorremos: el elegido en turquesa, los demás en oscuro.
             for ((nombre, boton) in botones) {
                 if (nombre == seleccion) {
                     boton.setBackgroundResource(R.drawable.banner_turquesa_oscuro)
@@ -171,13 +161,13 @@ class PublicarActivity : AppCompatActivity() {
         // MODO EDICIÓN: si nos llega el id de un juego, estamos editando.
         juegoEditado = intent.getStringExtra(EDITAR_JUEGO_ID)
 
-        // Solo si hay id: cambiamos los textos de la pantalla y del botón...
+        // Solo si hay id: cambiamos los textos de la pantalla y del botón
         juegoEditado?.let { id ->
             findViewById<TextView>(R.id.tvTituloPantalla).text = "Editar juego"
             findViewById<TextView>(R.id.tvSubtituloPantalla).text = "Cambia lo que quieras y guarda"
             btnPublicarCatalogo.text = "Guardar cambios"
 
-            // ...y leemos el juego de Firestore.
+            // leemos el juego de Firestore.
             FirebaseFirestore.getInstance().collection("juegos").document(id).get()
                 .addOnSuccessListener { doc ->
                     // Seguridad: si el juego no existe o NO es mío, salimos de la pantalla.
@@ -187,25 +177,21 @@ class PublicarActivity : AppCompatActivity() {
                         return@addOnSuccessListener
                     }
 
-                    // Rellenamos el formulario con los datos guardados:
-                    // título, descripción, consola y estado en los desplegables...
+                    // Rellenamos el formulario con los datos guardados
                     etTituloJuego.setText(doc.getString("titulo") ?: "")
                     etDescripcionJuego.setText(doc.getString("descripcion") ?: "")
                     seleccionar(spinnerConsola, consolas, nombreConsola(doc.getString("consola") ?: ""))
                     seleccionar(spinnerEstado, estados, doc.getString("estado") ?: "")
 
-                    // ...la modalidad (en la base de datos se guarda en minúsculas y sin tilde)...
                     actualizarModalidad(when (doc.getString("modalidad")) {
                         "alquiler" -> "Alquiler"
                         "prestamo" -> "Préstamo"
                         else -> "Cambio"
                     })
 
-                    // ...el precio con 2 decimales (si tiene)...
                     val precio = doc.getDouble("precioDia") ?: 0.0
                     if (precio > 0.0) etPrecioDia.setText(String.format(Locale.US, "%.2f", precio))
 
-                    // ...y la foto actual, si tiene. Se mantiene salvo que se haga otra.
                     val foto = Juego.textoAFoto(doc.getString("foto") ?: "")
                     if (foto != null) {
                         mostrarFoto(foto)
@@ -232,7 +218,6 @@ class PublicarActivity : AppCompatActivity() {
             }
 
             // 3) El precio solo se pide en alquiler y tiene que ser mayor que 0.
-            // replace(',', '.') = acepta "2,50" y "2.50". toDoubleOrNull() = convierte a número (null si no es un número).
             var precioDia = 0.0
             if (modalidadSeleccionada == "Alquiler") {
                 precioDia = etPrecioDia.text.toString().replace(',', '.').toDoubleOrNull() ?: 0.0
