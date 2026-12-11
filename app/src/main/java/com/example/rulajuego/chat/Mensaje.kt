@@ -1,34 +1,23 @@
-// ==========================================================================
-// ARCHIVO: chat/Mensaje.kt
-// QUÉ ES: los "moldes" de datos del chat y algunas cosas comunes:
-//   - constantes YO, OTRO, SISTEMA (los 3 tipos de burbuja)
-//   - data class Mensaje: un mensaje de una conversación
-//   - constante ID_MODERACION: el remitente "Equipo de RulaJuego"
-//   - data class Chat: una conversación
-//   - función formatearHora: escribe la hora de un mensaje
-// ==========================================================================
 package com.example.rulajuego.chat
 
-// IMPORTS: el documento de Firestore y herramientas de fechas.
 import com.google.firebase.firestore.DocumentSnapshot
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-// TIPOS DE BURBUJA (el adaptador de mensajes elige un diseño para cada uno):
-// YO = mensaje mío (burbuja turquesa a la derecha).
+// Estos son los tres tipos de mensajes que tenemos en el chat
+
+// Este es el mensaje que enviamos nosotros
 const val YO = 0
 
-// OTRO = mensaje de la otra persona (burbuja oscura a la izquierda).
+// Este es el mensaje que envia la otra persona
 const val OTRO = 1
 
-// SISTEMA = aviso automático, por ejemplo "Ana ha reservado Halo" (dorado, en el centro).
+// Este es el mensaje automatico del sistema
 const val SISTEMA = 2
 
-// UN MENSAJE de la subcolección chats/{chatId}/mensajes:
-// id, quién lo envía (remitenteId), el texto, el tipo ("usuario" o "sistema") y la fecha.
-// "Date?" = una fecha que puede ser null.
+// Esta clase contiene todos los datos de un mensaje
 data class Mensaje(
     val id: String,
     val remitenteId: String,
@@ -36,42 +25,37 @@ data class Mensaje(
     val tipo: String,
     val fecha: Date?
 ) {
-    // ¿Qué tipo de burbuja le toca? Sistema si es un aviso; YO si lo envié yo; OTRO en otro caso.
+
+    // Aqui comprobamos de quien es el mensaje para mostrar un diseño u otro
     fun vista(miUid: String?): Int = when {
         tipo == "sistema" -> SISTEMA
         remitenteId == miUid -> YO
         else -> OTRO
     }
 
-    // La hora ya formateada para mostrar ("14:05", "09/12" o "Ahora").
+    // Esto sirve para mostrar la hora del mensaje
     val hora: String get() = formatearHora(fecha)
 
     companion object {
-        // Convierte un documento de Firestore en un Mensaje (con valores por defecto si falta algo).
+
+        // Aqui recogemos los datos del mensaje que tenemos guardados en Firebase
         fun desde(doc: DocumentSnapshot): Mensaje = Mensaje(
             id = doc.id,
             remitenteId = doc.getString("remitenteId") ?: "",
             texto = doc.getString("texto") ?: "",
             tipo = doc.getString("tipo") ?: "usuario",
 
-            // Un mensaje recién enviado aún no tiene la hora del servidor: ESTIMATE
-            // pone una hora estimada para que no salga vacío.
+            // Usamos una fecha aproximada mientras Firebase nos devuelve la definitiva
             fecha = doc.getTimestamp("fecha", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate()
         )
     }
 }
 
-// El "remitente" de los mensajes del equipo de RulaJuego en el chat de moderación
-// (los avisos y sanciones del administrador). No es un usuario real.
+// Este es el id que usamos para los mensajes del equipo de RulaJuego
 const val ID_MODERACION = "rulajuego"
 
-// UNA CONVERSACIÓN (documento chats/{chatId}):
-// - datos del juego del que se habla (id, título, consola, tipo)
-// - datos del dueño y del interesado (id y nombre)
-// - el último mensaje, quién lo envió y cuándo (para la lista de chats)
-// - si el juego está reservado
-// - tipo: "soporte" en el chat de moderación; vacío en los normales.
-//   "= """ significa que si no se indica, vale texto vacío.
+// Esta clase contiene los datos de una conversacion
+// Guardamos los datos del juego, los usuarios, el ultimo mensaje y la reserva
 data class Chat(
     val id: String,
     val juegoId: String,
@@ -88,21 +72,23 @@ data class Chat(
     val reservado: Boolean,
     val tipo: String = ""
 ) {
-    // ¿Es el chat de moderación del equipo de RulaJuego?
+
+    // Esto sirve para saber si estamos en el chat de moderacion
     val esModeracion get() = tipo == "soporte"
 
-    // ¿Soy yo el dueño del juego?
+    // Aqui comprobamos si somos los dueños del juego
     fun soyDueno(miUid: String?) = miUid == duenoId
 
-    // El id de la OTRA persona: si soy el dueño, es el interesado; si no, es el dueño.
-    // (La comprobación extra cubre el caso raro de chatear sobre tu propio juego.)
+    // Esto nos devuelve el id de la otra persona del chat
     fun otroId(miUid: String?) = if (soyDueno(miUid) && miUid != interesadoId) interesadoId else duenoId
 
-    // El nombre de la otra persona, con la misma lógica.
+    // Esto hace lo mismo pero nos devuelve su nombre
     fun otroNombre(miUid: String?) = if (soyDueno(miUid) && miUid != interesadoId) interesadoNombre else duenoNombre
 
     companion object {
-        // Convierte un documento de Firestore en un Chat.
+
+        // Aqui recogemos todos los datos de la conversacion desde Firebase
+        // Si falta algun dato ponemos un valor por defecto
         fun desde(doc: DocumentSnapshot): Chat = Chat(
             id = doc.id,
             juegoId = doc.getString("juegoId") ?: "",
@@ -122,20 +108,19 @@ data class Chat(
     }
 }
 
-// Escribe la hora de un mensaje:
-// - "Ahora" si todavía no tiene fecha
-// - "14:05" si es de hoy
-// - "09/12" si es de otro día
+// Esta funcion sirve para mostrar la hora o la fecha del mensaje
 fun formatearHora(fecha: Date?): String {
+
+    // Si todavia no tenemos la fecha mostramos Ahora
     if (fecha == null) return "Ahora"
 
-    // Comparamos año y día del año de hoy con los del mensaje para saber si es de hoy.
+    // Aqui comprobamos si el mensaje se ha enviado hoy o en otro dia
     val hoy = Calendar.getInstance()
     val dia = Calendar.getInstance().apply { time = fecha }
     val mismoDia = hoy.get(Calendar.YEAR) == dia.get(Calendar.YEAR) &&
             hoy.get(Calendar.DAY_OF_YEAR) == dia.get(Calendar.DAY_OF_YEAR)
 
-    // Elegimos el formato y lo aplicamos con SimpleDateFormat.
+    // Si el mensaje es de hoy mostramos la hora y si no mostramos el dia y el mes
     val formato = if (mismoDia) "HH:mm" else "dd/MM"
     return SimpleDateFormat(formato, Locale.getDefault()).format(fecha)
 }
