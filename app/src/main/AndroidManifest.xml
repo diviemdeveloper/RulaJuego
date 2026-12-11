@@ -1,14 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- ARCHIVO: AndroidManifest.xml -->
+<!-- QUÉ ES: la "ficha de identidad" de la app para Android: -->
+<!--   - qué PERMISOS pide -->
+<!--   - qué PANTALLAS (Activity) tiene y cuál se abre al pulsar el icono -->
+<!--   - el nombre, el icono y el tema de la app -->
+<!-- SI CREAS UNA PANTALLA NUEVA Y NO LA AÑADES AQUÍ, la app se cierra al abrirla. -->
+<!-- ========================================================================== -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permisos de cámara para subir fotos de juegos -->
+    <!-- PERMISOS: -->
+    <!-- La app usa la cámara, pero required="false" deja instalarla en móviles sin cámara. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Permiso de cámara (fotos de juegos y de perfil). Además se pide al usuario desde el código. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- Permiso para los avisos de paquetería de Ajustes (Android 13+) -->
+    <!-- Permiso para mostrar notificaciones (obligatorio desde Android 13). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- LA APP: -->
+    <!-- - allowBackup, dataExtractionRules y fullBackupContent: copia de seguridad (res/xml) -->
+    <!-- - icon y roundIcon: el icono (res/mipmap) -->
+    <!-- - label: el nombre bajo el icono (res/values/strings.xml) -->
+    <!-- - supportsRtl: admite idiomas que se escriben de derecha a izquierda -->
+    <!-- - theme: el tema general (res/values/themes.xml) -->
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -20,63 +37,65 @@
         android:theme="@style/Theme.RulaJuego"
         tools:targetApi="31">
 
-        <!-- Pantalla de registro / inicio de sesión -->
+        <!-- LAS PANTALLAS. El punto inicial significa "dentro del paquete com.example.rulajuego". -->
+        <!-- exported="false" = solo la puede abrir nuestra propia app. -->
+        <!-- Login: crear cuenta / iniciar sesión. -->
         <activity
             android:name=".LoginActivity"
             android:exported="false" />
 
-        <!-- Pantalla principal (Catálogo): la que abre la app -->
+        <!-- Inicio y catálogo: es la que se abre al pulsar el icono (exported="true" y el intent-filter). -->
+        <!-- adjustResize = cuando sale el teclado, la pantalla se encoge en vez de quedar tapada. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
+            <!-- MAIN + LAUNCHER = "esta es la pantalla de entrada de la app". -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Pantalla de Ficha Técnica y Envío -->
+        <!-- Ficha técnica de un juego. -->
         <activity
             android:name=".FichaTecnicaActivity"
             android:exported="false" />
 
-        <!-- Pantalla de Publicar Juego -->
+        <!-- Publicar / editar un juego. -->
         <activity
             android:name=".PublicarActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Pantalla de Préstamos -->
+        <!-- Catálogo de préstamo; las dos siguientes, de alquiler y de intercambio. -->
         <activity
             android:name=".PrestamoActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Pantalla de Alquiler -->
         <activity
             android:name=".AlquilerActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Pantalla de Intercambio -->
         <activity
             android:name=".IntercambioActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Pantalla de Envíos -->
+        <!-- Mis envíos (paquete envios). -->
         <activity
             android:name=".envios.EnviosActivity"
             android:exported="false" />
 
-        <!-- Pantalla de Perfil -->
+        <!-- Mi perfil (paquete perfil). -->
         <activity
             android:name=".perfil.PerfilActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Pantallas de Chat -->
+        <!-- Una conversación y la lista de chats (paquete chat). -->
         <activity
             android:name=".chat.ChatActivity"
             android:exported="false" />
@@ -84,19 +103,19 @@
             android:name=".chat.ChatsListActivity"
             android:exported="false" />
 
-        <!-- Pantalla de Ajustes -->
+        <!-- Ajustes. Esta y las siguientes usan el tema oscuro "Cacao" (res/values/temas_rula.xml). -->
         <activity
             android:name=".ajustes.AjustesActivity"
             android:exported="false"
             android:theme="@style/Theme.RulaJuego.Cacao" />
 
-        <!-- Términos de uso y política de privacidad -->
+        <!-- Términos de uso y política de privacidad. -->
         <activity
             android:name=".legal.TerminosActivity"
             android:exported="false"
             android:theme="@style/Theme.RulaJuego.Cacao" />
 
-        <!-- Panel de administración: reportes y sanciones -->
+        <!-- Panel de administración y detalle de un reporte. -->
         <activity
             android:name=".admin.AdminActivity"
             android:exported="false"

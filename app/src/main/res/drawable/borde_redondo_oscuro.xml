@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: borde_redondo_oscuro.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Rectángulo oscuro con esquinas muy redondeadas. -->
+<!-- SE USA EN: pestañas no marcadas, buscador, etiqueta de consola y botones secundarios. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Color de fondo oscuro liso, sin línea de borde azul -->
+
+    <!-- Relleno de un solo color: @color/rula_superficie_oscuro. -->
     <solid android:color="@color/rula_superficie_oscuro" />
-    <!-- Esquinas redondeadas -->
+
+    <!-- Esquinas redondeadas con radio 24dp. -->
     <corners android:radius="24dp" />
 </shape>

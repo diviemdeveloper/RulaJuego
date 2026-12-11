@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Panel de administración: lista de reportes filtrada por estado -->
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_admin.xml -->
+<!-- PANTALLA: AdminActivity ("Panel de administración"). -->
+<!-- ESTRUCTURA: barra de arriba, tres pestañas, aviso de lista vacía y lista de reportes. -->
+<!-- ========================================================================== -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,6 +13,7 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <!-- BARRA DE ARRIBA: flecha de volver, "Panel de administración" y "Reportes de usuarios". -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/admin_toolbar"
         android:layout_width="match_parent"
@@ -19,6 +25,8 @@
         app:title="Panel de administración"
         app:titleTextColor="@color/rula_fondo_claro" />
 
+    <!-- PESTAÑAS: tres del mismo ancho (layout_weight="1"). -->
+    <!-- La activa con fondo bg_pill_turquesa y las demás con bg_pill_oscuro (lo cambia el código). -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -26,6 +34,7 @@
         android:paddingHorizontal="16dp"
         android:paddingBottom="8dp">
 
+        <!-- Pendientes (marcada al abrir). -->
         <TextView
             android:id="@+id/tabPendientes"
             android:layout_width="0dp"
@@ -38,6 +47,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- En revisión. -->
         <TextView
             android:id="@+id/tabRevision"
             android:layout_width="0dp"
@@ -51,6 +61,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Cerrados. -->
         <TextView
             android:id="@+id/tabCerrados"
             android:layout_width="0dp"
@@ -64,6 +75,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Aviso "No hay reportes" (oculto si hay alguno). -->
     <TextView
         android:id="@+id/tvSinReportes"
         android:layout_width="match_parent"
@@ -75,6 +87,7 @@
         android:textSize="13sp"
         android:visibility="gone" />
 
+    <!-- LISTA DE REPORTES (filas item_reporte.xml). -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvReportes"
         android:layout_width="match_parent"

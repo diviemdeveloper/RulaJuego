@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: item_message_me.xml -->
+<!-- QUÉ ES: la burbuja de MIS mensajes en el chat. La usa ChatMessageAdapter. -->
+<!-- Se coloca a la DERECHA (gravity="end"). -->
+<!-- ========================================================================== -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -6,6 +11,8 @@
     android:orientation="vertical"
     android:paddingVertical="4dp">
 
+    <!-- El texto del mensaje. Fondo: bg_bubble_me: degradado turquesa con la esquina inferior derecha casi recta (el "pico"). -->
+    <!-- maxWidth = ancho máximo, para que los mensajes largos bajen de línea. -->
     <TextView
         android:id="@+id/tvMessage"
         android:layout_width="wrap_content"
@@ -16,6 +23,7 @@
         android:textColor="@color/rj_text"
         android:textSize="13sp" />
 
+    <!-- La hora del mensaje, debajo y en pequeño. -->
     <TextView
         android:id="@+id/tvTime"
         android:layout_width="wrap_content"

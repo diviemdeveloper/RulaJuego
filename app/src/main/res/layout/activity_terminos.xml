@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Términos de uso y política de privacidad -->
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_terminos.xml -->
+<!-- PANTALLA: TerminosActivity ("Términos y privacidad"). -->
+<!-- ESTRUCTURA: barra de arriba, dos pestañas y el texto con scroll. -->
+<!-- ========================================================================== -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,6 +13,7 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <!-- BARRA DE ARRIBA: flecha de volver y título. -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/terminos_toolbar"
         android:layout_width="match_parent"
@@ -24,6 +30,7 @@
         android:paddingHorizontal="16dp"
         android:paddingBottom="8dp">
 
+        <!-- PESTAÑAS: "Términos de uso" (marcada al abrir) ... -->
         <TextView
             android:id="@+id/tabTerminos"
             android:layout_width="0dp"
@@ -37,6 +44,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- ... y "Privacidad". -->
         <TextView
             android:id="@+id/tabPrivacidad"
             android:layout_width="0dp"
@@ -50,11 +58,14 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Contenedor con scroll para el texto largo. -->
     <ScrollView
         android:id="@+id/scrollLegal"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- El texto legal (viene de legal/Legal.kt). -->
+        <!-- textIsSelectable="true" = se puede seleccionar y copiar; lineSpacingExtra = más espacio entre líneas. -->
         <TextView
             android:id="@+id/tvTextoLegal"
             android:layout_width="match_parent"

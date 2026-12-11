@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- RECURSO: mipmap-anydpi-v26/ic_launcher.xml -->
+<!-- QUÉ ES: el ICONO ADAPTATIVO de la app (Android 8 o superior). -->
+<!-- Tiene capas: cada fabricante lo recorta con su forma (círculo, cuadrado redondeado...). -->
+<!-- Las carpetas mipmap-hdpi ... mipmap-xxxhdpi tienen el mismo icono en imágenes -->
+<!-- para móviles antiguos. -->
+<!-- ========================================================================== -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Capa de fondo: drawable/ic_launcher_background.xml. -->
     <background android:drawable="@drawable/ic_launcher_background"/>
+
+    <!-- Capa del dibujo. -->
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+
+    <!-- Versión de un solo color, para los iconos temáticos de Android 13. -->
     <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>
 </adaptive-icon>

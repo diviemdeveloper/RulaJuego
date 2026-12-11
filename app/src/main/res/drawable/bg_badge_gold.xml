@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_badge_gold.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Etiqueta dorada translúcida con borde dorado. -->
+<!-- SE USA EN: contador de chats, botón "Reservar", etiqueta "Reservado" y mensajes de sistema. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Relleno de un solo color: #33E8B84B. -->
     <solid android:color="#33E8B84B" />
+
+    <!-- Borde de 1dp de grosor y color #73E8B84B. -->
     <stroke android:width="1dp" android:color="#73E8B84B" />
+
+    <!-- Esquinas redondeadas con radio 12dp. -->
     <corners android:radius="12dp" />
 </shape>

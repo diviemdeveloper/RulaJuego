@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- RECURSO: values/colors_ajustes.xml -->
+<!-- QUÉ ES: tres colores extra que se añadieron para Ajustes y el panel de administración. -->
+<!-- ========================================================================== -->
 <resources>
+    <!-- Texto secundario. Es un "alias": apunta al color rula_gris_mando de colors.xml. -->
     <color name="rula_texto_sec_oscuro">@color/rula_gris_mando</color>
+    <!-- Borde dorado translúcido de las tarjetas. #29E8B84B = #AARRGGBB: los dos primeros -->
+    <!-- dígitos (29) son la transparencia (aproximadamente un 16 % visible). -->
     <color name="rula_borde_oscuro">#29E8B84B</color>
+    <!-- Rojo para "Cerrar sesión", "Eliminar mi cuenta" y "Expulsar". -->
     <color name="rula_rojo_sesion">#F43F5E</color>
 </resources>

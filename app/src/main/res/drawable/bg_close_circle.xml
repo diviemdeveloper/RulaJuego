@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_close_circle.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Círculo oscuro con borde. -->
+<!-- SE USA EN: el botón X del login. -->
+<!-- <shape> dibuja una forma: aquí un óvalo (círculo). Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
+    <!-- Relleno de un solo color: #29201D. -->
     <solid android:color="#29201D" />
+
+    <!-- Borde de 1dp de grosor y color #4A3B36. -->
     <stroke
         android:width="1dp"
         android:color="#4A3B36" />
