@@ -1,5 +1,14 @@
+// ==========================================================================
+// ARCHIVO: legal/Legal.kt
+// QUÉ ES: los TÉRMINOS DE USO y la POLÍTICA DE PRIVACIDAD de RulaJuego, y la
+// lógica para que el usuario los acepte:
+//   - al registrarse (casilla obligatoria en el login)
+//   - al abrir la app, si todavía no ha aceptado la versión actual
+// SI CAMBIÁIS EL TEXTO: subid VERSION y se les volverá a pedir a todos.
+// ==========================================================================
 package com.example.rulajuego.legal
 
+// IMPORTS: Activity, Intent, diálogos, Sesion y Firestore.
 import android.app.Activity
 import android.content.Intent
 import androidx.appcompat.app.AlertDialog
@@ -8,14 +17,17 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 
-// Términos de uso y política de privacidad de RulaJuego.
-// Si se cambia el texto, sube VERSION: a todos se les volverá a pedir que los acepten.
+// "object" = solo hay uno en toda la app.
 object Legal {
-
+    // VERSION = versión de los textos. FECHA = fecha que aparece arriba. CONTACTO = correo del equipo.
     const val VERSION = 1
     const val FECHA = "10 de diciembre de 2026"
     const val CONTACTO = "rulajuego@gmail.com"
 
+    // TEXTO DE LOS TÉRMINOS DE USO.
+    // Las tres comillas (""") permiten escribir un texto de VARIAS LÍNEAS tal cual.
+    // "$FECHA" y "$CONTACTO" se sustituyen por sus valores. .trim() quita los saltos
+    // de línea del principio y del final.
     val TERMINOS = """
 Última actualización: $FECHA
 
@@ -61,6 +73,8 @@ Si cambiamos estos términos, te pediremos que los aceptes de nuevo al abrir la 
 Para cualquier duda: $CONTACTO
 """.trim()
 
+    // TEXTO DE LA POLÍTICA DE PRIVACIDAD (igual que el anterior).
+    // Incluye el aviso de que un administrador puede leer un chat si hay un reporte.
     val PRIVACIDAD = """
 Última actualización: $FECHA
 
@@ -107,46 +121,63 @@ RulaJuego es solo para mayores de 18 años. Si detectamos una cuenta de un menor
 Si cambiamos esta política, te pediremos que la aceptes de nuevo al abrir la app.
 """.trim()
 
+    // Atajo para el documento usuarios/{uid}/privado/perfil, donde se guarda la aceptación.
     private fun perfilPrivado(uid: String) = FirebaseFirestore.getInstance()
         .collection("usuarios").document(uid).collection("privado").document("perfil")
 
-    // Datos que se guardan al aceptar (también se usan en el registro)
+    // LOS DATOS QUE SE GUARDAN AL ACEPTAR: la versión aceptada y la fecha del servidor.
+    // Lo usan el registro (LoginActivity) y la ventana de aceptación de abajo.
     fun datosAceptacion() = hashMapOf<String, Any>(
         "terminosVersion" to VERSION,
         "terminosFecha" to FieldValue.serverTimestamp()
     )
 
+    // ABRIR LA PANTALLA DE LOS TEXTOS (TerminosActivity).
+    // "privacidad" = abrirla directamente en la pestaña de privacidad (por defecto, no).
     fun abrir(actividad: Activity, privacidad: Boolean = false) {
         actividad.startActivity(
             Intent(actividad, TerminosActivity::class.java).putExtra(TerminosActivity.EXTRA_PRIVACIDAD, privacidad)
         )
     }
 
+    // mostrando = si la ventana ya está abierta (para no abrir dos).
     private var mostrando = false
 
-    // Usuarios que no han aceptado la versión actual: se les pide al abrir la app.
-    // Si no la aceptan, se cierra la sesión (pueden seguir explorando como invitados).
+    // COMPROBAR QUE HA ACEPTADO LA VERSIÓN ACTUAL (se llama al abrir la app, desde EstadoCuenta).
     fun comprobar(actividad: Activity) {
+        // Solo si hay sesión y no hay ya una ventana abierta.
         val uid = Sesion.uid() ?: return
         if (mostrando) return
+
+        // Leemos qué versión aceptó (0 si ninguna).
         perfilPrivado(uid).get().addOnSuccessListener { doc ->
             val aceptada = (doc.getLong("terminosVersion") ?: 0L).toInt()
+
+            // Si ya aceptó esta versión (o una mayor), no hay que hacer nada.
             if (aceptada >= VERSION || mostrando || actividad.isFinishing) return@addOnSuccessListener
+
+            // Si no, ventana que NO se puede cerrar tocando fuera, con tres botones:
             mostrando = true
             AlertDialog.Builder(actividad)
                 .setTitle(if (aceptada == 0) "Términos y privacidad" else "Hemos actualizado los términos")
                 .setMessage("Para seguir usando RulaJuego tienes que aceptar los Términos de uso y la " +
                         "Política de privacidad. Confirmas también que tienes 18 años o más.")
                 .setCancelable(false)
+
+                // "Leer": abre los textos; al volver se le vuelve a preguntar.
                 .setNeutralButton("Leer") { _, _ ->
                     mostrando = false
-                    abrir(actividad) // al volver se pregunta otra vez
+                    abrir(actividad)
                 }
+
+                // "No acepto": se cierra la sesión (puede seguir como invitado).
                 .setNegativeButton("No acepto") { _, _ ->
                     mostrando = false
                     Sesion.cerrarSesion(actividad)
                     actividad.recreate()
                 }
+
+                // "Acepto": guardamos la versión y la fecha (merge = sin borrar el resto del perfil privado).
                 .setPositiveButton("Acepto") { _, _ ->
                     mostrando = false
                     perfilPrivado(uid).set(datosAceptacion(), SetOptions.merge())

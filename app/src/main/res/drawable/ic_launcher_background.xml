@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: ic_launcher_background.xml -->
+<!-- QUÉ ES: el FONDO del icono de la app (capa de atrás del icono adaptativo). -->
+<!-- Es el fondo verde con cuadrícula que crea Android Studio por defecto, dibujado -->
+<!-- como vector: un cuadrado verde y muchas líneas finas. -->
+<!-- ========================================================================== -->
 <vector
     android:height="108dp"
     android:width="108dp"
     android:viewportHeight="108"
     android:viewportWidth="108"
     xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- El cuadrado verde de fondo. -->
     <path android:fillColor="#3DDC84"
           android:pathData="M0,0h108v108h-108z"/>
+
+    <!-- Líneas finas blancas translúcidas que forman la cuadrícula. -->
     <path android:fillColor="#00000000" android:pathData="M9,0L9,108"
           android:strokeColor="#33FFFFFF" android:strokeWidth="0.8"/>
     <path android:fillColor="#00000000" android:pathData="M19,0L19,108"

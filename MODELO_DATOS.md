@@ -63,13 +63,11 @@ Los puede ver cualquiera, también los invitados. Solo el dueño puede editarlos
 | `duenoId` | string | uid del dueño |
 | `duenoNombre` | string | `"Alex_Xbox"` (copia del username, para no hacer otra consulta) |
 | `duenoValoracion` | number | `4.9` (copia de la valoración del dueño; 0 = nuevo) |
-| `imagenUrl` | string | URL de la carátula (opcional) |
 | `caratula` | string | imagen incluida en la app: `"call"`, `"kart"`, `"halo"`… (vacío = logo) |
 | `foto` | string | foto hecha al publicar: JPEG de 480 px como máximo, en Base64 (vacío = sin foto). Va en el documento porque Cloud Storage exige el plan de pago Blaze |
 | `disponible` | boolean | `true` |
 | `reservadoPor` | string o null | uid de quien lo reserva |
 | `fechaPublicacion` | timestamp | |
-| `ejemplo` | boolean | `true` en los tres juegos de ejemplo que sube Ajustes |
 
 ### `operaciones/{opId}` — alquileres, préstamos, intercambios y envíos
 Solo la ven el dueño y el solicitante. La crea el solicitante con "Solicitar envío" en la ficha técnica, y los dos la siguen en la pantalla **Envíos**.
@@ -150,7 +148,6 @@ Al resolver un reporte se añaden a `reportes/{id}`: `decision` (`descartado`, `
 
 | Campo | Tipo | Descripción |
 |---|---|---|
-| `aviso` | string | (Antiguo) mensaje del administrador en ventana emergente; ahora los avisos van al chat de moderación |
 | `suspendidoHasta` | timestamp | Suspensión: hasta esa fecha no puede publicar, chatear, pedir juegos ni reportar |
 | `baneado` | boolean | Expulsión permanente; sus juegos pasan a `disponible = false` |
 | `motivoSancion` | string | Motivo que se le muestra al usuario |
@@ -159,7 +156,7 @@ Los avisos, juegos retirados, suspensiones y expulsiones se notifican en el chat
 `chats/soporte_{uid}` (`tipo = "soporte"`, remitente `rulajuego`, nombre "Equipo de RulaJuego"):
 aparece en los chats del usuario y solo el administrador puede escribir en él.
 
-Solo un administrador puede escribir estos campos (salvo borrar `aviso`). Las reglas de Firestore
+Solo un administrador puede escribir estos campos. Las reglas de Firestore
 impiden escribir a una cuenta sancionada, y la app le muestra el motivo y cierra la sesión.
 
 ## Sesión en el móvil (SharedPreferences)
@@ -168,9 +165,9 @@ Archivo **`RulaJuegoPrefs`**. Lo rellena `LoginActivity` al registrarse o inicia
 
 | Clave | Tipo |
 |---|---|
-| `isLoggedIn` | boolean |
 | `NOMBRE_USUARIO` | string (la usa la pantalla de inicio para el avatar) |
-| `username`, `email`, `city`, `address` | string |
+| `address` | string |
+| `FOTO_PERFIL` | string (foto de perfil en Base64 para el avatar de la cabecera) |
 
 Para saber quién es el usuario actual en cualquier pantalla: `FirebaseAuth.getInstance().currentUser?.uid` (es `null` si es invitado).
 

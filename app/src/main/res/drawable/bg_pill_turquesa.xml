@@ -1,4 +1,13 @@
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_pill_turquesa.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Píldora turquesa (pestaña marcada). -->
+<!-- SE USA EN: pestañas del panel de administración y de términos. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <!-- Relleno de un solo color: @color/rula_turquesa. -->
     <solid android:color="@color/rula_turquesa" />
+
+    <!-- Esquinas redondeadas con radio 50dp. Con un radio tan grande sale forma de píldora. -->
     <corners android:radius="50dp" />
 </shape>

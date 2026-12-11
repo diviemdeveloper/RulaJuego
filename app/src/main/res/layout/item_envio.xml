@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tarjeta de una solicitud de envío (pantalla Envíos) -->
+<!-- ========================================================================== -->
+<!-- LAYOUT: item_envio.xml -->
+<!-- QUÉ ES: la TARJETA de UNA solicitud en la pantalla Envíos. -->
+<!-- La rellena envios/OperacionesAdapter.kt. Los textos de aquí son de ejemplo. -->
+<!-- ========================================================================== -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -14,6 +19,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- FILA DE ARRIBA: tipo a la izquierda (Alquiler / Préstamo / Intercambio)... -->
         <TextView
             android:id="@+id/tvTipoEnvio"
             android:layout_width="wrap_content"
@@ -31,6 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1" />
 
+        <!-- ...y estado a la derecha (Pendiente, Aceptada...). El Space de en medio los separa. -->
         <TextView
             android:id="@+id/tvEstadoEnvio"
             android:layout_width="wrap_content"
@@ -44,6 +51,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Título del juego. -->
     <TextView
         android:id="@+id/tvTituloEnvio"
         android:layout_width="match_parent"
@@ -56,6 +64,7 @@
         android:textSize="15sp"
         android:textStyle="bold" />
 
+    <!-- "Te lo pide..." o "Lo pides a...". -->
     <TextView
         android:id="@+id/tvPersonaEnvio"
         android:layout_width="match_parent"
@@ -65,6 +74,7 @@
         android:textColor="@color/rula_turquesa"
         android:textSize="12sp" />
 
+    <!-- Empresa · fecha de recogida · días · seguro. -->
     <TextView
         android:id="@+id/tvDetalleEnvio"
         android:layout_width="match_parent"
@@ -74,6 +84,7 @@
         android:textColor="@color/rula_gris_mando"
         android:textSize="12sp" />
 
+    <!-- Dirección de entrega. -->
     <TextView
         android:id="@+id/tvDireccionEnvio"
         android:layout_width="match_parent"
@@ -90,6 +101,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- FILA DE ABAJO: el total y los dos botones (el código decide si se ven y qué dicen). -->
         <TextView
             android:id="@+id/tvTotalEnvio"
             android:layout_width="0dp"
@@ -100,6 +112,7 @@
             android:textSize="14sp"
             android:textStyle="bold" />
 
+        <!-- Botón secundario (oscuro): Rechazar o Cancelar. -->
         <TextView
             android:id="@+id/btnAccionSecundaria"
             android:layout_width="wrap_content"
@@ -113,6 +126,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Botón principal (turquesa): Aceptar, Marcar enviado o Marcar devuelto. -->
         <TextView
             android:id="@+id/btnAccionPrincipal"
             android:layout_width="wrap_content"

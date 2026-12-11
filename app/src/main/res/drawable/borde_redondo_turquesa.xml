@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: borde_redondo_turquesa.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Igual que el anterior pero turquesa. -->
+<!-- SE USA EN: la pestaña marcada y la opción elegida del menú de consolas. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Relleno de un solo color: @color/rula_turquesa. -->
     <solid android:color="@color/rula_turquesa" />
+
+    <!-- Esquinas redondeadas con radio 24dp. -->
     <corners android:radius="24dp" />
 </shape>

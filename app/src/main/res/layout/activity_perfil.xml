@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_perfil.xml -->
+<!-- PANTALLA: PerfilActivity ("Mi perfil"). -->
+<!-- ESTRUCTURA: cabecera, contenido desplazable (tarjeta de datos, tarjeta de cuenta, -->
+<!-- mis juegos y cerrar sesión) y barra inferior. -->
+<!-- ========================================================================== -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,7 +14,7 @@
     android:fitsSystemWindows="true"
     tools:context=".perfil.PerfilActivity">
 
-    <!-- Cabecera superior (igual que en Publicar) -->
+    <!-- CABECERA: logo, "Mi perfil" / "Tus datos y tus juegos", mensajes y ajustes. -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
@@ -49,6 +55,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
+        <!-- Botón de mensajes: abre la lista de chats. -->
         <ImageButton
             android:id="@+id/btnTopChat"
             android:layout_width="34dp"
@@ -61,6 +68,7 @@
             android:src="@drawable/logo_mensa"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Botón de ajustes (engranaje). -->
         <ImageButton
             android:id="@+id/btnTopSettings"
             android:layout_width="34dp"
@@ -73,6 +81,7 @@
             app:tint="@color/rula_gris_mando" />
     </LinearLayout>
 
+    <!-- CONTENIDO DESPLAZABLE. -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -88,7 +97,6 @@
             android:orientation="vertical"
             android:paddingBottom="20dp">
 
-            <!-- TARJETA DE DATOS DEL USUARIO -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -102,12 +110,14 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <!-- Foto de perfil: se toca para cambiarla (si no hay, la inicial) -->
+                    <!-- TARJETA DE DATOS. Foto de perfil: un FrameLayout de 64dp con dos capas apiladas. -->
+                    <!-- Al tocarlo se abre el menú de la foto. -->
                     <FrameLayout
                         android:id="@+id/layoutFotoPerfil"
                         android:layout_width="64dp"
                         android:layout_height="64dp">
 
+                        <!-- Capa 1: la inicial sobre un círculo turquesa (se ve si no hay foto). -->
                         <TextView
                             android:id="@+id/tvAvatarGrande"
                             android:layout_width="match_parent"
@@ -119,6 +129,8 @@
                             android:textSize="24sp"
                             android:textStyle="bold" />
 
+                        <!-- Capa 2: la foto (oculta si no hay). Su fondo circulo_turquesa da la forma redonda -->
+                        <!-- al recortarla (el código usa clipToOutline). -->
                         <ImageView
                             android:id="@+id/imgFotoPerfil"
                             android:layout_width="match_parent"
@@ -136,6 +148,7 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
 
+                        <!-- Nombre, correo, valoración y el enlace "Cambiar foto". -->
                         <TextView
                             android:id="@+id/tvNombrePerfil"
                             android:layout_width="wrap_content"
@@ -183,6 +196,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="11sp" />
 
+                <!-- Campo del nombre de usuario (como mucho 30 caracteres: maxLength). -->
                 <EditText
                     android:id="@+id/etNombrePerfil"
                     android:layout_width="match_parent"
@@ -205,6 +219,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="11sp" />
 
+                <!-- Campo de la ciudad. -->
                 <EditText
                     android:id="@+id/etCiudadPerfil"
                     android:layout_width="match_parent"
@@ -226,6 +241,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="11sp" />
 
+                <!-- Campo de la dirección de envío. -->
                 <EditText
                     android:id="@+id/etDireccionPerfil"
                     android:layout_width="match_parent"
@@ -239,6 +255,7 @@
                     android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
+                <!-- Botón "Guardar cambios". -->
                 <TextView
                     android:id="@+id/btnGuardarPerfil"
                     android:layout_width="match_parent"
@@ -252,7 +269,6 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- TARJETA DE LA CUENTA: correo y contraseña -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -261,6 +277,7 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <!-- TARJETA DE CUENTA: explicación y los botones para cambiar correo y contraseña. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -283,6 +300,7 @@
                     android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
+                    <!-- Cambiar correo. -->
                     <TextView
                         android:id="@+id/btnCambiarEmail"
                         android:layout_width="0dp"
@@ -296,6 +314,7 @@
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
+                    <!-- Cambiar contraseña. -->
                     <TextView
                         android:id="@+id/btnCambiarPassword"
                         android:layout_width="0dp"
@@ -311,7 +330,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- MIS JUEGOS PUBLICADOS -->
+            <!-- MIS JUEGOS PUBLICADOS: título, aviso si no hay ninguno y la lista. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -322,6 +341,7 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
+            <!-- Aviso "Todavía no has publicado ningún juego". -->
             <TextView
                 android:id="@+id/tvSinJuegos"
                 android:layout_width="match_parent"
@@ -331,12 +351,14 @@
                 android:textColor="@color/rula_gris_mando"
                 android:textSize="13sp" />
 
+            <!-- Lista de mis juegos (tarjetas item_juego.xml). -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvMisJuegos"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false" />
 
+            <!-- Botón "Cerrar sesión". -->
             <TextView
                 android:id="@+id/btnCerrarSesionPerfil"
                 android:layout_width="match_parent"
@@ -351,7 +373,10 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Barra inferior (igual que en inicio) -->
+    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
+    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
+    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
+    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -363,6 +388,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <!-- Explorar (icono de casa): vuelve al inicio. -->
         <ImageButton
             android:id="@+id/navExplore"
             android:layout_width="0dp"
@@ -375,6 +401,7 @@
             android:src="@drawable/home"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Publicar: abre el formulario para subir un juego. -->
         <ImageButton
             android:id="@+id/navPublish"
             android:layout_width="0dp"
@@ -387,6 +414,7 @@
             android:src="@drawable/publica"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Envíos: abre "Mis envíos". -->
         <ImageButton
             android:id="@+id/navShipments"
             android:layout_width="0dp"
@@ -399,6 +427,7 @@
             android:src="@drawable/envios"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Perfil: abre "Mi perfil". -->
         <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"

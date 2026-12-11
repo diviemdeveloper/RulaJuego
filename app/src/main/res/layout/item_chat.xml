@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: item_chat.xml -->
+<!-- QUÉ ES: una FILA de la lista de chats. La rellena ChatsListActivity (ChatsAdapter). -->
+<!-- ESTRUCTURA: [icono "J"] [columna: nombre y hora / juego / último mensaje] [etiqueta Reservado] -->
+<!-- ========================================================================== -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -8,6 +13,7 @@
     android:orientation="horizontal"
     android:padding="14dp">
 
+    <!-- Icono cuadrado con degradado (bg_game_icon) y una "J" de juego. -->
     <TextView
         android:layout_width="48dp"
         android:layout_height="48dp"
@@ -16,6 +22,7 @@
         android:text="J"
         android:textSize="20sp" />
 
+    <!-- Columna central (layout_weight="1" = ocupa el ancho libre). -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -28,6 +35,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
+            <!-- Primera línea: nombre de la otra persona y, a la derecha, la hora. -->
             <TextView
                 android:id="@+id/tvOwner"
                 android:layout_width="0dp"
@@ -39,6 +47,7 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
+            <!-- Hora del último mensaje. -->
             <TextView
                 android:id="@+id/tvTime"
                 android:layout_width="wrap_content"
@@ -47,6 +56,7 @@
                 android:textSize="10sp" />
         </LinearLayout>
 
+        <!-- Juego del que se habla. -->
         <TextView
             android:id="@+id/tvGame"
             android:layout_width="match_parent"
@@ -57,6 +67,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Último mensaje (una sola línea; si es largo, termina en "...": ellipsize="end"). -->
         <TextView
             android:id="@+id/tvLast"
             android:layout_width="match_parent"
@@ -68,6 +79,7 @@
             android:textSize="12sp" />
     </LinearLayout>
 
+    <!-- Etiqueta dorada "Reservado": oculta salvo si el juego está reservado. -->
     <TextView
         android:id="@+id/tvReserved"
         android:layout_width="wrap_content"

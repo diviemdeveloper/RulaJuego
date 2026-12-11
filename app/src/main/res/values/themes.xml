@@ -1,9 +1,17 @@
+<!-- ========================================================================== -->
+<!-- RECURSO: values/themes.xml -->
+<!-- QUÉ ES: el TEMA GENERAL de la app (estilo por defecto de todas las pantallas). -->
+<!-- El AndroidManifest.xml lo aplica con android:theme="@style/Theme.RulaJuego". -->
+<!-- ========================================================================== -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
+    <!-- Tema base: Material 3 (DayNight = modo claro y oscuro automático) SIN barra -->
+    <!-- de acción (NoActionBar), porque cada pantalla dibuja su propia cabecera. -->
+    <!-- Los colores los pone cada pantalla en su XML. -->
     <style name="Base.Theme.RulaJuego" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
     </style>
 
+    <!-- El tema que usa la app: hereda del anterior tal cual ("parent"). -->
     <style name="Theme.RulaJuego" parent="Base.Theme.RulaJuego" />
 </resources>

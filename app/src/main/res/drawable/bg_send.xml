@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- DRAWABLE: bg_send.xml -->
+<!-- QUÉ ES: un fondo dibujado con código (no es una imagen). Rectángulo redondeado con degradado turquesa. -->
+<!-- SE USA EN: el botón de enviar del chat. -->
+<!-- <shape> dibuja una forma: aquí un rectángulo. Se pone como android:background de una vista. -->
+<!-- ========================================================================== -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Degradado de @color/rj_teal a @color/rj_teal_dark con ángulo 0 (0 = de izquierda a derecha). -->
     <gradient android:startColor="@color/rj_teal" android:endColor="@color/rj_teal_dark" android:angle="0" />
+
+    <!-- Esquinas redondeadas con radio 16dp. -->
     <corners android:radius="16dp" />
 </shape>

@@ -1,39 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- RECURSO: values/textos_ajustes.xml -->
+<!-- QUÉ ES: todos los textos de la pantalla de Ajustes (empiezan por ajustes_). -->
+<!-- Tenerlos aquí, separados del código, facilita cambiarlos o traducir la app. -->
+<!-- ========================================================================== -->
 <resources>
+    <!-- Título y subtítulo de la barra de arriba. -->
     <string name="ajustes_titulo">Configuración</string>
     <string name="ajustes_subtitulo">Ajustes de la aplicación</string>
 
+    <!-- Tarjeta de notificaciones: título de la sección, del aviso, su descripción y el botón de restaurar. -->
     <string name="ajustes_seccion_notificaciones">Notificaciones y sistema</string>
     <string name="ajustes_avisos_titulo">Avisos de paquetería</string>
     <string name="ajustes_avisos_descripcion">Te avisamos cuando tu envío cambie de estado</string>
     <string name="ajustes_boton_restaurar">Restaurar datos de ejemplo</string>
-    <string name="ajustes_boton_ejemplos">Subir juegos de ejemplo al catálogo</string>
-    <string name="ajustes_toast_ejemplos_sesion">Inicia sesión para subir los juegos de ejemplo</string>
-    <string name="ajustes_toast_ejemplos_subiendo">Subiendo juegos de ejemplo…</string>
-    <string name="ajustes_toast_ejemplos_ya">Los juegos de ejemplo ya estaban en el catálogo</string>
-    <string name="ajustes_toast_ejemplos_error">No se pudieron subir los juegos de ejemplo</string>
-    <plurals name="ajustes_toast_ejemplos_creados">
-        <item quantity="one">%d juego de ejemplo subido al catálogo</item>
-        <item quantity="other">%d juegos de ejemplo subidos al catálogo</item>
-    </plurals>
 
+    <!-- Botones de la sesión. -->
     <string name="ajustes_boton_cerrar_sesion">Cerrar sesión (volver a invitado)</string>
     <string name="ajustes_boton_crear_cuenta">Crear cuenta gratuita ahora</string>
 
+    <!-- Textos cortos de los botones de los diálogos. -->
     <string name="ajustes_cancelar">Cancelar</string>
     <string name="ajustes_restaurar">Restaurar</string>
     <string name="ajustes_cerrar_sesion_corto">Cerrar sesión</string>
 
+    <!-- Títulos y mensajes de los diálogos de restaurar y cerrar sesión. -->
     <string name="ajustes_dialogo_restaurar_titulo">¿Restaurar datos de ejemplo?</string>
     <string name="ajustes_dialogo_restaurar_mensaje">Se borrarán tus preferencias y la app volverá a su estado inicial.</string>
     <string name="ajustes_dialogo_sesion_titulo">¿Cerrar sesión?</string>
     <string name="ajustes_dialogo_sesion_mensaje">Volverás al modo Invitado gratuito. Tus datos guardados se conservarán.</string>
 
+    <!-- Mensajes flotantes (Toast). -->
     <string name="ajustes_toast_permiso_concedido">Avisos de paquetería activados</string>
     <string name="ajustes_toast_permiso_denegado">Sin permiso no podemos enviarte avisos. Puedes activarlo en los ajustes del móvil.</string>
     <string name="ajustes_toast_restaurado">Datos iniciales restaurados</string>
     <string name="ajustes_toast_sesion_cerrada">Sesión cerrada (modo Invitado)</string>
 
+    <!-- Nombre del canal de notificaciones y textos de la notificación de prueba. -->
     <string name="ajustes_canal_nombre">Avisos de paquetería</string>
     <string name="ajustes_notif_titulo">🎮 Rula Juego</string>
     <string name="ajustes_notif_texto">¡Avisos activados! Te avisaremos cuando tu envío cambie de estado.</string>

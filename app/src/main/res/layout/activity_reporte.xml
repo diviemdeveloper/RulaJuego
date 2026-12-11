@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Detalle de un reporte y decisión del administrador -->
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_reporte.xml -->
+<!-- PANTALLA: ReporteActivity (detalle de un reporte para el administrador). -->
+<!-- ESTRUCTURA: barra de arriba y, con scroll, la tarjeta de datos, la decisión -->
+<!-- tomada (si está cerrado) y la tarjeta de decisión (si está abierto). -->
+<!-- ========================================================================== -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,6 +14,7 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <!-- BARRA DE ARRIBA: flecha de volver y "Reporte". -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/reporte_toolbar"
         android:layout_width="match_parent"
@@ -17,6 +24,7 @@
         app:title="Reporte"
         app:titleTextColor="@color/rula_fondo_claro" />
 
+    <!-- Contenido desplazable. -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -27,7 +35,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- datos del reporte -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -35,6 +42,8 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <!-- TARJETA DE DATOS: -->
+                <!-- motivo (grande y en negrita), -->
                 <TextView
                     android:id="@+id/tvDetalleMotivo"
                     android:layout_width="wrap_content"
@@ -43,6 +52,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
+                <!-- estado y fecha (turquesa), -->
                 <TextView
                     android:id="@+id/tvDetalleEstado"
                     android:layout_width="wrap_content"
@@ -52,6 +62,7 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!-- a quién se reporta, -->
                 <TextView
                     android:id="@+id/tvDetalleReportado"
                     android:layout_width="wrap_content"
@@ -60,6 +71,7 @@
                     android:textColor="@color/rula_fondo_claro"
                     android:textSize="13sp" />
 
+                <!-- cuántos reportes acumula (naranja), -->
                 <TextView
                     android:id="@+id/tvDetalleTotal"
                     android:layout_width="wrap_content"
@@ -68,6 +80,7 @@
                     android:textColor="@color/rula_naranja"
                     android:textSize="12sp" />
 
+                <!-- quién reporta, -->
                 <TextView
                     android:id="@+id/tvDetalleReportador"
                     android:layout_width="wrap_content"
@@ -76,6 +89,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
+                <!-- el juego (si lo hay), -->
                 <TextView
                     android:id="@+id/tvDetalleJuego"
                     android:layout_width="wrap_content"
@@ -84,6 +98,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
+                <!-- y la descripción. -->
                 <TextView
                     android:id="@+id/tvDetalleDescripcion"
                     android:layout_width="match_parent"
@@ -93,6 +108,7 @@
                     android:textColor="@color/rula_fondo_claro"
                     android:textSize="13sp" />
 
+                <!-- Botón "Ver la conversación" (solo si se reportó desde un chat). -->
                 <Button
                     android:id="@+id/btnVerChat"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -103,7 +119,7 @@
                     android:textColor="@color/rula_turquesa" />
             </LinearLayout>
 
-            <!-- decisión ya tomada (reporte cerrado) -->
+            <!-- DECISIÓN TOMADA: solo se ve si el reporte ya está cerrado (con la nota interna). -->
             <TextView
                 android:id="@+id/tvDecisionTomada"
                 android:layout_width="match_parent"
@@ -115,7 +131,7 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
 
-            <!-- decidir (reporte abierto) -->
+            <!-- TARJETA DE DECISIÓN: solo se ve si el reporte está abierto. -->
             <LinearLayout
                 android:id="@+id/layoutDecision"
                 android:layout_width="match_parent"
@@ -133,6 +149,7 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!-- Nota interna del administrador (opcional, máximo 500 caracteres; no la ve el usuario). -->
                 <EditText
                     android:id="@+id/etNotaAdmin"
                     android:layout_width="match_parent"
@@ -145,6 +162,8 @@
                     android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
+                <!-- BOTONES DE DECISIÓN, de menos a más grave (el color lo indica): -->
+                <!-- Descartar (gris). -->
                 <Button
                     android:id="@+id/btnDescartar"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -154,6 +173,7 @@
                     android:text="Descartar"
                     android:textColor="@color/rula_texto_sec_oscuro" />
 
+                <!-- Enviar un aviso (dorado). -->
                 <Button
                     android:id="@+id/btnAvisar"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -162,6 +182,7 @@
                     android:text="Enviar un aviso"
                     android:textColor="@color/rula_dorado" />
 
+                <!-- Retirar el juego (dorado; oculto si el reporte no tiene juego). -->
                 <Button
                     android:id="@+id/btnRetirarJuego"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -170,6 +191,7 @@
                     android:text="Retirar el juego"
                     android:textColor="@color/rula_dorado" />
 
+                <!-- Suspender 7 días (naranja). -->
                 <Button
                     android:id="@+id/btnSuspender7"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -178,6 +200,7 @@
                     android:text="Suspender 7 días"
                     android:textColor="@color/rula_naranja" />
 
+                <!-- Suspender 30 días (naranja). -->
                 <Button
                     android:id="@+id/btnSuspender30"
                     style="@style/Widget.Material3.Button.OutlinedButton"
@@ -186,6 +209,7 @@
                     android:text="Suspender 30 días"
                     android:textColor="@color/rula_naranja" />
 
+                <!-- Expulsar (rojo, con borde rojo: strokeColor). -->
                 <Button
                     android:id="@+id/btnExpulsar"
                     style="@style/Widget.Material3.Button.OutlinedButton"

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_login.xml -->
+<!-- PANTALLA: LoginActivity (crear cuenta, iniciar sesión o seguir como invitado). -->
+<!-- RAÍZ: un ScrollView, para poder desplazar la pantalla cuando sale el teclado -->
+<!-- y tapa los campos. Dentro, una columna (LinearLayout vertical) con todo. -->
+<!-- ========================================================================== -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -6,18 +12,21 @@
     android:background="@color/rula_fondo_oscuro"
     android:fillViewport="true">
 
+    <!-- Columna principal con todo el contenido. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- cabecera superior -->
+        <!-- CABECERA: un RelativeLayout coloca a sus hijos respecto al padre -->
+        <!-- (el título a la izquierda y la X a la derecha). -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp">
 
+            <!-- Título pequeño de la cabecera. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -28,6 +37,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
+            <!-- Botón X: cierra el login y sigue como invitado. Icono vectorial ic_close sobre un círculo oscuro. -->
             <ImageButton
                 android:id="@+id/btnCloseLogin"
                 android:layout_width="36dp"
@@ -41,7 +51,7 @@
                 app:tint="#C7BBB2" />
         </RelativeLayout>
 
-        <!-- bloque central -->
+        <!-- BLOQUE CENTRAL: logo, títulos, campos y botones, centrados. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -50,7 +60,7 @@
             android:orientation="vertical"
             android:paddingVertical="24dp">
 
-            <!-- logo -->
+            <!-- Logo grande de la app (115dp). -->
             <ImageView
                 android:id="@+id/ivAppLogo"
                 android:layout_width="115dp"
@@ -60,7 +70,7 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/logo_rula_juego" />
 
-            <!-- titulo y subtitulo -->
+            <!-- Título y subtítulo de bienvenida. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -78,7 +88,8 @@
                 android:textColor="#C7BBB2"
                 android:textSize="13sp" />
 
-            <!-- username -->
+            <!-- CAMPOS DEL FORMULARIO (todos con fondo bg_input_field y 50dp de alto). -->
+            <!-- Nombre de usuario (solo en modo registro). -->
             <EditText
                 android:id="@+id/etUsername"
                 android:layout_width="match_parent"
@@ -92,7 +103,7 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
-            <!-- email -->
+            <!-- Correo. inputType="textEmailAddress" saca el teclado con la @. -->
             <EditText
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
@@ -106,7 +117,7 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
-            <!-- contraseña -->
+            <!-- Contraseña. inputType="textPassword" oculta lo que se escribe con puntos. -->
             <EditText
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
@@ -120,7 +131,7 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
-            <!-- ciudad -->
+            <!-- Ciudad (solo en modo registro). -->
             <EditText
                 android:id="@+id/etCity"
                 android:layout_width="match_parent"
@@ -134,7 +145,7 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
-            <!-- direccion -->
+            <!-- Dirección para recibir paquetes (solo en modo registro). -->
             <EditText
                 android:id="@+id/etAddress"
                 android:layout_width="match_parent"
@@ -148,7 +159,8 @@
                 android:textColorHint="#9E9289"
                 android:textSize="14sp" />
 
-            <!-- aceptar terminos (solo al crear cuenta) -->
+            <!-- Casilla obligatoria para registrarse: mayor de 18 años y acepta los términos. -->
+            <!-- buttonTint = color del cuadradito. -->
             <CheckBox
                 android:id="@+id/cbTerminos"
                 android:layout_width="match_parent"
@@ -158,6 +170,7 @@
                 android:textColor="@color/rula_fondo_claro"
                 android:textSize="12sp" />
 
+            <!-- Enlace que abre la pantalla de términos y privacidad. -->
             <TextView
                 android:id="@+id/tvLeerTerminos"
                 android:layout_width="wrap_content"
@@ -170,7 +183,9 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <!-- boton crear cuenta -->
+            <!-- BOTÓN PRINCIPAL: "Crear cuenta gratis y entrar" o "Iniciar sesión" según el modo. -->
+            <!-- Es un MaterialButton turquesa con esquinas redondeadas (app:cornerRadius). -->
+            <!-- textAllCaps="false" = que no salga todo en mayúsculas. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCreateAccount"
                 android:layout_width="match_parent"
@@ -183,7 +198,7 @@
                 android:textStyle="bold"
                 app:cornerRadius="16dp" />
 
-            <!-- cambiar entre registro e inicio de sesion -->
+            <!-- Texto para cambiar entre registrarse e iniciar sesión. -->
             <TextView
                 android:id="@+id/tvCambiarModo"
                 android:layout_width="wrap_content"
@@ -196,7 +211,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- invitado -->
+        <!-- "Seguir explorando como invitado" (subrayado, viene de res/values/strings.xml). -->
         <TextView
             android:id="@+id/tvGuestMode"
             android:layout_width="wrap_content"

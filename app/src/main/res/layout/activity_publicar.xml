@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_publicar.xml -->
+<!-- PANTALLA: PublicarActivity (publicar o editar un juego). -->
+<!-- ESTRUCTURA: cabecera, formulario desplazable dentro de una tarjeta y barra inferior. -->
+<!-- ========================================================================== -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,7 +12,7 @@
     android:background="@color/rula_fondo_oscuro"
     android:fitsSystemWindows="true">
 
-    <!-- Cabecera superior -->
+    <!-- CABECERA: logo, título, Invitado/avatar, mensajes y ajustes. -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -17,14 +22,13 @@
         android:padding="16dp"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Logo redondo -->
+        <!-- Logo pequeño. -->
         <ImageView
             android:id="@+id/imgLogoHeader"
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:src="@drawable/logo_rula_juego" />
 
-        <!-- Título y subtítulo -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -32,6 +36,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- Título "Publicar Juego" (en modo edición el código lo cambia a "Editar juego"). -->
             <TextView
                 android:id="@+id/tvTituloPantalla"
                 android:layout_width="wrap_content"
@@ -41,6 +46,7 @@
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
+            <!-- Subtítulo. -->
             <TextView
                 android:id="@+id/tvSubtituloPantalla"
                 android:layout_width="wrap_content"
@@ -50,7 +56,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Avatar usuario (o Invitado) -->
+        <!-- "Invitado" (sin sesión) o el avatar (con sesión). -->
         <TextView
             android:id="@+id/tvBadgeInvitado"
             android:layout_width="wrap_content"
@@ -64,7 +70,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- Avatar de la persona (igual que en inicio), visible con sesión iniciada -->
+        <!-- Avatar del usuario, oculto al principio. -->
         <TextView
             android:id="@+id/tvUserAvatar"
             android:layout_width="36dp"
@@ -78,7 +84,7 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <!-- Icono Mensajes -->
+        <!-- Botón de mensajes: abre la lista de chats. -->
         <ImageButton
             android:id="@+id/btnTopChat"
             android:layout_width="34dp"
@@ -90,7 +96,7 @@
             android:src="@drawable/logo_mensa"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Icono Ajustes -->
+        <!-- Botón de ajustes (engranaje). -->
         <ImageButton
             android:id="@+id/btnTopSettings"
             android:layout_width="34dp"
@@ -103,7 +109,7 @@
 
     </LinearLayout>
 
-    <!-- ================= 2. CONTENIDO DESPLAZABLE ================= -->
+    <!-- CONTENIDO DESPLAZABLE con el formulario. -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -117,7 +123,6 @@
             android:orientation="vertical"
             android:paddingBottom="20dp">
 
-            <!-- TARJETA PRINCIPAL DEL FORMULARIO -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -126,13 +131,13 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Cabecera de la tarjeta -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <!-- Título de la tarjeta y la etiqueta naranja "Cámara". -->
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -154,7 +159,7 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- CAJA DISCONTINUA PARA SUBIR FOTO -->
+                <!-- CAJA DISCONTINUA PARA LA FOTO (fondo borde_discontinuo_turquesa): al tocarla se abre la cámara. -->
                 <LinearLayout
                     android:id="@+id/layoutSubirFoto"
                     android:layout_width="match_parent"
@@ -165,6 +170,7 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
+                    <!-- Icono de cámara; cuando se hace la foto, se sustituye por la foto. -->
                     <ImageView
                         android:id="@+id/imgIconoFoto"
                         android:layout_width="44dp"
@@ -174,6 +180,7 @@
                         android:src="@android:drawable/ic_menu_camera"
                         app:tint="@color/rula_turquesa" />
 
+                    <!-- Textos de ayuda de la foto. -->
                     <TextView
                         android:id="@+id/tvEstadoFoto"
                         android:layout_width="wrap_content"
@@ -194,7 +201,6 @@
                         android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- TÍTULO DEL VIDEOJUEGO -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -203,6 +209,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="11sp" />
 
+                <!-- Título del videojuego (obligatorio). -->
                 <EditText
                     android:id="@+id/etTituloJuego"
                     android:layout_width="match_parent"
@@ -216,7 +223,6 @@
                     android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
-                <!-- FILA CONSOLA Y ESTADO FÍSICO -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -224,7 +230,6 @@
                     android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <!-- Consola -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -239,6 +244,7 @@
                             android:textColor="@color/rula_gris_mando"
                             android:textSize="11sp" />
 
+                        <!-- Desplegable de consola (a la izquierda) ... -->
                         <Spinner
                             android:id="@+id/spinnerConsola"
                             android:layout_width="match_parent"
@@ -248,7 +254,6 @@
                             android:paddingHorizontal="8dp" />
                     </LinearLayout>
 
-                    <!-- Estado físico -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -263,6 +268,7 @@
                             android:textColor="@color/rula_gris_mando"
                             android:textSize="11sp" />
 
+                        <!-- ... y de estado físico (a la derecha). -->
                         <Spinner
                             android:id="@+id/spinnerEstado"
                             android:layout_width="match_parent"
@@ -273,7 +279,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- MODALIDAD (SIN EMOJIS) -->
+                <!-- MODALIDAD: tres botones; el elegido se pinta en turquesa desde el código. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -288,6 +294,7 @@
                     android:layout_marginTop="6dp"
                     android:orientation="horizontal">
 
+                    <!-- Cambio (intercambio), marcado por defecto. -->
                     <TextView
                         android:id="@+id/btnModCambio"
                         android:layout_width="0dp"
@@ -301,6 +308,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
+                    <!-- Alquiler. -->
                     <TextView
                         android:id="@+id/btnModAlquiler"
                         android:layout_width="0dp"
@@ -314,6 +322,7 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
+                    <!-- Préstamo. -->
                     <TextView
                         android:id="@+id/btnModPrestamo"
                         android:layout_width="0dp"
@@ -327,7 +336,7 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- PRECIO POR DÍA (solo en alquiler) -->
+                <!-- PRECIO POR DÍA: oculto (gone) salvo en Alquiler. -->
                 <LinearLayout
                     android:id="@+id/layoutPrecio"
                     android:layout_width="match_parent"
@@ -343,6 +352,7 @@
                         android:textColor="@color/rula_gris_mando"
                         android:textSize="11sp" />
 
+                    <!-- Campo del precio (teclado numérico con decimales). -->
                     <EditText
                         android:id="@+id/etPrecioDia"
                         android:layout_width="match_parent"
@@ -357,7 +367,6 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- DESCRIPCIÓN -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -366,6 +375,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="11sp" />
 
+                <!-- Descripción o qué buscas a cambio (varias líneas). -->
                 <EditText
                     android:id="@+id/etDescripcionJuego"
                     android:layout_width="match_parent"
@@ -380,7 +390,7 @@
                     android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
-                <!-- BOTÓN FINAL PUBLICAR -->
+                <!-- Botón "Publicar en catálogo" (o "Guardar cambios" al editar). -->
                 <TextView
                     android:id="@+id/btnPublicarCatalogo"
                     android:layout_width="match_parent"
@@ -397,7 +407,10 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- ================= 3. BARRA INFERIOR ================= -->
+    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
+    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
+    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
+    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -409,6 +422,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <!-- Explorar (icono de casa): vuelve al inicio. -->
         <ImageButton
             android:id="@+id/navExplore"
             android:layout_width="0dp"
@@ -421,6 +435,7 @@
             android:src="@drawable/home"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Publicar: abre el formulario para subir un juego. -->
         <ImageButton
             android:id="@+id/navPublish"
             android:layout_width="0dp"
@@ -433,6 +448,7 @@
             android:src="@drawable/publica"
             app:tint="@color/rula_turquesa" />
 
+        <!-- Envíos: abre "Mis envíos". -->
         <ImageButton
             android:id="@+id/navShipments"
             android:layout_width="0dp"
@@ -445,6 +461,7 @@
             android:src="@drawable/envios"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Perfil: abre "Mi perfil". -->
         <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"

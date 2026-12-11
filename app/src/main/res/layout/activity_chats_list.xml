@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_chats_list.xml -->
+<!-- PANTALLA: ChatsListActivity ("Chats Abiertos"). -->
+<!-- ESTRUCTURA (columna vertical): barra de arriba, fila con el contador, -->
+<!-- tarjeta de "no hay chats" (solo si no hay) y la lista de chats. -->
+<!-- Usa los colores rj_... de res/values/chat_colors.xml. -->
+<!-- ========================================================================== -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -7,6 +14,8 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <!-- BARRA DE ARRIBA (MaterialToolbar): flecha de volver, título "Chats Abiertos" y subtítulo. -->
+    <!-- La flecha (abc_ic_ab_back_material) es un icono que trae la librería AppCompat. -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
@@ -25,6 +34,7 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
+        <!-- Fila con el texto "CONVERSACIONES ACTIVAS" y el contador a la derecha. -->
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -34,6 +44,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Contador ("0 chats"), con fondo dorado (bg_badge_gold). -->
         <TextView
             android:id="@+id/tvCount"
             android:layout_width="wrap_content"
@@ -47,6 +58,8 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- TARJETA DE "NO HAY CHATS": solo se ve si la lista está vacía. -->
+    <!-- Icono, texto, explicación y botón para ir al catálogo. -->
     <LinearLayout
         android:id="@+id/emptyState"
         android:layout_width="match_parent"
@@ -83,6 +96,7 @@
             android:textColor="@color/rj_text_muted"
             android:textSize="12sp" />
 
+        <!-- Botón "Ir al catálogo": vuelve atrás. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGoCatalog"
             android:layout_width="wrap_content"
@@ -93,6 +107,7 @@
             android:textColor="@color/rj_text" />
     </LinearLayout>
 
+    <!-- LISTA DE CHATS (una fila item_chat.xml por conversación). -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvChats"
         android:layout_width="match_parent"

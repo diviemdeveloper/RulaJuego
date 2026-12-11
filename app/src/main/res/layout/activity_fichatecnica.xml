@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_fichatecnica.xml -->
+<!-- PANTALLA: FichaTecnicaActivity ("Detalle y Envío" de un juego). -->
+<!-- ESTRUCTURA: cabecera arriba, barra inferior abajo y, entre las dos, un -->
+<!-- NestedScrollView (contenedor que se desplaza) con: banner de invitado, -->
+<!-- tarjeta del juego, descripción, tarjeta "Hablar con el dueño" y el formulario de envío. -->
+<!-- Los textos de ejemplo (Call of Duty, Carlos_PS...) son solo para la vista previa. -->
+<!-- ========================================================================== -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -7,7 +15,7 @@
     android:fitsSystemWindows="true"
     android:background="@color/rula_fondo_oscuro">
 
-    <!--Cabecera superior-->
+    <!-- CABECERA: fila horizontal pegada arriba. -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -17,7 +25,7 @@
         android:padding="16dp"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Botón volver -->
+        <!-- Flecha para volver atrás (icono flecha sobre un círculo oscuro). -->
         <ImageButton
             android:id="@+id/btnBack"
             android:layout_width="34dp"
@@ -30,7 +38,6 @@
             android:src="@drawable/flecha"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Título y subtítulo -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -38,6 +45,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- Título de la pantalla y, debajo, el subtítulo. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -46,6 +54,7 @@
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
+            <!-- Subtítulo "consola • tipo" (lo rellena el código). -->
             <TextView
                 android:id="@+id/tvSubtituloHeader"
                 android:layout_width="wrap_content"
@@ -55,7 +64,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Icono Mensajes -->
+        <!-- Botón de mensajes: abre la lista de chats. -->
         <ImageButton
             android:id="@+id/btnTopChat"
             android:layout_width="34dp"
@@ -68,7 +77,7 @@
             android:src="@drawable/logo_mensa"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Icono Ajustes -->
+        <!-- Botón de ajustes (engranaje). -->
         <ImageButton
             android:id="@+id/btnTopSettings"
             android:layout_width="34dp"
@@ -80,7 +89,7 @@
             android:src="@drawable/logo_confi"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- Etiqueta Invitado -->
+        <!-- Etiqueta dorada "Invitado" (sin sesión); al pulsarla abre el login. -->
         <TextView
             android:id="@+id/tvBadgeInvitado"
             android:layout_width="wrap_content"
@@ -93,7 +102,7 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- avatar de la persona (igual que en inicio), visible con sesión iniciada -->
+        <!-- Avatar del usuario (con sesión). Oculto al principio (gone). -->
         <TextView
             android:id="@+id/tvUserAvatar"
             android:layout_width="36dp"
@@ -108,7 +117,7 @@
 
     </LinearLayout>
 
-    <!-- Contenido desplazabale entero -->
+    <!-- CONTENIDO DESPLAZABLE: entre la cabecera y la barra inferior. -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -116,13 +125,14 @@
         app:layout_constraintBottom_toTopOf="@id/bottomBar"
         app:layout_constraintTop_toBottomOf="@id/topBar">
 
+        <!-- Columna con todas las tarjetas. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingBottom="20dp">
 
-            <!-- BANNER MODO GRATIS -->
+            <!-- BANNER "Modo Gratis": solo se ve sin sesión. -->
             <LinearLayout
                 android:id="@+id/bannerModoGratis"
                 android:layout_width="match_parent"
@@ -142,6 +152,7 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
+                <!-- Botón "Registrarme": abre el login. -->
                 <TextView
                     android:id="@+id/btnRegistrarme"
                     android:layout_width="wrap_content"
@@ -155,7 +166,7 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- tarjeta principal del juego -->
+            <!-- TARJETA DEL JUEGO (igual que item_juego.xml): imagen a la izquierda y datos a la derecha. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -165,13 +176,14 @@
                 android:orientation="horizontal"
                 android:padding="12dp">
 
-                <!-- Carátula del juego redondeada con etiqueta PS5 abajo -->
+                <!-- Imagen con la etiqueta de la consola encima (el FrameLayout apila sus hijos). -->
                 <FrameLayout
                     android:layout_width="78dp"
                     android:layout_height="96dp"
                     android:background="@drawable/tarjeta_redonda"
                     android:clipToOutline="true">
 
+                    <!-- Imagen del juego. -->
                     <ImageView
                         android:id="@+id/imgJuego"
                         android:layout_width="match_parent"
@@ -179,6 +191,7 @@
                         android:scaleType="centerCrop"
                         android:src="@drawable/call" />
 
+                    <!-- Etiqueta de la consola. -->
                     <TextView
                         android:id="@+id/tvPlataformaBadge"
                         android:layout_width="wrap_content"
@@ -194,7 +207,6 @@
                         android:textStyle="bold" />
                 </FrameLayout>
 
-                <!-- Datos del juego -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -202,13 +214,13 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <!-- Fila Tipo y Precio -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <!-- Tipo (Alquiler / Préstamo / Intercambio) y, a la derecha, el precio. -->
                         <TextView
                             android:id="@+id/tvTipoOperacion"
                             android:layout_width="wrap_content"
@@ -226,6 +238,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1" />
 
+                        <!-- Precio por día, "Cambio" u oculto (préstamo). -->
                         <TextView
                             android:id="@+id/tvPrecioDia"
                             android:layout_width="wrap_content"
@@ -236,6 +249,7 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- Título del juego. -->
                     <TextView
                         android:id="@+id/tvTituloJuego"
                         android:layout_width="match_parent"
@@ -248,6 +262,7 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
+                    <!-- "Estado • Dueño: nombre". -->
                     <TextView
                         android:id="@+id/tvEstadoJuego"
                         android:layout_width="match_parent"
@@ -270,6 +285,7 @@
                             android:layout_marginEnd="4dp"
                             android:src="@drawable/estrella" />
 
+                        <!-- Valoración del dueño (al lado de la estrella). -->
                         <TextView
                             android:id="@+id/tvValoracion"
                             android:layout_width="wrap_content"
@@ -282,7 +298,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- tarjeta descripcion -->
+            <!-- TARJETA DE DESCRIPCIÓN: el código la oculta si el juego no tiene descripción. -->
             <TextView
                 android:id="@+id/tvDescripcion"
                 android:layout_width="match_parent"
@@ -295,7 +311,6 @@
                 android:textColor="@color/rula_gris_mando"
                 android:textSize="13sp" />
 
-            <!-- TARJETA HABLAR CON DUEÑO -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -311,6 +326,8 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
+                    <!-- TARJETA "HABLAR CON EL DUEÑO": -->
+                    <!-- "Hablar con nombre" (o "Es tu juego") y un subtítulo de ayuda. -->
                     <TextView
                         android:id="@+id/tvHablarCon"
                         android:layout_width="wrap_content"
@@ -331,6 +348,7 @@
                         android:textSize="11sp" />
                 </LinearLayout>
 
+                <!-- Botón morado "Chat / Reservar" (o "Editar juego" si es tuyo). -->
                 <TextView
                     android:id="@+id/btnChatReservar"
                     android:layout_width="wrap_content"
@@ -344,7 +362,8 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <!-- Opciones sobre el dueño: bloquear o reportar (solo en juegos de otra persona) -->
+                <!-- Botón ⋮ para bloquear o reportar al dueño. Oculto (gone) hasta que el código -->
+                <!-- comprueba que el juego es de OTRA persona. -->
                 <TextView
                     android:id="@+id/btnOpcionesDueno"
                     android:layout_width="32dp"
@@ -360,7 +379,6 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- formulario envio por paqueteria -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -369,7 +387,7 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Título sección envío -->
+                <!-- FORMULARIO DE ENVÍO. Título de la sección. -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -378,7 +396,6 @@
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <!-- Fila Empresa y Fecha  -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -386,7 +403,6 @@
                     android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <!-- Empresa -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -401,6 +417,7 @@
                             android:textColor="@color/rula_gris_mando"
                             android:textSize="11sp" />
 
+                        <!-- Desplegable (Spinner) de la empresa de envío. -->
                         <Spinner
                             android:id="@+id/spinnerEmpresa"
                             android:layout_width="match_parent"
@@ -410,7 +427,6 @@
                             android:paddingHorizontal="8dp" />
                     </LinearLayout>
 
-                    <!-- Fecha recogida -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -425,6 +441,7 @@
                             android:textColor="@color/rula_gris_mando"
                             android:textSize="11sp" />
 
+                        <!-- Caja de la fecha de recogida: al tocarla se abre el calendario. -->
                         <LinearLayout
                             android:id="@+id/layoutFechaRecogida"
                             android:layout_width="match_parent"
@@ -435,6 +452,7 @@
                             android:orientation="horizontal"
                             android:paddingHorizontal="12dp">
 
+                            <!-- La fecha elegida ("Elegir fecha" al principio). -->
                             <TextView
                                 android:id="@+id/tvFechaRecogida"
                                 android:layout_width="0dp"
@@ -453,7 +471,6 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Dirección de entrega -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -462,6 +479,7 @@
                     android:textColor="@color/rula_gris_mando"
                     android:textSize="11sp" />
 
+                <!-- Dirección de entrega (empieza con la del perfil). -->
                 <EditText
                     android:id="@+id/etDireccionEntrega"
                     android:layout_width="match_parent"
@@ -475,7 +493,6 @@
                     android:textColorHint="@color/rula_gris_mando"
                     android:textSize="13sp" />
 
-                <!-- Duración -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -490,6 +507,7 @@
                         android:textColor="@color/rula_gris_mando"
                         android:textSize="12sp" />
 
+                    <!-- Texto con los días elegidos ("1 día", "3 días"...). -->
                     <TextView
                         android:id="@+id/tvDuracionDias"
                         android:layout_width="wrap_content"
@@ -500,6 +518,7 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Barra deslizante (SeekBar) para elegir los días. -->
                 <SeekBar
                     android:id="@+id/seekBarDuracion"
                     android:layout_width="match_parent"
@@ -511,7 +530,6 @@
                     android:progressTint="@color/rula_turquesa"
                     android:thumbTint="@color/rula_turquesa" />
 
-                <!-- Seguro anti-rotura -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -541,6 +559,7 @@
                             android:textSize="11sp" />
                     </LinearLayout>
 
+                    <!-- Casilla del seguro anti-rotura (+1,50 €). -->
                     <CheckBox
                         android:id="@+id/cbSeguroAntiRotura"
                         android:layout_width="wrap_content"
@@ -548,7 +567,6 @@
                         android:buttonTint="@color/rula_turquesa" />
                 </LinearLayout>
 
-                <!-- Total estimado y botón final -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -569,6 +587,7 @@
                             android:textColor="@color/rula_gris_mando"
                             android:textSize="12sp" />
 
+                        <!-- Total estimado (lo calcula el código). -->
                         <TextView
                             android:id="@+id/tvPrecioTotal"
                             android:layout_width="wrap_content"
@@ -579,7 +598,7 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Botón confirmar -->
+                    <!-- Botón "Solicitar envío" (o "Borrar juego" si es tuyo). -->
                     <TextView
                         android:id="@+id/btnConfirmarEnvio"
                         android:layout_width="wrap_content"
@@ -596,7 +615,10 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- barra inferior -->
+    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
+    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
+    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
+    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -608,6 +630,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <!-- Explorar (icono de casa): vuelve al inicio. -->
         <ImageButton
             android:id="@+id/navExplore"
             android:layout_width="0dp"
@@ -620,6 +643,7 @@
             android:src="@drawable/home"
             app:tint="@color/rula_turquesa" />
 
+        <!-- Publicar: abre el formulario para subir un juego. -->
         <ImageButton
             android:id="@+id/navPublish"
             android:layout_width="0dp"
@@ -632,6 +656,7 @@
             android:src="@drawable/publica"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Envíos: abre "Mis envíos". -->
         <ImageButton
             android:id="@+id/navShipments"
             android:layout_width="0dp"
@@ -644,6 +669,7 @@
             android:src="@drawable/envios"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Perfil: abre "Mi perfil". -->
         <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_chat.xml -->
+<!-- PANTALLA: ChatActivity (una conversación). -->
+<!-- ESTRUCTURA (columna vertical): barra de arriba, tarjeta del juego, mensajes -->
+<!-- (ocupan todo el espacio libre), respuestas rápidas y barra para escribir. -->
+<!-- ========================================================================== -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -7,6 +13,8 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <!-- BARRA DE ARRIBA: nombre de la otra persona (título) y su papel (subtítulo en verde). -->
+    <!-- El código le añade el menú ⋮ de bloquear/reportar. -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
@@ -16,6 +24,7 @@
         app:subtitleTextColor="@color/rj_green"
         app:titleTextColor="@color/rj_text" />
 
+    <!-- TARJETA DEL JUEGO (fondo bg_surface). -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -25,6 +34,7 @@
         android:orientation="horizontal"
         android:padding="10dp">
 
+        <!-- Icono "J" con degradado. -->
         <TextView
             android:layout_width="36dp"
             android:layout_height="36dp"
@@ -39,6 +49,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- Título del juego y, debajo, consola y tipo. -->
             <TextView
                 android:id="@+id/tvGameTitle"
                 android:layout_width="match_parent"
@@ -49,6 +60,7 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
+            <!-- Consola - tipo. -->
             <TextView
                 android:id="@+id/tvGameModality"
                 android:layout_width="wrap_content"
@@ -57,6 +69,7 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <!-- Botón de reserva ("Reservar", "Reservado"...). Fondo dorado bg_badge_gold. -->
         <TextView
             android:id="@+id/btnReserve"
             android:layout_width="wrap_content"
@@ -70,6 +83,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- LISTA DE MENSAJES. Alto 0dp con layout_weight="1" = ocupa todo el espacio libre. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMessages"
         android:layout_width="match_parent"
@@ -78,6 +92,8 @@
         android:clipToPadding="false"
         android:paddingHorizontal="16dp" />
 
+    <!-- RESPUESTAS RÁPIDAS: un HorizontalScrollView se puede desplazar hacia los lados. -->
+    <!-- scrollbars="none" = sin barra de scroll visible. -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -90,6 +106,7 @@
             android:paddingHorizontal="16dp"
             android:paddingVertical="8dp">
 
+            <!-- Tres "chips" con el estilo RjChip (res/values/chat_styles.xml). Al tocarlos se envía su frase. -->
             <TextView
                 android:id="@+id/chipDisponible"
                 style="@style/RjChip"
@@ -107,6 +124,7 @@
         </LinearLayout>
     </HorizontalScrollView>
 
+    <!-- BARRA PARA ESCRIBIR. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -115,6 +133,7 @@
         android:paddingHorizontal="16dp"
         android:paddingBottom="12dp">
 
+        <!-- Campo del mensaje (hasta 4 líneas). -->
         <EditText
             android:id="@+id/etMessage"
             android:layout_width="0dp"
@@ -130,6 +149,7 @@
             android:textColorHint="@color/rj_text_muted"
             android:textSize="13sp" />
 
+        <!-- Botón de enviar (icono del sistema sobre un fondo con degradado turquesa). -->
         <ImageButton
             android:id="@+id/btnSend"
             android:layout_width="44dp"

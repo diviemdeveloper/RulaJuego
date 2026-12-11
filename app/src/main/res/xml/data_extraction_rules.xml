@@ -1,19 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
--->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- RECURSO: xml/data_extraction_rules.xml -->
+<!-- QUÉ ES: lo mismo que backup_rules.xml pero para Android 12 o superior: -->
+<!-- qué se copia a la nube de Google y qué se pasa al cambiar de móvil. -->
+<!-- Vacío a propósito: comportamiento por defecto. -->
+<!-- ========================================================================== -->
 <data-extraction-rules>
+    <!-- Copia en la nube: sin reglas especiales. -->
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+
     </cloud-backup>
-    <!--
-    <device-transfer>
-        <include .../>
-        <exclude .../>
-    </device-transfer>
-    -->
+
 </data-extraction-rules>

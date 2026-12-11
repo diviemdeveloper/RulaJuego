@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_main.xml -->
+<!-- PANTALLA: MainActivity (inicio y catálogo, la primera que se abre). -->
+<!-- ESTRUCTURA, de arriba abajo: -->
+<!--   cabecera -> buscador y consolas -> pestañas -> lista de juegos -> barra inferior -->
+<!-- Es la REFERENCIA DE DISEÑO de toda la app: las demás pantallas copian su -->
+<!-- cabecera, su barra inferior y sus colores. -->
+<!-- RAÍZ: un ConstraintLayout, que coloca cada hijo "sujetándolo" a otros con -->
+<!-- las reglas app:layout_constraint... (por ejemplo, "mi borde de arriba va -->
+<!-- pegado al de abajo de la cabecera"). -->
+<!-- android:fitsSystemWindows="true" = deja hueco para la barra de estado y la de gestos. -->
+<!-- ========================================================================== -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,7 +21,8 @@
     android:fitsSystemWindows="true"
     tools:context=".MainActivity">
 
-    <!-- cabecera superior -->
+    <!-- CABECERA SUPERIOR: una fila horizontal (orientation="horizontal") pegada arriba. -->
+    <!-- app:layout_constraintTop_toTopOf="parent" = su borde de arriba se pega al de la pantalla. -->
     <LinearLayout
         android:id="@+id/topHeader"
         android:layout_width="0dp"
@@ -21,6 +34,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <!-- Logo de la app (res/drawable/logo_rula_juego.png). -->
         <ImageView
             android:layout_width="73dp"
             android:layout_height="56dp"
@@ -34,6 +48,8 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- Columna con el nombre de la app y el subtítulo. layout_weight="1" hace que ocupe -->
+            <!-- todo el espacio libre y empuje los botones hacia la derecha. -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -50,7 +66,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- boton de chat -->
+        <!-- Botón de mensajes: abre la lista de chats. Icono logo_mensa sobre un círculo oscuro. -->
         <ImageButton
             android:id="@+id/btnChat"
             android:layout_width="34dp"
@@ -63,7 +79,7 @@
             android:src="@drawable/logo_mensa"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- boton de ajustes -->
+        <!-- Botón de ajustes (engranaje). -->
         <ImageButton
             android:id="@+id/btnSettings"
             android:layout_width="34dp"
@@ -75,7 +91,7 @@
             android:src="@drawable/logo_confi"
             app:tint="@color/rula_gris_mando" />
 
-        <!-- botón dorado de invitado -->
+        <!-- Botón dorado "Invitado": se ve cuando NO hay sesión; al pulsarlo abre el login. -->
         <TextView
             android:id="@+id/btnGuest"
             android:layout_width="wrap_content"
@@ -88,7 +104,8 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- avatar de la persona -->
+        <!-- Avatar del usuario: círculo con la inicial o la foto de perfil (la pinta Sesion.ponerAvatar). -->
+        <!-- visibility="gone" = oculto al principio; el código lo muestra si hay sesión. -->
         <TextView
             android:id="@+id/tvUserAvatar"
             android:layout_width="36dp"
@@ -102,7 +119,7 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- FILA DE BÚSQUEDA Y FILTRO DE CONSOLAS -->
+    <!-- FILA DE BÚSQUEDA: debajo de la cabecera (layout_constraintTop_toBottomOf="@id/topHeader"). -->
     <LinearLayout
         android:id="@+id/searchRow"
         android:layout_width="0dp"
@@ -113,6 +130,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topHeader">
 
+        <!-- Buscador: campo de texto con la pista "Buscar título...". layout_weight="1" = ocupa todo el ancho libre. -->
+        <!-- Fondo redondeado oscuro (res/drawable/borde_redondo_oscuro.xml). -->
         <EditText
             android:id="@+id/etSearch"
             android:layout_width="0dp"
@@ -129,6 +148,7 @@
             android:textColorHint="@color/rula_gris_mando"
             android:textSize="14sp" />
 
+        <!-- Botón "Consolas ⌄": al pulsarlo, MainActivity abre un menú flotante para filtrar por consola. -->
         <TextView
             android:id="@+id/btnConsoles"
             android:layout_width="wrap_content"
@@ -142,7 +162,8 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- filtro de categorias -->
+    <!-- PESTAÑAS DE CATEGORÍA: fila con 4 pestañas del mismo ancho (layout_weight="1" cada una). -->
+    <!-- La marcada tiene fondo turquesa (borde_redondo_turquesa) y las demás fondo oscuro. -->
     <LinearLayout
         android:id="@+id/chipsScroll"
         android:layout_width="0dp"
@@ -154,6 +175,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/searchRow">
 
+        <!-- Pestaña "Todos" (marcada en esta pantalla). -->
         <TextView
             android:id="@+id/tabAll"
             android:layout_width="wrap_content"
@@ -168,6 +190,7 @@
             android:textSize="13sp"
             android:textStyle="bold" />
 
+        <!-- Pestaña "Intercambio". -->
         <TextView
             android:id="@+id/tabSwap"
             android:layout_width="0dp"
@@ -182,6 +205,7 @@
             android:textColor="@color/rula_gris_mando"
             android:textSize="13sp" />
 
+        <!-- Pestaña "Alquiler". -->
         <TextView
             android:id="@+id/tabRent"
             android:layout_width="0dp"
@@ -196,6 +220,7 @@
             android:textColor="@color/rula_gris_mando"
             android:textSize="13sp" />
 
+        <!-- Pestaña "Préstamo". -->
         <TextView
             android:id="@+id/tabLoan"
             android:layout_width="0dp"
@@ -210,7 +235,9 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- lista de juegos: se rellena desde Firestore (item_juego.xml) -->
+    <!-- LISTA DE JUEGOS (RecyclerView). Se rellena desde Firestore con una tarjeta item_juego.xml por juego. -->
+    <!-- Sujeta entre las pestañas (arriba) y la barra inferior (abajo); con alto 0dp ocupa todo ese hueco. -->
+    <!-- clipToPadding="false" = la última tarjeta no se corta con el margen de abajo. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvJuegos"
         android:layout_width="0dp"
@@ -224,7 +251,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/chipsScroll" />
 
-    <!-- aviso mientras carga o si no hay juegos -->
+    <!-- Texto de aviso: "Cargando juegos…" al principio, o "no hay juegos" si la lista está vacía. -->
     <TextView
         android:id="@+id/tvVacio"
         android:layout_width="0dp"
@@ -239,7 +266,10 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/chipsScroll" />
 
-    <!-- 5. BARRA INFERIOR -->
+    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
+    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
+    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
+    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -251,6 +281,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <!-- Explorar (icono de casa): vuelve al inicio. -->
         <ImageButton
             android:id="@+id/navExplore"
             android:layout_width="0dp"
@@ -263,6 +294,7 @@
             android:src="@drawable/home"
             app:tint="@color/rula_turquesa" />
 
+        <!-- Publicar: abre el formulario para subir un juego. -->
         <ImageButton
             android:id="@+id/navPublish"
             android:layout_width="0dp"
@@ -275,6 +307,7 @@
             android:src="@drawable/publica"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Envíos: abre "Mis envíos". -->
         <ImageButton
             android:id="@+id/navShipments"
             android:layout_width="0dp"
@@ -287,6 +320,7 @@
             android:src="@drawable/envios"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Perfil: abre "Mi perfil". -->
         <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"

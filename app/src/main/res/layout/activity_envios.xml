@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ========================================================================== -->
+<!-- LAYOUT: activity_envios.xml -->
+<!-- PANTALLA: EnviosActivity ("Mis envíos"). -->
+<!-- ESTRUCTURA: cabecera, la lista de solicitudes y la barra inferior. -->
+<!-- ========================================================================== -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,7 +13,7 @@
     android:fitsSystemWindows="true"
     tools:context=".envios.EnviosActivity">
 
-    <!-- Cabecera superior (igual que en Publicar) -->
+    <!-- CABECERA: logo, "Mis envíos" / "Lo que pides y lo que te piden", mensajes y ajustes. -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="0dp"
@@ -49,6 +54,7 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
+        <!-- Botón de mensajes: abre la lista de chats. -->
         <ImageButton
             android:id="@+id/btnTopChat"
             android:layout_width="34dp"
@@ -61,6 +67,7 @@
             android:src="@drawable/logo_mensa"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Botón de ajustes (engranaje). -->
         <ImageButton
             android:id="@+id/btnTopSettings"
             android:layout_width="34dp"
@@ -73,7 +80,8 @@
             app:tint="@color/rula_gris_mando" />
     </LinearLayout>
 
-    <!-- Mis solicitudes (las que hago y las que recibo), desde Firestore -->
+    <!-- LISTA DE SOLICITUDES (una tarjeta item_envio.xml por cada una). -->
+    <!-- Sujeta entre la cabecera y la barra inferior. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvEnvios"
         android:layout_width="0dp"
@@ -86,6 +94,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBar" />
 
+    <!-- Aviso: "Cargando envíos…" o "Todavía no tienes envíos". -->
     <TextView
         android:id="@+id/tvVacio"
         android:layout_width="0dp"
@@ -100,7 +109,10 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBar" />
 
-    <!-- Barra inferior (igual que en inicio) -->
+    <!-- BARRA INFERIOR (pegada abajo, 60dp de alto, fondo oscuro). Su comportamiento está en Navegacion.kt. -->
+    <!-- Tiene 4 botones de imagen; cada uno con layout_weight="1" ocupa un cuarto del ancho. -->
+    <!-- background="?attr/selectableItemBackgroundBorderless" = efecto de onda al pulsar, sin fondo. -->
+    <!-- app:tint = color del icono (turquesa = la pestaña en la que estamos; gris = las demás). -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="0dp"
@@ -112,6 +124,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <!-- Explorar (icono de casa): vuelve al inicio. -->
         <ImageButton
             android:id="@+id/navExplore"
             android:layout_width="0dp"
@@ -124,6 +137,7 @@
             android:src="@drawable/home"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Publicar: abre el formulario para subir un juego. -->
         <ImageButton
             android:id="@+id/navPublish"
             android:layout_width="0dp"
@@ -136,6 +150,7 @@
             android:src="@drawable/publica"
             app:tint="@color/rula_gris_mando" />
 
+        <!-- Envíos: abre "Mis envíos". -->
         <ImageButton
             android:id="@+id/navShipments"
             android:layout_width="0dp"
@@ -148,6 +163,7 @@
             android:src="@drawable/envios"
             app:tint="@color/rula_turquesa" />
 
+        <!-- Perfil: abre "Mi perfil". -->
         <ImageButton
             android:id="@+id/navProfile"
             android:layout_width="0dp"
